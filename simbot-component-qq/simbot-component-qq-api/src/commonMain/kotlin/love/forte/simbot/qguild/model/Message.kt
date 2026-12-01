@@ -383,6 +383,12 @@ public class Message @ApiModelConstructor constructor(
      * @property height 图片高度，单位为像素；非图片附件可能没有此字段。
      * @property size 文件大小，单位为字节。
      * @property contentType 附件内容类型。
+     * - voice=语音消息
+     * - image/jpeg=JPEG 图片
+     * - image/png=PNG 图片
+     * - image/gif=GIF 图片
+     * - video/mp4=MP4 视频
+     * - file=群文件
      * @property voiceWavUrl 语音转换后的 WAV 文件地址。
      * @property asrReferText 语音识别参考结果。
      * @property id 附件 ID，官方文档未列出此字段，因此此字段并不稳定。

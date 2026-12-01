@@ -64,7 +64,7 @@ public class DmsSendApi private constructor(
     private val _body: MessageSendApi.Body, // TencentMessageForSending || MultiPartFormDataContent
 ) : PostQQGuildApi<Message>() {
     public companion object Factory : SimplePostApiDescription(
-        "/channels/{channel_id}/messages"
+        "/dms/{guild_id}/messages"
     ) {
 
         /**

@@ -74,6 +74,8 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.ktor.client.java)
+            implementation(libs.ktor.server.netty)
+            implementation(libs.ktor.server.ws)
             implementation(libs.log4j.api)
             implementation(libs.log4j.core)
             implementation(libs.log4j.slf4j2)

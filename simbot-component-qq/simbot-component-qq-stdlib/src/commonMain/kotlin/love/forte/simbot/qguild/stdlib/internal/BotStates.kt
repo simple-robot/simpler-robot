@@ -44,6 +44,7 @@ import love.forte.simbot.qguild.stdlib.internal.BotImpl.ClientImpl
 import love.forte.simbot.qguild.stdlib.requestDataBy
 import kotlin.math.max
 import kotlin.random.Random
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -127,7 +128,7 @@ internal class Connect(
 internal class WaitingHello(
     override val bot: BotImpl,
     val session: DefaultClientWebSocketSession,
-    val next: WaitingHello.(Signal.Hello) -> State?
+    val next: suspend WaitingHello.(Signal.Hello) -> State?
 ) : State() {
     override suspend fun invoke(): State? {
         var hello: Signal.Hello? = null
@@ -214,7 +215,7 @@ internal class WaitingReadyEvent(
         logger.debug("Received Ready event: {}", r)
 
         // next: session
-        return HeartbeatJob(bot, hello, r.data, session, wsClient)
+        return HeartbeatJob(bot, hello, r.data, session, wsClient, AtomicLongRef(r.seq))
     }
 }
 
@@ -225,10 +226,9 @@ internal class HeartbeatJob(
     private val readyData: Ready.Data,
     private val session: DefaultClientWebSocketSession,
     private val wsClient: HttpClient,
+    private val seq: AtomicLongRef,
 ) : State() {
     override suspend fun invoke(): State {
-        val seq = AtomicLongRef(-1L)
-
         // 创建心跳任务
         val heartbeatJob = createHeartbeatJob(seq)
 
@@ -242,9 +242,9 @@ internal class HeartbeatJob(
     private fun createHeartbeatJob(seq: AtomicLongRef): Job {
         val heartbeatInterval = hello.heartbeatInterval
 
-        fun getHelloInterval(): Long {
+        fun getHelloInterval(): Duration {
             val r = Random.nextLong(5000)
-            return if (r > heartbeatInterval) 0 else heartbeatInterval - r
+            return if (r > heartbeatInterval) Duration.ZERO else (heartbeatInterval - r).milliseconds
         }
 
         // heartbeat Job
@@ -253,7 +253,7 @@ internal class HeartbeatJob(
             while (isActive) {
                 val timeMillis = getHelloInterval()
                 if (logger.isTraceEnabled) {
-                    logger.trace("Heartbeat next delay interval: {}", timeMillis.milliseconds.toString())
+                    logger.trace("Heartbeat next delay interval: {}", timeMillis.toString())
                 }
                 delay(timeMillis)
                 val hb = Signal.Heartbeat(seq.value.takeIf { it >= 0 })
@@ -302,10 +302,11 @@ internal class ReceiveEvent(
     override suspend fun invoke(): State? {
         val session = client.wsSession
         val seq = client.sessionInfo.seq
-        if (!session.isActive) {
-            val reason = session.closeReason.await()
-            logger.error("Session is closed. reason: {}. Try to resume", reason)
-            return Resume(bot, client, wsClient)
+        suspend fun doIdentify(): State {
+            client.cancelAndJoin()
+            val gatewayInfo = GatewayApis.Normal.requestDataBy(bot)
+            logger.debug("Reconnect gateway {} by shard {}", gatewayInfo, bot.shard)
+            return Connect(bot, bot.shard, gatewayInfo, wsClient)
         }
 
         @Suppress("ReturnCount")
@@ -319,12 +320,6 @@ internal class ReceiveEvent(
                 logger.debug("Session closed and reason is null, try to resume", e)
                 // try resume
                 return Resume(bot, client, wsClient)
-            }
-
-            suspend fun doIdentify(): State {
-                val gatewayInfo: GatewayInfo = GatewayApis.Normal.requestDataBy(bot)
-                logger.debug("Reconnect gateway {} by shard {}", gatewayInfo, bot.shard)
-                return Connect(bot, bot.shard, gatewayInfo, wsClient)
             }
 
             val reasonCode = reason.code
@@ -374,6 +369,7 @@ internal class ReceiveEvent(
             return null
         }
 
+        // 接收通道关闭后仍可能有缓冲帧，处理完后再根据关闭原因重连。
         logger.trace("Receiving next frame ...")
         val frameResult = session.incoming.receiveCatching()
         if (!frameResult.isSuccess) {
@@ -434,15 +430,22 @@ internal class ReceiveEvent(
                     return Resume(bot, client, wsClient)
                 }
 
+                Opcodes.InvalidSession -> {
+                    logger.warn("Gateway rejected the session. Reconnecting with identify.")
+                    return doIdentify()
+                }
+
                 else -> {
                     logger.debug("Received other signal with opcode: {}, raw: {}", opcode, raw)
                 }
             }
         } catch (serEx: SerializationException) {
             logger.error("Serialization exception: {}", serEx.message, serEx)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
         } catch (other: Throwable) {
+            @Suppress("InstanceOfCheckForException")
+            if (other is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             logger.error("Exception: {}", other.message, other)
         }
 
@@ -484,17 +487,14 @@ internal class Resume(
             // 关闭当前连接
             client.cancelAndJoin()
             val gateway = GatewayApis.Normal.requestDataBy(bot)
-            wsClient.ws { gateway }.apply {
-                // 发送 Opcode6
-                val resumeSignal =
-                    Signal.Resume(Signal.Resume.Data(bot.qqBotToken, client.readyData.sessionId, client.seq))
-                send(bot.eventDecoder.encodeToString(Signal.Resume.serializer(), resumeSignal))
-            }
+            if (client.seq < 0) return Connect(bot, bot.shard, gateway, wsClient)
+            wsClient.ws { gateway }
         }
 
         return WaitingHello(bot, newSession) { hello ->
-            // 跳过 wait ready, 直接HeartbeatJob
-            HeartbeatJob(bot, hello.data, client.readyData, session, wsClient)
+            val resumeSignal = Signal.Resume(Signal.Resume.Data(bot.qqBotToken, client.readyData.sessionId, client.seq))
+            session.send(bot.eventDecoder.encodeToString(Signal.Resume.serializer(), resumeSignal))
+            HeartbeatJob(bot, hello.data, client.readyData, session, wsClient, client.sessionInfo.seq)
         }
     }
 }
@@ -502,4 +502,3 @@ internal class Resume(
 private suspend inline fun HttpClient.ws(crossinline gatewayInfo: () -> GatewayInfo): DefaultClientWebSocketSession {
     return webSocketSession { url(gatewayInfo().url) }
 }
-
