@@ -30,11 +30,13 @@ import kotlinx.serialization.Transient
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
 import love.forte.simbot.component.qguild.bot.QGBot
+import love.forte.simbot.component.qguild.message.SendingMessageParser.GroupBuilderType
 import love.forte.simbot.logger.LoggerFactory
 import love.forte.simbot.logger.logger
 import love.forte.simbot.message.BinaryDataAwareMessage
 import love.forte.simbot.message.Messages
 import love.forte.simbot.qguild.common.QGUnstableProperty
+import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
 import love.forte.simbot.qguild.model.Message
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
@@ -48,7 +50,8 @@ import love.forte.simbot.message.Message as SimbotMessage
 /**
  * 附件消息。
  *
- * _仅支持在接收的消息中出现，暂不支持发送。_
+ * 可以转发至群聊和单聊，发送时会将附件上传至目标。
+ * 附件链接需要能由 QQ 平台访问，上传失败会抛出异常。
  *
  * @property url 附件下载地址，缺少协议前缀时会补充 `https://`。
  * @property filename 文件名。
@@ -266,9 +269,23 @@ internal object AttachmentParser : SendingMessageParser {
         messages: Messages?,
         builderContext: SendingMessageParser.GroupAndC2CBuilderContext
     ) {
-        // TODO Attachment 暂不支持 GroupAndC2C
         if (element is QGAttachmentMessage) {
-            logger.warn("Attachment message is not yet supported for sending")
+            val media = when (builderContext.type) {
+                GroupBuilderType.GROUP -> builderContext.bot.uploadGroupMedia(
+                    builderContext.targetOpenid.ID,
+                    element.url.attachmentUrl(),
+                    element.source.mediaType()
+                )
+                GroupBuilderType.C2C -> builderContext.bot.uploadUserMedia(
+                    builderContext.targetOpenid.ID,
+                    element.url.attachmentUrl(),
+                    element.source.mediaType()
+                )
+            }
+            val builder = builderContext.builderOrNew { isTextOrMedia(it.msgType) && it.media == null }
+            builder.msgType = GroupAndC2CSendBody.MSG_TYPE_MEDIA
+            builder.media = media.media
+            if (builder.content.isEmpty()) builder.content = " "
         }
     }
 }

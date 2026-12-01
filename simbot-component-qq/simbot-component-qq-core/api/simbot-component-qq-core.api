@@ -2522,6 +2522,9 @@ public final class love/forte/simbot/component/qguild/message/MessageParsers {
 }
 
 public final class love/forte/simbot/component/qguild/message/MessageSenderKt {
+	public static final fun attachmentUrl (Ljava/lang/String;)Ljava/lang/String;
+	public static final fun forwardedAttachmentBodies (Llove/forte/simbot/component/qguild/bot/QGBot;Ljava/lang/String;Llove/forte/simbot/component/qguild/message/QGGroupAndC2CMessageContent;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun mediaType (Llove/forte/simbot/qguild/model/Message$Attachment;)I
 	public static final fun sendGroupMessageDirect (Llove/forte/simbot/component/qguild/bot/QGBot;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun sendGroupMessageDirect (Llove/forte/simbot/component/qguild/bot/QGBot;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun sendGroupMessageDirect (Llove/forte/simbot/component/qguild/bot/QGBot;Ljava/lang/String;Llove/forte/simbot/message/Message;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -48,10 +48,58 @@ import love.forte.simbot.qguild.api.message.group.GroupMessageSendApi
 import love.forte.simbot.qguild.api.message.user.UserMessageDeleteApi
 import love.forte.simbot.qguild.api.message.user.UserMessageSendApi
 import love.forte.simbot.qguild.message.ContentTextEncoder
+import love.forte.simbot.qguild.model.Message as QQMessage
 import love.forte.simbot.qguild.stdlib.MessageDestination
 import love.forte.simbot.qguild.stdlib.requestDataBy
 
 private val logger = LoggerFactory.getLogger("love.forte.simbot.component.qguild.message.MessageSenderKt")
+
+/**
+ * 根据收到的附件类型选择 QQ 富媒体类型。
+ */
+@PublishedApi
+internal fun QQMessage.Attachment.mediaType(): Int {
+    val type = contentType?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+    return when {
+        type.startsWith("image/") || type == "image" -> 1
+        type.startsWith("video/") || type == "video" -> 2
+        type.startsWith("audio/") || type == "audio" || type == "voice" -> 3
+        else -> 4
+    }
+}
+
+/**
+ * 为缺少协议的附件地址补充 HTTPS。
+ */
+@PublishedApi
+internal fun String.attachmentUrl(): String = if (startsWith("http")) this else "https://$this"
+
+/**
+ * 将接收到的附件上传到发送目标并构建消息体。
+ */
+@PublishedApi
+internal suspend inline fun QGBot.forwardedAttachmentBodies(
+    openid: String,
+    content: QGGroupAndC2CMessageContent,
+    group: Boolean,
+    crossinline onEachPre: GroupAndC2CSendBody.() -> Unit,
+    onEachPost: GroupAndC2CSendBody.() -> Unit,
+): List<GroupAndC2CSendBody> = content.attachments.mapIndexed { index, attachment ->
+    val url = attachment.url.attachmentUrl()
+    val media = if (group) {
+        uploadGroupMedia(openid.ID, url, attachment.mediaType())
+    } else {
+        uploadUserMedia(openid.ID, url, attachment.mediaType())
+    }
+    GroupAndC2CSendBody.create(
+        if (index == 0) content.sourceContent.ifEmpty { " " } else " ",
+        GroupAndC2CSendBody.MSG_TYPE_MEDIA,
+    ) {
+        onEachPre()
+        this.media = media.media
+        onEachPost()
+    }
+}
 
 /**
  * 保留按 ID 发送的来源，拦截完成后才解析私聊消息。
@@ -423,12 +471,19 @@ internal suspend inline fun QGBot.sendGroupMessageDirect(
     onEachPost: GroupAndC2CSendBody.() -> Unit = {},
 ): QGMessageReceipt {
     if (messageContent is QGGroupAndC2CMessageContent) {
+        if (messageContent.attachments.isNotEmpty()) {
+            val bodies = forwardedAttachmentBodies(openid, messageContent, true, onEachPre, onEachPost)
+            return if (bodies.size == 1) {
+                sendGroupMessageDirect(openid, bodies.single())
+            } else {
+                sendGroupMessageDirect(openid, bodies)
+            }
+        }
         val body = GroupAndC2CSendBody.create(
             messageContent.sourceContent,
             GroupAndC2CSendBody.MSG_TYPE_TEXT,
         ) {
             onEachPre()
-            // TODO attachments?
             onEachPost()
         }
 
@@ -503,12 +558,19 @@ internal suspend inline fun QGBot.sendUserMessageDirect(
     onEachPost: GroupAndC2CSendBody.() -> Unit = {},
 ): QGMessageReceipt {
     if (messageContent is QGGroupAndC2CMessageContent) {
+        if (messageContent.attachments.isNotEmpty()) {
+            val bodies = forwardedAttachmentBodies(openid, messageContent, false, onEachPre, onEachPost)
+            return if (bodies.size == 1) {
+                sendUserMessageDirect(openid, bodies.single())
+            } else {
+                sendUserMessageDirect(openid, bodies)
+            }
+        }
         val body = GroupAndC2CSendBody.create(
             messageContent.sourceContent,
             GroupAndC2CSendBody.MSG_TYPE_TEXT,
         ) {
             onEachPre()
-            // TODO attachments?
             onEachPost()
         }
 
