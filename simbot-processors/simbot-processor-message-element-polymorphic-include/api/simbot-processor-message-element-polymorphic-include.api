@@ -46,6 +46,7 @@ public class love/forte/simbot/processor/message/element/polymorphic/include/Mes
 	protected fun createFile ()Lcom/squareup/kotlinpoet/FileSpec;
 	protected fun createFileBuilder ()Lcom/squareup/kotlinpoet/FileSpec$Builder;
 	public fun finish ()V
+	public fun getApiFeatures ()Lcom/google/devtools/ksp/ApiFeatures;
 	protected fun getBaseKSClassDeclaration ()Lcom/google/devtools/ksp/symbol/KSClassDeclaration;
 	protected fun getGenerateFunName ()Ljava/lang/String;
 	protected fun getOutputFileJvmMultifile ()Z
@@ -78,6 +79,7 @@ public class love/forte/simbot/processor/message/element/polymorphic/include/Mes
 public final class love/forte/simbot/processor/message/element/polymorphic/include/MessageElementPolymorphicIncludeProcessorProvider$EmptySymbolProcessor : com/google/devtools/ksp/processing/SymbolProcessor {
 	public static final field INSTANCE Llove/forte/simbot/processor/message/element/polymorphic/include/MessageElementPolymorphicIncludeProcessorProvider$EmptySymbolProcessor;
 	public fun finish ()V
+	public fun getApiFeatures ()Lcom/google/devtools/ksp/ApiFeatures;
 	public fun onError ()V
 	public fun process (Lcom/google/devtools/ksp/processing/Resolver;)Ljava/util/List;
 }
