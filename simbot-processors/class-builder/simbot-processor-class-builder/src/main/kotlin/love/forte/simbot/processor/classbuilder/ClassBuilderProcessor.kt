@@ -23,6 +23,8 @@
 
 package love.forte.simbot.processor.classbuilder
 
+import com.google.devtools.ksp.ApiFeatures
+import com.google.devtools.ksp.buildApiFeatures
 import com.google.devtools.ksp.isAbstract
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessor
@@ -53,6 +55,12 @@ internal data class ExpectBuilderDeclaration(
 internal class ClassBuilderProcessor(
     private val environment: SymbolProcessorEnvironment
 ) : SymbolProcessor {
+    override val apiFeatures: ApiFeatures =
+        buildApiFeatures {
+            enableBackingFields = false
+            enableContextParameters = false
+        }
+
     // 没法直接扫描 libs 中的类，只有当遇到类型的时候检测一下注解，然后再猜测一下名称。
     // private val existClassBuilders = mutableMapOf<KClass<*>, ExistBuilder>()
     private val classBuilders = mutableMapOf<KSClassDeclaration, BuilderGenerator>()
@@ -72,7 +80,7 @@ internal class ClassBuilderProcessor(
         resolver.getSymbolsWithAnnotation(ClassBuilderAnnotationName)
             .filterIsInstance<KSClassDeclaration>()
             .filter {
-                val validate = it.validate()
+                val validate = it.validate(apiFeatures = apiFeatures)
                 if (!validate) {
                     invalidSymbols.add(it)
                 }

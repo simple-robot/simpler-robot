@@ -7003,7 +7003,7 @@ public final synthetic class love/forte/simbot/qguild/model/MessageKeyboard$$ser
 
 public final class love/forte/simbot/qguild/model/MessageKeyboard$Action {
 	public static final field Companion Llove/forte/simbot/qguild/model/MessageKeyboard$Action$Companion;
-	public synthetic fun <init> (Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Llove/forte/simbot/qguild/model/MessageKeyboardActionAnchor;Ljava/lang/String;ILkotlin/jvm/internal/BoxingConstructorMarker;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Llove/forte/simbot/qguild/model/MessageKeyboardActionAnchor;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun <init> (Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Llove/forte/simbot/qguild/model/MessageKeyboardActionAnchor;Ljava/lang/String;Llove/forte/simbot/qguild/model/MessageKeyboardActionType;)V
 	public final fun component1 ()Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;
 	public final fun component2 ()Ljava/lang/String;

@@ -49,7 +49,7 @@ kotlin {
     applyTier1()
     applyTier2()
     // TODO multiplatform-crypto-libsodium 不支持 watchosX64 target 和 android native targets
-    applyTier3(supportKtorClient = true, watchosX64 = false, androidNative = false, watchosDeviceArm64 = false)
+    applyTier3(supportKtorClient = true, androidNative = false, watchosDeviceArm64 = false)
 
     sourceSets {
         commonMain.dependencies {
@@ -71,14 +71,18 @@ kotlin {
             implementation(libs.bouncycastle.bcprov.jdk18on)
         }
 
+        webMain.dependencies {
+            npm("libsodium-wrappers-sumo", "0.7.13")
+        }
+
         jsMain.dependencies {
             implementation(libs.libsodium.bindings)
-            implementation(npm("libsodium-wrappers-sumo", "0.7.13"))
+            // npm("libsodium-wrappers-sumo", "0.7.13")
         }
 
         wasmJsMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
-            implementation(npm("libsodium-wrappers-sumo", "0.7.13"))
+            // npm("libsodium-wrappers-sumo", "0.7.13")
         }
 
         nativeMain.dependencies {

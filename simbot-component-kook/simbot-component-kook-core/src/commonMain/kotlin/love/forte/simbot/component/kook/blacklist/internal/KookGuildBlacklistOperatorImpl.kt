@@ -23,7 +23,10 @@
 
 package love.forte.simbot.component.kook.blacklist.internal
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapConcat
@@ -81,7 +84,11 @@ internal class KookGuildBlacklistOperatorImpl(
         val api = DeleteBlacklistApi.create(guildId.literal, targetId.literal)
 
         if (options.contains(StandardDeleteOption.IGNORE_ON_FAILURE)) {
-            runCatching { bot.requestData(api) }
+            runCatching { bot.requestData(api) }.onFailure {
+                if (it is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+            }
             // Log?
             return
         }

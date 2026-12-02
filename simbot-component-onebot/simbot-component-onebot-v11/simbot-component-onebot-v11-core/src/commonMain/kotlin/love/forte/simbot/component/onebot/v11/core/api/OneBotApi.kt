@@ -167,7 +167,7 @@ private object EmptyOneBotApiResultSerializer : KSerializer<OneBotApiResult<Unit
             if (decodeSequentially()) {
                 val retcode = decodeIntElement(descriptor, 0)
                 val status = decodeNullableSerializableElement(descriptor, 1, String.serializer())
-                decodeNullableSerializableElement(descriptor, 2, Unit.serializer())
+                val _ = decodeNullableSerializableElement(descriptor, 2, Unit.serializer())
 
                 if (retcode == DEFAULT_EMPTY_SUCCESS_RESULT.retcode && status == DEFAULT_EMPTY_SUCCESS_RESULT.status) {
                     DEFAULT_EMPTY_SUCCESS_RESULT
@@ -198,7 +198,7 @@ private object EmptyOneBotApiResultSerializer : KSerializer<OneBotApiResult<Unit
 
                         1 -> status = decodeNullableSerializableElement(descriptor, i, String.serializer())
                         2 -> {
-                            decodeNullableSerializableElement(descriptor, i, Unit.serializer())
+                            val _ = decodeNullableSerializableElement(descriptor, i, Unit.serializer())
                         }
 
                         else -> throw SerializationException("Unexpected index $i")
