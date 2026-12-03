@@ -186,7 +186,7 @@ public inline fun <reified H : ApplicationEventHandler> ApplicationLaunchStages.
     stage: ApplicationLaunchStage<H>,
     block: H.() -> Unit
 ) {
-    get(stage)?.onEach { handler ->
+    get(stage)?.forEach { handler ->
         (handler as? H)?.block()
     }
 }

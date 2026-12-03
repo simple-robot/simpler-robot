@@ -21,8 +21,6 @@
  *
  */
 
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-
 plugins {
     id("simbot.kotlin-multiplatform")
     id("simbot.qq.kotlin-multiplatform-convention")
@@ -41,14 +39,7 @@ kotlin {
 
     configKotlinJvm()
 
-    js {
-        configJs()
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
+    configWeb()
 
     applyTier1()
     applyTier2()

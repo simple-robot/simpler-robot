@@ -30,7 +30,7 @@ import kotlin.coroutines.suspendCoroutine
 internal object JsSodiumLoader {
     suspend fun load() = suspendCoroutine { continuation ->
         if (!getSodiumLoaded()) {
-            libsodiumReady.then<dynamic> {
+            val _ = libsodiumReady.then<dynamic> {
                 // TypeError: _sodium_init is not a function
                 // TypeError: _sodium_init is not a function
                 //     at <global>.<unknown>(C:\home\ionspin\Projects\Future\kotlin-multiplatform-libsodium\multiplatform-crypto-libsodium-bindings\src\jsMain\kotlin\com\ionspin\kotlin\crypto\JsSodiumLoader.kt:33)
@@ -49,7 +49,7 @@ internal object JsSodiumLoader {
 
     fun loadWithCallback(doneCallback: () -> (Unit)) {
         if (!getSodiumLoaded()) {
-            libsodiumReady.then<dynamic> {
+            val _ = libsodiumReady.then<dynamic> {
                 // TypeError: _sodium_init is not a function
                 // TypeError: _sodium_init is not a function
                 //     at <global>.<unknown>(C:\home\ionspin\Projects\Future\kotlin-multiplatform-libsodium\multiplatform-crypto-libsodium-bindings\src\jsMain\kotlin\com\ionspin\kotlin\crypto\JsSodiumLoader.kt:33)

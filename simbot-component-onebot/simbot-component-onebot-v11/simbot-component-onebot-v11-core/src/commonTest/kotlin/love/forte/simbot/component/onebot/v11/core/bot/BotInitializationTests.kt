@@ -78,7 +78,7 @@ class BotInitializationTests {
         assertFalse(bot.isConfigurationInitialized)
         assertFalse(bot.isConfigurationInitializing)
 
-        runCatching { bot.start() }
+        val _ = runCatching { bot.start() }
 
         assertTrue(bot.isConfigurationInitialized)
         assertFalse(bot.initConfiguration())

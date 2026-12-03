@@ -21,11 +21,20 @@
  *
  */
 
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsNodeDsl
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinWasmJsTargetDsl
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
 
+fun KotlinMultiplatformExtension.configWeb() {
+    js {
+        configJs()
+    }
+    wasmJs {
+        configWasmJs()
+    }
+}
 
 inline fun KotlinJsTargetDsl.configJs(
     crossinline configNodejs: KotlinJsNodeDsl.() -> Unit = {},
