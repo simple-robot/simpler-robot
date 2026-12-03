@@ -177,7 +177,7 @@ class QGDirectMessageSendInterceptionTests : AbstractInteractionTests() {
                 }
             }
             entries(bot) { callbackOrder += it }.forEachIndexed { index, send ->
-                send()
+                val _ = send()
                 assertEquals(index + 1, calls)
                 assertEquals(index + 1, requests)
             }

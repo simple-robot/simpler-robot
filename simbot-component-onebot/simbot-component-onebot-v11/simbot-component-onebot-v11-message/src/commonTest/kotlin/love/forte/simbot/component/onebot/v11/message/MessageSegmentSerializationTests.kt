@@ -133,7 +133,7 @@ class MessageSegmentSerializationTests {
     fun obRpsTest() {
         val jsonText = """{"type":"rps","data":{}}"""
         val jsonObj = defaultJson.parseToJsonElement(jsonText).jsonObject
-        defaultJson.decodeFromString(OneBotRps.serializer(), jsonText)
+        val _ = defaultJson.decodeFromString(OneBotRps.serializer(), jsonText)
 
 
     }
@@ -143,7 +143,7 @@ class MessageSegmentSerializationTests {
     fun obDiceTest() {
         val jsonText = """{"type":"dice","data":{}}"""
         val jsonObj = defaultJson.parseToJsonElement(jsonText).jsonObject
-        defaultJson.decodeFromString(OneBotDice.serializer(), jsonText)
+        val _ = defaultJson.decodeFromString(OneBotDice.serializer(), jsonText)
 
 
     }
@@ -153,7 +153,7 @@ class MessageSegmentSerializationTests {
     fun obShakeTest() {
         val jsonText = """{"type":"shake","data":{}}"""
         val jsonObj = defaultJson.parseToJsonElement(jsonText).jsonObject
-        defaultJson.decodeFromString(OneBotShake.serializer(), jsonText)
+        val _ = defaultJson.decodeFromString(OneBotShake.serializer(), jsonText)
 
 
     }
@@ -176,7 +176,7 @@ class MessageSegmentSerializationTests {
     fun obAnonymousTest() {
         val jsonText = """{"type":"anonymous","data":{}}"""
         val jsonObj = defaultJson.parseToJsonElement(jsonText).jsonObject
-        defaultJson.decodeFromString(OneBotAnonymous.serializer(), jsonText)
+        val _ = defaultJson.decodeFromString(OneBotAnonymous.serializer(), jsonText)
 
 
     }

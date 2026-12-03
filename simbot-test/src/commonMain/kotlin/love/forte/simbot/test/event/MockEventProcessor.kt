@@ -38,7 +38,11 @@ import kotlin.jvm.JvmStatic
 public interface MockEventProcessor : EventProcessor {
     public companion object {
         public inline operator fun invoke(crossinline block: suspend (Event) -> EventResult): MockEventProcessor {
-            return create { event -> flow { block(event) } }
+            return create { event ->
+                flow {
+                    val _ = block(event)
+                }
+            }
         }
 
         @JvmStatic

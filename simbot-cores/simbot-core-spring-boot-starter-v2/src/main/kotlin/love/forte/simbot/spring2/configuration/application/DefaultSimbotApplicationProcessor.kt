@@ -259,15 +259,15 @@ private class BotAutoLoader(
         var content: String? = null
         val failures = mutableListOf<Throwable>()
         if (resource.isFile) {
-            kotlin.runCatching {
-                content = resource.file.readText()
-            }.getOrElse(failures::add)
+            content = runCatching { resource.file.readText() }
+                .onFailure { failures.add(it) }
+                .getOrNull()
         }
 
         if (content == null) {
-            kotlin.runCatching {
-                content = resource.url.readText()
-            }.getOrElse(failures::add)
+            content = runCatching { resource.url.readText() }
+                .onFailure { failures.add(it) }
+                .getOrNull()
         }
 
         return content ?: run {

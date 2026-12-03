@@ -103,7 +103,7 @@ fun SerialFormat.decodeWithComponentId(
         suspendCancellableCoroutine { c ->
             println("fun2")
             val ser = ComponentIdExtractSerializer(c)
-            decoder(ser)
+            val _ = decoder(ser)
         }.also {
             println("fun3: $it")
         }

@@ -21,8 +21,6 @@
  *
  */
 
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-
 
 plugins {
     id("simbot.kook.kotlin-multiplatform-convention")
@@ -37,14 +35,7 @@ configJavaCompileWithModule("simbot.component.kook.stdlib")
 kotlin {
     configKotlinJvm()
 
-    js {
-        configJs()
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
+    configWeb()
 
     applyTier123(supportKtorClient = true)
 

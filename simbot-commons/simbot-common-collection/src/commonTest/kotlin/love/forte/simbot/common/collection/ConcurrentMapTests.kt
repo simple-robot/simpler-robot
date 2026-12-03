@@ -116,8 +116,8 @@ class ConcurrentMapTests {
             assertEquals(1, n1.value)
             assertTrue(removeValue(2) { 2 })
             assertTrue(iter.hasNext())
-            // assert no error
-            iter.next()
+            // The iterator should remain usable after removal.
+            val _ = iter.next()
         }
     }
 

@@ -105,7 +105,7 @@ class PriorityConcurrentQueueTests {
         assertFalse(iterator.hasNext())
         val newIterator = queue.iterator()
         assertTrue(newIterator.hasNext())
-        newIterator.next()
+        assertEquals("A", newIterator.next())
         assertFalse(newIterator.hasNext())
     }
 

@@ -38,8 +38,8 @@ kotlin {
     // Gradle BuildSrc 友好
     coreLibrariesVersion = "2.0.0"
     compilerOptions {
-        apiVersion = KotlinVersion.KOTLIN_2_2
-        languageVersion = KotlinVersion.KOTLIN_2_2
+        apiVersion = KotlinVersion.KOTLIN_2_3
+        languageVersion = KotlinVersion.KOTLIN_2_3
     }
 }
 
