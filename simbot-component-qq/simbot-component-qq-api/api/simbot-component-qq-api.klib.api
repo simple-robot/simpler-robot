@@ -98,6 +98,42 @@ final enum class love.forte.simbot.qguild.api.group/SetGroupMuteSettingOp : kotl
     final fun values(): kotlin/Array<love.forte.simbot.qguild.api.group/SetGroupMuteSettingOp> // love.forte.simbot.qguild.api.group/SetGroupMuteSettingOp.values|values#static(){}[0]
 }
 
+final enum class love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType : kotlin/Enum<love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType> { // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType|null[0]
+    enum entry Markdown // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Markdown|null[0]
+    enum entry TEXT // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.TEXT|null[0]
+
+    final val entries // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType> // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val value // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.value|{}value[0]
+        final fun <get-value>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.value.<get-value>|<get-value>(){}[0]
+
+    final fun valueOf(kotlin/String): love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType> // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType> // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+final enum class love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode : kotlin/Enum<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode> { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode|null[0]
+    enum entry Append // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Append|null[0]
+    enum entry Replace // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Replace|null[0]
+
+    final val entries // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val value // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.value|{}value[0]
+        final fun <get-value>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.value.<get-value>|<get-value>(){}[0]
+
+    final fun valueOf(kotlin/String): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
 final enum class love.forte.simbot.qguild.event/GroupMessageAuthorRole : kotlin/Enum<love.forte.simbot.qguild.event/GroupMessageAuthorRole> { // love.forte.simbot.qguild.event/GroupMessageAuthorRole|null[0]
     enum entry ADMIN // love.forte.simbot.qguild.event/GroupMessageAuthorRole.ADMIN|null[0]
     enum entry MEMBER // love.forte.simbot.qguild.event/GroupMessageAuthorRole.MEMBER|null[0]
@@ -1914,6 +1950,16 @@ final class love.forte.simbot.qguild.api.message.user/UserMessageSendResult { //
     }
 }
 
+final class love.forte.simbot.qguild.api.message.user/UserStreamMessageInput { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput|null[0]
+    final val content // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.content|{}content[0]
+        final fun <get-content>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.content.<get-content>|<get-content>(){}[0]
+    final val isDone // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.isDone|{}isDone[0]
+        final fun <get-isDone>(): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.isDone.<get-isDone>|<get-isDone>(){}[0]
+
+    final fun create(kotlin/String, kotlin/Boolean = ...): love.forte.simbot.qguild.api.message.user/UserStreamMessageInput // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.create|create#static(kotlin.String;kotlin.Boolean){}[0]
+    final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.toString|toString(){}[0]
+}
+
 final class love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi : love.forte.simbot.qguild.api/PostQQGuildApi<love.forte.simbot.qguild.api.message.user/UserStreamMessageSendResult> { // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi|null[0]
     final val resultDeserializationStrategy // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.resultDeserializationStrategy|{}resultDeserializationStrategy[0]
         final fun <get-resultDeserializationStrategy>(): kotlinx.serialization/DeserializationStrategy<love.forte.simbot.qguild.api.message.user/UserStreamMessageSendResult> // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.resultDeserializationStrategy.<get-resultDeserializationStrategy>|<get-resultDeserializationStrategy>(){}[0]
@@ -1960,6 +2006,8 @@ final class love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi :
         }
 
         final object Companion { // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.Body.Companion|null[0]
+            final val $childSerializers // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.Body.Companion.$childSerializers|{}$childSerializers[0]
+
             final fun create(): love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.Body // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.Body.Companion.create|create(){}[0]
             final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.Body> // love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi.Body.Companion.serializer|serializer(){}[0]
         }
@@ -8768,68 +8816,22 @@ final class love.forte.simbot.qguild/ErrInfo { // love.forte.simbot.qguild/ErrIn
     }
 }
 
-final value class love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType { // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType|null[0]
-    final val value // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.value|{}value[0]
-        final fun <get-value>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.value.<get-value>|<get-value>(){}[0]
-
-    final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.toString|toString(){}[0]
-
-    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType> { // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.$serializer|null[0]
-        final val descriptor // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.$serializer.descriptor|{}descriptor[0]
-            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.$serializer.childSerializers|childSerializers(){}[0]
-        final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-        final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType) // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.api.message.user.UserStreamMessageContentType){}[0]
-    }
-
-    final object Companion { // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion|null[0]
-        final val Markdown // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.Markdown|{}Markdown[0]
-            final fun <get-Markdown>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.Markdown.<get-Markdown>|<get-Markdown>(){}[0]
-        final val Text // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.Text|{}Text[0]
-            final fun <get-Text>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.Text.<get-Text>|<get-Text>(){}[0]
-
-        final fun of(kotlin/String): love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.of|of(kotlin.String){}[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType> // love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType.Companion.serializer|serializer(){}[0]
-    }
-}
-
-final value class love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode|null[0]
-    final val value // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.value|{}value[0]
-        final fun <get-value>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.value.<get-value>|<get-value>(){}[0]
-
-    final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.toString|toString(){}[0]
-
-    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode> { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.$serializer|null[0]
-        final val descriptor // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.$serializer.descriptor|{}descriptor[0]
-            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.$serializer.childSerializers|childSerializers(){}[0]
-        final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-        final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode) // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.api.message.user.UserStreamMessageInputMode){}[0]
-    }
-
-    final object Companion { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion|null[0]
-        final val Append // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.Append|{}Append[0]
-            final fun <get-Append>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.Append.<get-Append>|<get-Append>(){}[0]
-        final val Replace // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.Replace|{}Replace[0]
-            final fun <get-Replace>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.Replace.<get-Replace>|<get-Replace>(){}[0]
-
-        final fun of(kotlin/String): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.of|of(kotlin.String){}[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode.Companion.serializer|serializer(){}[0]
-    }
-}
-
 final value class love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState|null[0]
+    final const val DONE_VALUE // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.DONE_VALUE|#static{}DONE_VALUE[0]
+        final fun <get-DONE_VALUE>(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.DONE_VALUE.<get-DONE_VALUE>|<get-DONE_VALUE>#static(){}[0]
+    final const val GENERATION_VALUE // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.GENERATION_VALUE|#static{}GENERATION_VALUE[0]
+        final fun <get-GENERATION_VALUE>(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.GENERATION_VALUE.<get-GENERATION_VALUE>|<get-GENERATION_VALUE>#static(){}[0]
+
+    final val Done // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Done|#static{}Done[0]
+        final fun <get-Done>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Done.<get-Done>|<get-Done>#static(){}[0]
+    final val Generating // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Generating|#static{}Generating[0]
+        final fun <get-Generating>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Generating.<get-Generating>|<get-Generating>#static(){}[0]
     final val value // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.value|{}value[0]
         final fun <get-value>(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.value.<get-value>|<get-value>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.hashCode|hashCode(){}[0]
+    final fun of(kotlin/Int): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.of|of#static(kotlin.Int){}[0]
     final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.toString|toString(){}[0]
 
     final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState> { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.$serializer|null[0]
@@ -8842,12 +8844,6 @@ final value class love.forte.simbot.qguild.api.message.user/UserStreamMessageInp
     }
 
     final object Companion { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion|null[0]
-        final val Done // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion.Done|{}Done[0]
-            final fun <get-Done>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion.Done.<get-Done>|<get-Done>(){}[0]
-        final val Generating // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion.Generating|{}Generating[0]
-            final fun <get-Generating>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion.Generating.<get-Generating>|<get-Generating>(){}[0]
-
-        final fun of(kotlin/Int): love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion.of|of(kotlin.Int){}[0]
         final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState> // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.Companion.serializer|serializer(){}[0]
     }
 }
@@ -11119,6 +11115,7 @@ final inline fun (love.forte.simbot.qguild.event/IntentsAppender).love.forte.sim
 final inline fun (love.forte.simbot.qguild/QQGuildApiException).love.forte.simbot.qguild/ifNotFoundThenNoSuch(kotlin/Boolean = ..., kotlin/Function0<kotlin/String>): kotlin/Nothing // love.forte.simbot.qguild/ifNotFoundThenNoSuch|ifNotFoundThenNoSuch@love.forte.simbot.qguild.QQGuildApiException(kotlin.Boolean;kotlin.Function0<kotlin.String>){}[0]
 final inline fun <#A: reified kotlin/Any?> (love.forte.simbot.qguild/QQGuildApiException).love.forte.simbot.qguild/ifNotFoundThen(kotlin/Boolean = ..., kotlin/Function0<#A>): #A // love.forte.simbot.qguild/ifNotFoundThen|ifNotFoundThen@love.forte.simbot.qguild.QQGuildApiException(kotlin.Boolean;kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
 final inline fun <#A: reified kotlin/Any?> (love.forte.simbot.qguild/QQGuildApiException).love.forte.simbot.qguild/ifNotFoundThenNull(kotlin/Boolean = ...): #A? // love.forte.simbot.qguild/ifNotFoundThenNull|ifNotFoundThenNull@love.forte.simbot.qguild.QQGuildApiException(kotlin.Boolean){0§<kotlin.Any?>}[0]
+final inline fun love.forte.simbot.qguild.api.message.user/sendUserStreamMessages(kotlin/String, kotlin/String?, kotlin/String?, love.forte.simbot.qguild.api.message.user/UserStreamMessageInputMode = ..., love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType = ..., kotlin/Boolean = ..., kotlinx.coroutines.flow/Flow<kotlin/String>, crossinline kotlin.coroutines/SuspendFunction1<love.forte.simbot.qguild.api.message.user/UserStreamMessageSendApi, love.forte.simbot.qguild.api.message.user/UserStreamMessageSendResult>): kotlinx.coroutines.flow/Flow<love.forte.simbot.qguild.api.message.user/UserStreamMessageSendResult> // love.forte.simbot.qguild.api.message.user/sendUserStreamMessages|sendUserStreamMessages(kotlin.String;kotlin.String?;kotlin.String?;love.forte.simbot.qguild.api.message.user.UserStreamMessageInputMode;love.forte.simbot.qguild.api.message.user.UserStreamMessageContentType;kotlin.Boolean;kotlinx.coroutines.flow.Flow<kotlin.String>;kotlin.coroutines.SuspendFunction1<love.forte.simbot.qguild.api.message.user.UserStreamMessageSendApi,love.forte.simbot.qguild.api.message.user.UserStreamMessageSendResult>){}[0]
 final inline fun love.forte.simbot.qguild.event/Intents(kotlin/Function1<love.forte.simbot.qguild.event/IntentsAppenderOp, kotlin/Unit>): love.forte.simbot.qguild.event/Intents // love.forte.simbot.qguild.event/Intents|Intents(kotlin.Function1<love.forte.simbot.qguild.event.IntentsAppenderOp,kotlin.Unit>){}[0]
 final inline fun love.forte.simbot.qguild.message/buildArk(kotlin/String, kotlin/Function1<love.forte.simbot.qguild.message/ArkBuilder, kotlin/Unit>): love.forte.simbot.qguild.model/Message.Ark // love.forte.simbot.qguild.message/buildArk|buildArk(kotlin.String;kotlin.Function1<love.forte.simbot.qguild.message.ArkBuilder,kotlin.Unit>){}[0]
 final inline fun love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreate(kotlin/Function1<love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreateBuilder, kotlin/Unit>): love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreate // love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreate|GroupJoinApprovalStrategyCreate(kotlin.Function1<love.forte.simbot.qguild.model.group.GroupJoinApprovalStrategyCreateBuilder,kotlin.Unit>){}[0]

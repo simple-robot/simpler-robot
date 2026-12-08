@@ -66,7 +66,7 @@ class UserStreamMessageSendApiTests {
 
         try {
             val first = UserStreamMessageSendApi.create("user-openid") {
-                inputMode = UserStreamMessageInputMode.Replace
+                inputMode = UserStreamMessageInputMode.REPLACE
                 inputState = UserStreamMessageInputState.Generating
                 index = 0
                 contentType = UserStreamMessageContentType.Markdown
@@ -81,7 +81,7 @@ class UserStreamMessageSendApiTests {
             assertEquals(100, first.remainMsgLen)
 
             val last = UserStreamMessageSendApi.create("user-openid") {
-                inputMode = UserStreamMessageInputMode.Replace
+                inputMode = UserStreamMessageInputMode.REPLACE
                 inputState = UserStreamMessageInputState.Done
                 index = 1
                 contentType = UserStreamMessageContentType.Markdown
@@ -133,17 +133,23 @@ class UserStreamMessageSendApiTests {
     }
 
     @Test
-    fun preservesCustomProtocolValues() {
+    fun serializesProtocolValues() {
         val json = QQ.DefaultJson
         val serializer = UserStreamMessageSendApi.Body.serializer()
-        val payload = json.parseToJsonElement(
-            """{"input_mode":"custom-mode","input_state":20,"content_type":"custom-format"}"""
+        val cases = listOf(
+            Triple("append", "text", UserStreamMessageInputMode.APPEND to UserStreamMessageContentType.TEXT),
+            Triple("replace", "markdown", UserStreamMessageInputMode.REPLACE to UserStreamMessageContentType.Markdown),
         )
-        val body = json.decodeFromJsonElement(serializer, payload)
+        for ((mode, type, values) in cases) {
+            val payload = json.parseToJsonElement(
+                """{"input_mode":"$mode","input_state":20,"content_type":"$type"}"""
+            )
+            val body = json.decodeFromJsonElement(serializer, payload)
 
-        assertEquals(UserStreamMessageInputMode.of("custom-mode"), body.inputMode)
-        assertEquals(UserStreamMessageInputState.of(20), body.inputState)
-        assertEquals(UserStreamMessageContentType.of("custom-format"), body.contentType)
-        assertEquals(payload, json.encodeToJsonElement(serializer, body))
+            assertEquals(values.first, body.inputMode)
+            assertEquals(UserStreamMessageInputState.of(20), body.inputState)
+            assertEquals(values.second, body.contentType)
+            assertEquals(payload, json.encodeToJsonElement(serializer, body))
+        }
     }
 }

@@ -31,7 +31,6 @@ import love.forte.simbot.qguild.api.PostQQGuildApi
 import love.forte.simbot.qguild.api.SimplePostApiDescription
 import love.forte.simbot.qguild.common.ApiModel
 import kotlin.jvm.JvmExposeBoxed
-import kotlin.jvm.JvmInline
 import kotlin.jvm.JvmStatic
 import kotlin.jvm.JvmSynthetic
 
@@ -91,7 +90,7 @@ public class UserStreamMessageSendApi private constructor(
     /**
      * [UserStreamMessageSendApi] 的分片请求体。
      *
-     * @property inputMode 输入模式。省略时由服务端按 [UserStreamMessageInputMode.Append] 处理。
+     * @property inputMode 输入模式。省略时由服务端按 [UserStreamMessageInputMode.APPEND] 处理。
      * @property inputState 正文的生成状态。
      * @property index 分片序号，从 0 开始递增。
      * @property contentType 正文格式。
@@ -163,110 +162,6 @@ public class UserStreamMessageSendApi private constructor(
             @JvmStatic
             public fun create(): Body = Body()
         }
-    }
-}
-
-
-/**
- * 单聊流式消息正文的输入模式。
- *
- * @property value QQ 接口使用的输入模式字符串。
- * @since 5.0
- */
-@OptIn(ExperimentalStdlibApi::class)
-@JvmInline
-@JvmExposeBoxed
-@Serializable
-@Suppress("PropertyName", "VariableNaming")
-public value class UserStreamMessageInputMode private constructor(public val value: String) {
-    companion {
-        public const val APPEND_VALUE: String = "append"
-        public const val REPLACE_VALUE: String = "replace"
-
-        /**
-         * 将正文追加到待下发内容。
-         */
-        public val Append: UserStreamMessageInputMode = UserStreamMessageInputMode(APPEND_VALUE)
-
-        /**
-         * 提交完整正文，并保留已下发的前缀。
-         */
-        public val Replace: UserStreamMessageInputMode = UserStreamMessageInputMode(REPLACE_VALUE)
-
-        /**
-         * 由 QQ 接口的原始值构建输入模式。
-         */
-        public fun of(value: String): UserStreamMessageInputMode = UserStreamMessageInputMode(value)
-    }
-}
-
-
-/**
- * 单聊流式消息正文的生成状态。
- *
- * @property value QQ 接口使用的状态码。
- * @since 5.0
- */
-@OptIn(ExperimentalStdlibApi::class)
-@JvmInline
-@JvmExposeBoxed
-@Serializable
-@Suppress("VariableNaming", "PropertyName")
-public value class UserStreamMessageInputState private constructor(public val value: Int) {
-    companion {
-        public const val GENERATION_VALUE: Int = 1
-        public const val DONE_VALUE: Int = 10
-
-        /**
-         * 正文仍在生成。
-         */
-        public val Generating: UserStreamMessageInputState = UserStreamMessageInputState(GENERATION_VALUE)
-
-        /**
-         * 正文已生成完毕。
-         */
-        public val Done: UserStreamMessageInputState = UserStreamMessageInputState(DONE_VALUE)
-
-        /**
-         * 由 QQ 接口的状态码构建输入状态。
-         */
-        public fun of(value: Int): UserStreamMessageInputState = UserStreamMessageInputState(value)
-    }
-}
-
-/**
- * 单聊流式消息的正文格式。
- *
- * @property value QQ 接口使用的正文格式字符串。
- * @since 5.0
- */
-@OptIn(ExperimentalStdlibApi::class)
-@JvmInline
-@JvmExposeBoxed
-@Serializable
-@Suppress("VariableNaming", "PropertyName")
-public value class UserStreamMessageContentType private constructor(public val value: String) {
-    /**
-     * 正文格式的预定义值与构建入口。
-     */
-    companion {
-        public const val TEXT_VALUE: String = "text"
-        public const val MARKDOWN_VALUE: String = "markdown"
-
-        /**
-         * 纯文本正文。
-         */
-        public val Text: UserStreamMessageContentType = UserStreamMessageContentType(TEXT_VALUE)
-
-        /**
-         * Markdown 正文。
-         */
-        public val Markdown: UserStreamMessageContentType = UserStreamMessageContentType(MARKDOWN_VALUE)
-
-        /**
-         * 由 QQ 接口的原始值构建正文格式。
-         */
-        public fun of(value: String): UserStreamMessageContentType = UserStreamMessageContentType(value)
     }
 }
 
