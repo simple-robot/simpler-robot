@@ -2287,6 +2287,177 @@ public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResu
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageContentType : java/lang/Enum {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType$Companion;
+	public static final field MARKDOWN Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static final field TEXT Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static fun values ()[Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageContentType$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInput {
+	public static final fun create (Ljava/lang/String;Z)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInput;
+	public static synthetic fun create$default (Ljava/lang/String;ZILjava/lang/Object;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInput;
+	public final fun getContent ()Ljava/lang/String;
+	public final fun isDone ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode : java/lang/Enum {
+	public static final field APPEND Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode$Companion;
+	public static final field REPLACE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static fun values ()[Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputState {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$Companion;
+	public static final field DONE_VALUE I
+	public static final field GENERATION_VALUE I
+	public static final synthetic fun box-impl (I)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getDone ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public static final fun getDone-OoT_ZmQ ()I
+	public static final fun getGenerating ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public static final fun getGenerating-OoT_ZmQ ()I
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun of (I)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public static final fun of-hs3aC4o (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize-hs3aC4o (Lkotlinx/serialization/encoding/Decoder;)I
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize-qZ7A9uA (Lkotlinx/serialization/encoding/Encoder;I)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi : love/forte/simbot/qguild/api/PostQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Factory;
+	public static final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$Companion;
+	public static final fun create ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;
+	public final fun getContentRaw ()Ljava/lang/String;
+	public final fun getContentType ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public final fun getEventId ()Ljava/lang/String;
+	public final fun getIndex ()Ljava/lang/Integer;
+	public final fun getInputMode ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public final fun getInputState ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public final fun getInputState-Lg56IF4 ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public final fun getMsgId ()Ljava/lang/String;
+	public final fun getMsgSeq ()Ljava/lang/Integer;
+	public final fun getStreamMsgId ()Ljava/lang/String;
+	public final fun isWakeup ()Ljava/lang/Boolean;
+	public final fun setContentRaw (Ljava/lang/String;)V
+	public final fun setContentType (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;)V
+	public final fun setEventId (Ljava/lang/String;)V
+	public final fun setIndex (Ljava/lang/Integer;)V
+	public final fun setInputMode (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;)V
+	public final fun setInputState (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;)V
+	public final fun setInputState-HompAYU (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;)V
+	public final fun setMsgId (Ljava/lang/String;)V
+	public final fun setMsgSeq (Ljava/lang/Integer;)V
+	public final fun setStreamMsgId (Ljava/lang/String;)V
+	public final fun setWakeup (Ljava/lang/Boolean;)V
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$Companion {
+	public final fun create ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final synthetic fun create (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi;
+	public final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApiUtilKt {
+	public static final fun sendUserStreamMessages (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;Ljava/lang/Boolean;Lkotlinx/coroutines/flow/Flow;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun sendUserStreamMessages (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;ZLkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun sendUserStreamMessages$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;Ljava/lang/Boolean;Lkotlinx/coroutines/flow/Flow;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun sendUserStreamMessages$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;ZLkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$Companion;
+	public final fun getExtInfo ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRemainMsgLen ()Ljava/lang/Integer;
+	public final fun getTimestamp ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$Companion;
+	public final fun getRefIdx ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class love/forte/simbot/qguild/api/panel/CreateCommandPanelApi : love/forte/simbot/qguild/api/PostQQGuildApi {
 	public static final field Factory Llove/forte/simbot/qguild/api/panel/CreateCommandPanelApi$Factory;
 	public static final fun create (Llove/forte/simbot/qguild/model/panel/CommandPanelCreate;)Llove/forte/simbot/qguild/api/panel/CreateCommandPanelApi;

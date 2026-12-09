@@ -74,9 +74,14 @@ kotlin {
             implementation(project(":simbot-commons:simbot-common-core"))
         }
 
+        jvmMain.dependencies {
+            compileOnly(libs.kotlinx.coroutines.reactive)
+        }
+
         jvmTest.dependencies {
             compileOnly(project(":simbot-api"))
             implementation(libs.ktor.client.java)
+            implementation(libs.kotlinx.coroutines.reactive)
 
             implementation(libs.log4j.api)
             implementation(libs.log4j.core)

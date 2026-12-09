@@ -25,6 +25,7 @@ package love.forte.simbot.component.qgguild.test
 
 import io.ktor.client.engine.mock.*
 import io.ktor.client.request.*
+import kotlinx.coroutines.CoroutineDispatcher
 import love.forte.simbot.application.interceptors
 import love.forte.simbot.component.qguild.bot.QGBot
 import love.forte.simbot.component.qguild.firstQQGuildBotManager
@@ -46,9 +47,11 @@ abstract class AbstractInteractionTests {
      * 启动使用模拟 HTTP 引擎的 QQ 应用。
      *
      * @param appCoroutineContext 应用和事件分发共用的协程上下文。
+     * @param mockClientDispatcher 模拟 HTTP 引擎使用的调度器。
      */
     internal suspend inline fun app(
         appCoroutineContext: CoroutineContext = EmptyCoroutineContext,
+        mockClientDispatcher: CoroutineDispatcher? = null,
         crossinline mockClient: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
     ): SimpleApplication {
         return launchSimpleApplication {
@@ -57,8 +60,9 @@ abstract class AbstractInteractionTests {
             useQQGuild {
                 botManager {
                     botConfigure { _, _, _ ->
-                        apiClientEngine = MockEngine {
-                            mockClient(it)
+                        apiClientEngine = MockEngine.create {
+                            dispatcher = mockClientDispatcher
+                            addHandler { mockClient(it) }
                         }
                         disableWs = true
                     }
