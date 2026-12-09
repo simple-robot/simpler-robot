@@ -25,12 +25,11 @@ import io.ktor.client.*
 import io.ktor.client.engine.mock.*
 import io.ktor.http.*
 import io.ktor.http.content.*
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
-import love.forte.simbot.qguild.api.message.user.UserStreamMessageContentType
-import love.forte.simbot.qguild.api.message.user.UserStreamMessageInputMode
-import love.forte.simbot.qguild.api.message.user.UserStreamMessageInputState
-import love.forte.simbot.qguild.api.message.user.UserStreamMessageSendApi
+import love.forte.simbot.qguild.api.message.user.*
 import love.forte.simbot.qguild.api.requestData
 import love.forte.simbot.qguild.common.QQ
 import kotlin.test.Test
@@ -39,6 +38,45 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class UserStreamMessageSendApiTests {
+    @Test
+    fun stringPartsKeepLookaheadAndSendEveryPartInOrder() = runTest {
+        val frames = mutableListOf<UserStreamMessageSendApi.Body>()
+        val messageParts = flow {
+            emit("A")
+            assertEquals(emptyList(), frames)
+            emit("B")
+            assertEquals(listOf("A"), frames.map { it.contentRaw })
+            emit("C")
+            assertEquals(listOf("A", "B"), frames.map { it.contentRaw })
+        }
+
+        val responses = sendUserStreamMessages(
+            openid = "user-openid",
+            eventId = null,
+            msgId = "message-id",
+            messageParts = messageParts,
+        ) { api ->
+            frames += assertIs<UserStreamMessageSendApi.Body>(api.body)
+            QQ.DefaultJson.decodeFromString(
+                UserStreamMessageSendResult.serializer(),
+                """{"id":"fragment-${frames.size}","timestamp":"2026-07-21T10:00:00+08:00"}"""
+            )
+        }.toList()
+
+        assertEquals(listOf("A", "B", "C"), frames.map { it.contentRaw })
+        assertEquals(
+            listOf(
+                UserStreamMessageInputState.Generating,
+                UserStreamMessageInputState.Generating,
+                UserStreamMessageInputState.Done,
+            ),
+            frames.map { it.inputState },
+        )
+        assertEquals(listOf(0, 1, 2), frames.map { it.index })
+        assertEquals(listOf(null, "fragment-1", "fragment-2"), frames.map { it.streamMsgId })
+        assertEquals(listOf("fragment-1", "fragment-2", "fragment-3"), responses.map { it.id })
+    }
+
     @Test
     fun sendsFirstAndFinalFragmentsThroughRequestData() = runTest {
         val requestBodies = mutableListOf<String>()
@@ -69,7 +107,7 @@ class UserStreamMessageSendApiTests {
                 inputMode = UserStreamMessageInputMode.REPLACE
                 inputState = UserStreamMessageInputState.Generating
                 index = 0
-                contentType = UserStreamMessageContentType.Markdown
+                contentType = UserStreamMessageContentType.MARKDOWN
                 contentRaw = "**Hello**"
                 msgId = "message-id"
                 msgSeq = 1
@@ -84,7 +122,7 @@ class UserStreamMessageSendApiTests {
                 inputMode = UserStreamMessageInputMode.REPLACE
                 inputState = UserStreamMessageInputState.Done
                 index = 1
-                contentType = UserStreamMessageContentType.Markdown
+                contentType = UserStreamMessageContentType.MARKDOWN
                 contentRaw = "**Hello** World"
                 msgId = "message-id"
                 streamMsgId = first.id
@@ -138,7 +176,7 @@ class UserStreamMessageSendApiTests {
         val serializer = UserStreamMessageSendApi.Body.serializer()
         val cases = listOf(
             Triple("append", "text", UserStreamMessageInputMode.APPEND to UserStreamMessageContentType.TEXT),
-            Triple("replace", "markdown", UserStreamMessageInputMode.REPLACE to UserStreamMessageContentType.Markdown),
+            Triple("replace", "markdown", UserStreamMessageInputMode.REPLACE to UserStreamMessageContentType.MARKDOWN),
         )
         for ((mode, type, values) in cases) {
             val payload = json.parseToJsonElement(

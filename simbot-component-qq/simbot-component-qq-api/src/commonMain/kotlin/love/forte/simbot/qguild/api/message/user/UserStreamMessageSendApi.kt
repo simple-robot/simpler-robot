@@ -107,8 +107,6 @@ public class UserStreamMessageSendApi private constructor(
     public class Body private constructor(
         @SerialName("input_mode")
         @EncodeDefault(EncodeDefault.Mode.NEVER)
-        @get:JvmExposeBoxed
-        @set:JvmExposeBoxed
         public var inputMode: UserStreamMessageInputMode? = null,
 
         @SerialName("input_state")
@@ -122,8 +120,6 @@ public class UserStreamMessageSendApi private constructor(
 
         @SerialName("content_type")
         @EncodeDefault(EncodeDefault.Mode.NEVER)
-        @get:JvmExposeBoxed
-        @set:JvmExposeBoxed
         public var contentType: UserStreamMessageContentType? = null,
 
         @SerialName("content_raw")

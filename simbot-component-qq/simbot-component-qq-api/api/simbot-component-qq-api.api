@@ -2289,10 +2289,9 @@ public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResu
 
 public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageContentType : java/lang/Enum {
 	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType$Companion;
-	public static final field Markdown Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static final field MARKDOWN Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
 	public static final field TEXT Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getValue ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
 	public static fun values ()[Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
 }
@@ -2310,11 +2309,10 @@ public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageIn
 }
 
 public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode : java/lang/Enum {
-	public static final field Append Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static final field APPEND Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
 	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode$Companion;
-	public static final field Replace Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static final field REPLACE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getValue ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
 	public static fun values ()[Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
 }
@@ -2413,7 +2411,9 @@ public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSe
 }
 
 public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApiUtilKt {
+	public static final fun sendUserStreamMessages (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;Ljava/lang/Boolean;Lkotlinx/coroutines/flow/Flow;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun sendUserStreamMessages (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;ZLkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun sendUserStreamMessages$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;Ljava/lang/Boolean;Lkotlinx/coroutines/flow/Flow;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun sendUserStreamMessages$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;ZLkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 

@@ -34,13 +34,15 @@ import love.forte.simbot.component.qguild.internal.bot.QGBotImpl
 import love.forte.simbot.component.qguild.internal.friend.toFriend
 import love.forte.simbot.component.qguild.internal.message.QGGroupAndC2CMessageContentImpl
 import love.forte.simbot.component.qguild.internal.message.interceptReply
+import love.forte.simbot.component.qguild.internal.message.sendUserStreamMessageDirect
+import love.forte.simbot.component.qguild.internal.message.streamMessageTerminal
 import love.forte.simbot.component.qguild.message.*
 import love.forte.simbot.event.InteractionMessage
-import love.forte.simbot.message.Message
 import love.forte.simbot.message.MessageContent
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
 import love.forte.simbot.qguild.api.message.group.GroupMessageSendApi
 import love.forte.simbot.qguild.event.C2CMessageCreate
+import love.forte.simbot.message.Message as SimbotMessage
 
 
 /**
@@ -74,7 +76,7 @@ internal class QGC2CMessageCreateEventImpl(
     override suspend fun reply(text: String): QGMessageReceipt =
         reply(text, *emptyArray<ReplyOption>())
 
-    override suspend fun reply(message: Message): QGMessageReceipt =
+    override suspend fun reply(message: SimbotMessage): QGMessageReceipt =
         reply(message, *emptyArray<ReplyOption>())
 
     override suspend fun reply(messageContent: MessageContent): QGMessageReceipt =
@@ -96,7 +98,7 @@ internal class QGC2CMessageCreateEventImpl(
      * 在解析回复目标之前执行拦截，避免短路时产生额外请求。
      */
     override suspend fun reply(
-        message: love.forte.simbot.message.Message,
+        message: SimbotMessage,
         vararg options: ReplyOption
     ): QGMessageReceipt =
         bot.interceptReply(
@@ -118,6 +120,36 @@ internal class QGC2CMessageCreateEventImpl(
             target = { content() },
             reply = ::replyByInteractionMessage
         )
+
+    override suspend fun reply(message: QGStreamMessage): QGMessageReceipt =
+        bot.interceptReply(
+            source = this,
+            message = QGStreamInteractionMessage.create(message),
+            options = emptyList(),
+            target = { content() },
+            reply = streamMessageTerminal(::replyStreamByInteractionMessage),
+        )
+
+    /**
+     * 根据拦截后的消息和回复选项执行发送。
+     */
+    private suspend fun replyStreamByInteractionMessage(context: QGMessageReplyContext): QGMessageReceipt {
+        val message = context.message
+        if (message !is QGStreamInteractionMessage) {
+            return replyByInteractionMessage(context)
+        }
+
+        if (context.options.any { it is QGMessageReferenceOption }) {
+            throw UnsupportedOperationException("QQ streaming replies do not support QGMessageReferenceOption")
+        }
+
+        return bot.sendUserStreamMessageDirect(
+            openid = sourceEventEntity.data.author.userOpenid,
+            message = message.message,
+            msgId = sourceEventEntity.data.id,
+            msgSeq = msgSeq.getAndIncrement(),
+        )
+    }
 
     private suspend fun replyByInteractionMessage(context: QGMessageReplyContext): QGMessageReceipt {
         val message = context.message

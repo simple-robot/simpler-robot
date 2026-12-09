@@ -26,14 +26,13 @@ package love.forte.simbot.component.qguild.event
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
 import love.forte.simbot.common.time.Timestamp
-import love.forte.simbot.component.qguild.ExperimentalQGApi
 import love.forte.simbot.component.qguild.bot.QGBot
 import love.forte.simbot.component.qguild.friend.QGFriend
 import love.forte.simbot.component.qguild.message.QGGroupAndC2CMessageContent
 import love.forte.simbot.component.qguild.message.QGMessageReceipt
+import love.forte.simbot.component.qguild.message.QGStreamMessage
 import love.forte.simbot.component.qguild.utils.toTimestamp
 import love.forte.simbot.event.ContactMessageEvent
-import love.forte.simbot.event.FuzzyEventTypeImplementation
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.MessageContent
 import love.forte.simbot.qguild.event.C2CMessageCreate
@@ -50,13 +49,11 @@ import kotlin.jvm.JvmExposeBoxed
  *
  * @author ForteScarlet
  */
-@OptIn(FuzzyEventTypeImplementation::class)
 public abstract class QGC2CMessageCreateEvent : QGBaseMessageEvent<C2CMessageCreate>(), ContactMessageEvent {
     abstract override val bot: QGBot
 
     abstract override val id: ID
 
-    @OptIn(ExperimentalQGApi::class)
     override val time: Timestamp
         get() = sourceEventEntity.data.timestamp.toTimestamp()
 
@@ -111,4 +108,13 @@ public abstract class QGC2CMessageCreateEvent : QGBaseMessageEvent<C2CMessageCre
      */
     @ST
     abstract override suspend fun reply(messageContent: MessageContent): QGMessageReceipt
+
+    /**
+     * 用流式消息回复此事件的原消息，结束分片成功后返回回执。
+     *
+     * @throws UnsupportedOperationException 拦截器指定了 QQ 消息引用的 option。
+     * @since 5.0
+     */
+    @ST
+    public abstract suspend fun reply(message: QGStreamMessage): QGMessageReceipt
 }

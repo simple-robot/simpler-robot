@@ -48,12 +48,10 @@ public class UserStreamMessageInput private constructor(
 }
 
 /**
- * 快捷地使用 flow 发送流式消息列表。
+ * 按顺序发送流式正文，并在正文来源正常结束时将最后一段标记为完成。
  *
- * 为了明确区分消息 part 中的元素是否为*最后一个*以用于区分 state 参数何时应该切换为 DONE,
- * 在收集 [messageParts] 的过程中，实际发送 API 的时机会延迟一个元素。
- * 例如 `flow("这是", "一条", "消息")` 会在收集到 `"一条"` 的时候发送 GENERATING 状态的 `"这是"`。
- * 依此类推，当整个 flow 完全结束后，才会通过 API 发送 DONE 状态的 `"消息"`。
+ * 收到下一段 [messageParts] 时才以 [UserStreamMessageInputState.Generating] 发送上一段。
+ * 例如，收到 `"一条"` 时发送上一段 `"这是"`，正常结束时以 [UserStreamMessageInputState.Done] 发送末段。
  *
  * ## 限流
  * 官方 API 存在调用速率限流。因此建议提供的 [messageParts] 可以适当的对元素进行缓冲、
@@ -81,48 +79,69 @@ public inline fun sendUserStreamMessages(
     isWakeup: Boolean = false,
     messageParts: Flow<String>,
     crossinline request: suspend (UserStreamMessageSendApi) -> UserStreamMessageSendResult
-): Flow<UserStreamMessageSendResult> {
-    return flow {
-        var index = 0
-        var nextMessage: String? = null
-        var streamMsgId: String? = null
+): Flow<UserStreamMessageSendResult> = sendUserStreamMessages(
+    openid = openid,
+    eventId = eventId,
+    msgId = msgId,
+    inputMode = inputMode,
+    contentType = contentType,
+    isWakeup = isWakeup,
+    messageParts = messageParts,
+    msgSeq = null,
+    request = request,
+)
 
-        messageParts.collect { value ->
-            if (nextMessage != null) {
-                val api = UserStreamMessageSendApi.create(openid) {
-                    this.index = index++
-                    this.contentType = contentType
-                    this.inputMode = inputMode
-                    inputState = UserStreamMessageInputState.Generating
-                    contentRaw = value
-                    this.eventId = eventId
-                    this.msgId = msgId
-                    this.isWakeup = isWakeup
-                    this.streamMsgId = streamMsgId
-                }
+/**
+ * 使用同一消息序号按顺序发送流式正文。
+ *
+ * 收到下一段时以 [UserStreamMessageInputState.Generating] 原样发送上一段。
+ * 正文来源正常结束时以 [UserStreamMessageInputState.Done] 发送末段。
+ *
+ * @param messageParts 提供各分片正文的来源。
+ * @param msgSeq 整条流复用的消息序号。传入 `null` 时省略此字段。
+ * @param isWakeup 是否为召回消息。传入 `null` 时省略此字段。
+ * @param request 发出各分片请求并返回响应。
+ * @return 收集时才发出请求的冷流，按发送顺序提供各分片的响应。
+ * @since 5.0
+ */
+public inline fun sendUserStreamMessages(
+    openid: String,
+    eventId: String?,
+    msgId: String?,
+    inputMode: UserStreamMessageInputMode = UserStreamMessageInputMode.APPEND,
+    contentType: UserStreamMessageContentType = UserStreamMessageContentType.MARKDOWN,
+    isWakeup: Boolean? = null,
+    messageParts: Flow<String>,
+    msgSeq: Int?,
+    crossinline request: suspend (UserStreamMessageSendApi) -> UserStreamMessageSendResult
+): Flow<UserStreamMessageSendResult> = flow {
+    var index = 0
+    var streamMsgId: String? = null
 
-                val result = request(api)
-                streamMsgId = result.id
-                emit(result)
-            }
-            nextMessage = value
+    val sendPart: suspend (String, UserStreamMessageInputState) -> Unit = { part, state ->
+        val api = UserStreamMessageSendApi.create(openid) {
+            this.index = index
+            this.contentType = contentType
+            this.inputMode = inputMode
+            inputState = state
+            contentRaw = part
+            this.eventId = eventId
+            this.msgId = msgId
+            this.msgSeq = msgSeq
+            this.isWakeup = isWakeup
+            this.streamMsgId = streamMsgId
         }
-        // Done, the latest
-        val latestMessage = nextMessage
-        if (latestMessage != null) {
-            val lastestApi = UserStreamMessageSendApi.create(openid) {
-                this.index = index++
-                this.contentType = contentType
-                this.inputMode = inputMode
-                inputState = UserStreamMessageInputState.Done
-                contentRaw = latestMessage
-                this.eventId = eventId
-                this.msgId = msgId
-                this.isWakeup = isWakeup
-                this.streamMsgId = streamMsgId
-            }
 
-            emit(request(lastestApi))
-        }
+        val result = request(api)
+        index++
+        streamMsgId = result.id
+        emit(result)
     }
+
+    var pending: String? = null
+    messageParts.collect { part ->
+        pending?.let { sendPart(it, UserStreamMessageInputState.Generating) }
+        pending = part
+    }
+    pending?.let { sendPart(it, UserStreamMessageInputState.Done) }
 }

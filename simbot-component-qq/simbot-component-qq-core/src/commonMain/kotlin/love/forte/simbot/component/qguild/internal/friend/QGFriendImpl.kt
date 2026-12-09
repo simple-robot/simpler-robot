@@ -32,10 +32,9 @@ import love.forte.simbot.component.qguild.friend.QGFriend
 import love.forte.simbot.component.qguild.internal.bot.QGBotImpl
 import love.forte.simbot.component.qguild.internal.bot.newSupervisorCoroutineContext
 import love.forte.simbot.component.qguild.internal.message.interceptSend
-import love.forte.simbot.component.qguild.message.QGMedia
-import love.forte.simbot.component.qguild.message.QGMessageReceipt
-import love.forte.simbot.component.qguild.message.QGMessageSendContext
-import love.forte.simbot.component.qguild.message.sendUserMessageDirect
+import love.forte.simbot.component.qguild.internal.message.sendUserStreamMessageDirect
+import love.forte.simbot.component.qguild.internal.message.streamMessageTerminal
+import love.forte.simbot.component.qguild.message.*
 import love.forte.simbot.event.InteractionMessage
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.MessageContent
@@ -117,9 +116,35 @@ internal class QGFriendImpl(
             ::sendByInteractionMessage
         )
 
-    private suspend fun sendByInteractionMessage(context: QGMessageSendContext): QGMessageReceipt {
+    override suspend fun send(message: QGStreamMessage): QGMessageReceipt =
+        bot.interceptSend(
+            source = this,
+            message = QGStreamInteractionMessage.create(message),
+            options = emptyList(),
+            send = streamMessageTerminal(::sendStreamByInteractionMessage),
+        )
+
+    /**
+     * 根据拦截后的消息选择发送方式，并保留此好友绑定的回复凭据。
+     */
+    private suspend fun sendStreamByInteractionMessage(context: QGMessageSendContext): QGMessageReceipt {
         val message = context.message
-        return when (message) {
+        if (message !is QGStreamInteractionMessage) {
+            return sendByInteractionMessage(context)
+        }
+
+        val msgId = sourceEvent?.id
+        return bot.sendUserStreamMessageDirect(
+            openid = id.literal,
+            message = message.message,
+            msgId = msgId,
+            eventId = if (msgId == null) eventId else null,
+            msgSeq = msgSeq?.getAndIncrement(),
+        )
+    }
+
+    private suspend fun sendByInteractionMessage(context: QGMessageSendContext): QGMessageReceipt {
+        return when (val message = context.message) {
             is InteractionMessage.Extension -> error("Unknown type of InteractionMessage: $message")
             is InteractionMessage.Text -> {
                 bot.sendUserMessageDirect(
