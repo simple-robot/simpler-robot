@@ -159,9 +159,8 @@ class AtomicConversionTests {
         val atomic = atomic(10)
         val kotlinAtomic = atomic.toKotlinAtomicInt()
 
-        // Perform operations on Kotlin atomic
-        kotlinAtomic.fetchAndIncrement()
-        kotlinAtomic.fetchAndIncrement()
+        assertEquals(10, kotlinAtomic.fetchAndIncrement())
+        assertEquals(11, kotlinAtomic.fetchAndIncrement())
 
         assertEquals(12, kotlinAtomic.load())
 

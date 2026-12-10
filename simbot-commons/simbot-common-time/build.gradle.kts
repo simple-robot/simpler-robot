@@ -22,7 +22,6 @@
  */
 
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     id("simbot.kotlin-multiplatform")
@@ -36,16 +35,9 @@ configJavaCompileWithModule("simbot.common.time")
 kotlin {
     configKotlinJvm()
 
-    js {
-        configJs()
-    }
+    configWeb()
 
     applyTier123()
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {

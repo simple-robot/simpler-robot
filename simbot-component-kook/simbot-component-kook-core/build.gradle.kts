@@ -22,7 +22,6 @@
  */
 
 import com.google.devtools.ksp.gradle.KspAATask
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     id("simbot.kook.kotlin-multiplatform-convention")
@@ -46,14 +45,7 @@ kotlin {
 
     configKotlinJvm()
 
-    js {
-        configJs()
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
+    configWeb()
 
     applyTier123(supportKtorClient = true)
 

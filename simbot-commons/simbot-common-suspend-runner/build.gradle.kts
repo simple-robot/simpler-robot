@@ -44,16 +44,9 @@ kotlin {
 
     configKotlinJvm(JVMConstants.KT_JVM_TARGET_VALUE)
 
-    js {
-        configJs()
-    }
+    configWeb()
 
     applyTier123()
-
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
 
     sourceSets {
         commonMain {

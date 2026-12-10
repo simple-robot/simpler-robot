@@ -37,16 +37,9 @@ configJavaCompileWithModule("simbot.common.stageloop")
 kotlin {
     configKotlinJvm()
 
-    js {
-        configJs()
-    }
+    configWeb()
 
     applyTier123()
-
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
 
     compilerOptions {
         freeCompilerArgs.addAll(

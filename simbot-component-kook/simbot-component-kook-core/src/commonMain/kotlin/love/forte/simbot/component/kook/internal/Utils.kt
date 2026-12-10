@@ -23,6 +23,8 @@
 
 package love.forte.simbot.component.kook.internal
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import love.forte.simbot.ability.DeleteOption
 import love.forte.simbot.ability.StandardDeleteOption
 import love.forte.simbot.component.kook.KookCategory
@@ -41,7 +43,11 @@ internal suspend fun KookBot.deleteChannel(id: String, options: Array<out Delete
     val api = DeleteChannelApi.create(id)
     // 如果设置了忽略失败选项，则捕获异常
     if (StandardDeleteOption.IGNORE_ON_FAILURE in options) {
-        runCatching { requestData(api) }
+        runCatching { requestData(api) }.onFailure {
+            if (it is CancellationException) {
+                ensureActive()
+            }
+        }
     } else {
         requestData(api)
     }

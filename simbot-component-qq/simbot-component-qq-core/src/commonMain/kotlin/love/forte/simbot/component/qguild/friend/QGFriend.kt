@@ -26,6 +26,8 @@ package love.forte.simbot.component.qguild.friend
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.component.qguild.bot.QGBot
 import love.forte.simbot.component.qguild.message.QGMedia
+import love.forte.simbot.component.qguild.message.QGMessageReceipt
+import love.forte.simbot.component.qguild.message.QGStreamMessage
 import love.forte.simbot.definition.Contact
 import love.forte.simbot.qguild.ExperimentalQGMediaApi
 import love.forte.simbot.resource.Resource
@@ -55,6 +57,15 @@ public interface QGFriend : Contact {
      */
     override val avatar: String?
         get() = null
+
+    /**
+     * 向此用户发送流式消息。发送使用当前好友绑定的被动回复凭据，结束分片成功后返回回执。
+     *
+     * @throws UnsupportedOperationException 此好友缺少被动回复凭据。
+     * @since 5.0
+     */
+    @ST
+    public suspend fun send(message: QGStreamMessage): QGMessageReceipt
 
     /**
      * 上传一个资源为用于向QQ单聊发送的 [QGMedia], 可用于后续的发送。

@@ -23,6 +23,7 @@
 
 package love.forte.simbot.component.qguild.internal.group
 
+import love.forte.simbot.ability.SendOption
 import love.forte.simbot.common.atomic.AtomicInt
 import love.forte.simbot.common.collectable.Collectable
 import love.forte.simbot.common.id.ID
@@ -31,22 +32,21 @@ import love.forte.simbot.common.id.literal
 import love.forte.simbot.component.qguild.group.*
 import love.forte.simbot.component.qguild.internal.bot.QGBotImpl
 import love.forte.simbot.component.qguild.internal.bot.newSupervisorCoroutineContext
-import love.forte.simbot.component.qguild.internal.event.QGGroupSendSupportPreSendEventImpl
+import love.forte.simbot.component.qguild.internal.message.interceptSend
 import love.forte.simbot.component.qguild.message.QGMedia
-import love.forte.simbot.component.qguild.message.sendGroupMessage
-import love.forte.simbot.component.qguild.utils.alsoEmitPostSendEvent
+import love.forte.simbot.component.qguild.message.QGMessageReceipt
+import love.forte.simbot.component.qguild.message.QGMessageSendContext
+import love.forte.simbot.component.qguild.message.sendGroupMessageDirect
 import love.forte.simbot.event.InteractionMessage
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.MessageContent
-import love.forte.simbot.message.MessageReceipt
 import love.forte.simbot.qguild.ExperimentalQGMediaApi
+import love.forte.simbot.qguild.api.group.ModifyGroupMemberBlacklistOp
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
 import love.forte.simbot.qguild.api.message.group.GroupMessageSendApi
 import love.forte.simbot.qguild.common.QGInternalInheritanceApi
 import love.forte.simbot.qguild.event.GroupMessageData
-import love.forte.simbot.qguild.model.group.GroupBotState
-import love.forte.simbot.qguild.model.group.GroupInfo
-import love.forte.simbot.qguild.model.group.GroupMuteSetting
+import love.forte.simbot.qguild.model.group.*
 import love.forte.simbot.resource.Resource
 import kotlin.coroutines.CoroutineContext
 
@@ -64,6 +64,26 @@ internal class QGGroupImpl(
     private val isFake: Boolean,
 ) : QGGroup {
     override val coroutineContext: CoroutineContext = bot.newSupervisorCoroutineContext()
+
+    override val members: Collectable<QGGroupMember>
+        get() = bot.groupMembers(id)
+
+    override val blacklist: Collectable<GroupBlacklistUser>
+        get() = bot.groupBlacklist(id)
+
+    override suspend fun memberInfo(memberId: ID): GroupMemberInfo = bot.queryGroupMemberInfo(id, memberId)
+
+    override suspend fun memberWithInfo(memberId: ID): QGGroupMemberWithInfo =
+        bot.queryGroupMemberWithInfo(id, memberId)
+
+    override suspend fun removeMembers(memberIds: List<ID>, addToBlacklist: Boolean): GroupMembersRemoveResult =
+        bot.removeGroupMembers(id, memberIds, addToBlacklist)
+
+    override suspend fun addToBlacklist(memberIds: List<ID>): GroupBlacklistModifyResult =
+        bot.modifyGroupBlacklist(id, memberIds, ModifyGroupMemberBlacklistOp.ADD)
+
+    override suspend fun removeFromBlacklist(memberIds: List<ID>): GroupBlacklistModifyResult =
+        bot.modifyGroupBlacklist(id, memberIds, ModifyGroupMemberBlacklistOp.DEL)
 
     override val joinRequests: Collectable<QGGroupJoinRequest>
         get() = bot.groupJoinRequests(id)
@@ -92,36 +112,52 @@ internal class QGGroupImpl(
         }
     }
 
-    override suspend fun send(text: String): MessageReceipt {
+    override suspend fun send(text: String): QGMessageReceipt {
         return sendWithContent(this, InteractionMessage.valueOf(text))
     }
 
-    override suspend fun send(message: Message): MessageReceipt {
+    override suspend fun send(message: Message): QGMessageReceipt {
         return sendWithContent(this, InteractionMessage.valueOf(message))
     }
 
-    override suspend fun send(messageContent: MessageContent): MessageReceipt {
+    override suspend fun send(messageContent: MessageContent): QGMessageReceipt {
         return sendWithContent(this, InteractionMessage.valueOf(messageContent))
     }
 
     /**
-     * 使用当前句柄的消息上下文发送，并将实际发起发送的群对象传给发送事件。
+     * 发送消息并让本次操作只进入一次拦截链。
      */
-    internal suspend fun sendWithContent(content: QGGroup, message: InteractionMessage): MessageReceipt {
-        val event = QGGroupSendSupportPreSendEventImpl(
-            bot = bot,
-            content = content,
-            message = message
-        )
-        bot.emitMessagePreSendEvent(event)
-        val message = event.useMessage()
-        return sendByInteractionMessage(content, message)
+    override suspend fun send(text: String, vararg options: SendOption): QGMessageReceipt =
+        sendWithContent(this, InteractionMessage.valueOf(text), options.toList())
+
+    /**
+     * 发送消息并让本次操作只进入一次拦截链。
+     */
+    override suspend fun send(message: Message, vararg options: SendOption): QGMessageReceipt =
+        sendWithContent(this, InteractionMessage.valueOf(message), options.toList())
+
+    /**
+     * 保留发送选项，并让本次操作只进入一次拦截链。
+     */
+    override suspend fun send(messageContent: MessageContent, vararg options: SendOption): QGMessageReceipt =
+        sendWithContent(this, InteractionMessage.valueOf(messageContent), options.toList())
+
+    /**
+     * 使用当前句柄的消息上下文发送，并保留实际发起发送的群对象。
+     */
+    internal suspend fun sendWithContent(
+        content: QGGroup,
+        message: InteractionMessage,
+        options: List<SendOption> = emptyList(),
+    ): QGMessageReceipt {
+        return bot.interceptSend(content, message, options) { sendByInteractionMessage(it) }
     }
 
-    private suspend fun sendByInteractionMessage(content: QGGroup, message: InteractionMessage): MessageReceipt {
+    private suspend fun sendByInteractionMessage(context: QGMessageSendContext): QGMessageReceipt {
+        val message = context.message
         return when (message) {
             is InteractionMessage.Text -> {
-                bot.sendGroupMessage(
+                bot.sendGroupMessageDirect(
                     openid = id.literal,
                     text = message.text,
                     msgType = GroupMessageSendApi.MSG_TYPE_TEXT
@@ -131,7 +167,7 @@ internal class QGGroupImpl(
             }
 
             is InteractionMessage.Message -> {
-                bot.sendGroupMessage(
+                bot.sendGroupMessageDirect(
                     openid = id.literal,
                     message = message.message,
                 ) {
@@ -140,7 +176,7 @@ internal class QGGroupImpl(
             }
 
             is InteractionMessage.MessageContent -> {
-                bot.sendGroupMessage(
+                bot.sendGroupMessageDirect(
                     openid = id.literal,
                     messageContent = message.messageContent,
                 ) {
@@ -151,7 +187,7 @@ internal class QGGroupImpl(
             else -> {
                 error("Unknown type of InteractionMessage: $message")
             }
-        }.alsoEmitPostSendEvent(bot, content, message)
+        }
     }
 
     override suspend fun uploadMedia(url: String, type: Int): QGMedia {

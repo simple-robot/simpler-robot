@@ -30,6 +30,7 @@ import love.forte.simbot.plugin.PluginFactoryProvider;
 
 module simbot.component.qq.core {
     requires kotlin.stdlib;
+    requires static org.reactivestreams;
     requires transitive simbot.api;
     requires transitive simbot.component.qq.stdlib;
     requires transitive simbot.component.qq.api;

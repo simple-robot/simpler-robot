@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, watchosArm32, watchosArm64, watchosSimulatorArm64]
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, watchosArm64, watchosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -16,6 +16,10 @@ open annotation class love.forte.simbot.component.qguild.bot/InternalForInherita
 
 open annotation class love.forte.simbot.component.qguild.bot/QGBotManagerConfigurationDsl : kotlin/Annotation { // love.forte.simbot.component.qguild.bot/QGBotManagerConfigurationDsl|null[0]
     constructor <init>() // love.forte.simbot.component.qguild.bot/QGBotManagerConfigurationDsl.<init>|<init>(){}[0]
+}
+
+open annotation class love.forte.simbot.component.qguild.group/InternalForInheritanceQGGroupJoinApprovalStrategyApi : kotlin/Annotation { // love.forte.simbot.component.qguild.group/InternalForInheritanceQGGroupJoinApprovalStrategyApi|null[0]
+    constructor <init>() // love.forte.simbot.component.qguild.group/InternalForInheritanceQGGroupJoinApprovalStrategyApi.<init>|<init>(){}[0]
 }
 
 open annotation class love.forte.simbot.component.qguild.menu/InternalForInheritanceQGMenuApi : kotlin/Annotation { // love.forte.simbot.component.qguild.menu/InternalForInheritanceQGMenuApi|null[0]
@@ -138,6 +142,8 @@ abstract interface love.forte.simbot.component.qguild.bot/QGBot : love.forte.sim
         open fun <get-contactRelation>(): love.forte.simbot.bot/ContactRelation? // love.forte.simbot.component.qguild.bot/QGBot.contactRelation.<get-contactRelation>|<get-contactRelation>(){}[0]
     open val customMenus // love.forte.simbot.component.qguild.bot/QGBot.customMenus|{}customMenus[0]
         open fun <get-customMenus>(): love.forte.simbot.component.qguild.menu/QGCustomMenuManager // love.forte.simbot.component.qguild.bot/QGBot.customMenus.<get-customMenus>|<get-customMenus>(){}[0]
+    open val groupJoinApprovalStrategies // love.forte.simbot.component.qguild.bot/QGBot.groupJoinApprovalStrategies|{}groupJoinApprovalStrategies[0]
+        open fun <get-groupJoinApprovalStrategies>(): love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager // love.forte.simbot.component.qguild.bot/QGBot.groupJoinApprovalStrategies.<get-groupJoinApprovalStrategies>|<get-groupJoinApprovalStrategies>(){}[0]
     open val id // love.forte.simbot.component.qguild.bot/QGBot.id|{}id[0]
         open fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.bot/QGBot.id.<get-id>|<get-id>(){}[0]
 
@@ -550,16 +556,19 @@ abstract interface love.forte.simbot.component.qguild.friend/QGFriend : love.for
     open val name // love.forte.simbot.component.qguild.friend/QGFriend.name|{}name[0]
         open fun <get-name>(): kotlin/String // love.forte.simbot.component.qguild.friend/QGFriend.name.<get-name>|<get-name>(){}[0]
 
+    abstract suspend fun send(love.forte.simbot.component.qguild.message/QGStreamMessage): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.friend/QGFriend.send|send(love.forte.simbot.component.qguild.message.QGStreamMessage){}[0]
     abstract suspend fun uploadMedia(kotlin/String, kotlin/Int): love.forte.simbot.component.qguild.message/QGMedia // love.forte.simbot.component.qguild.friend/QGFriend.uploadMedia|uploadMedia(kotlin.String;kotlin.Int){}[0]
 }
 
 abstract interface love.forte.simbot.component.qguild.group/QGGroup : love.forte.simbot.definition/ChatGroup { // love.forte.simbot.component.qguild.group/QGGroup|null[0]
+    abstract val blacklist // love.forte.simbot.component.qguild.group/QGGroup.blacklist|{}blacklist[0]
+        abstract fun <get-blacklist>(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.qguild.model.group/GroupBlacklistUser> // love.forte.simbot.component.qguild.group/QGGroup.blacklist.<get-blacklist>|<get-blacklist>(){}[0]
     abstract val id // love.forte.simbot.component.qguild.group/QGGroup.id|{}id[0]
         abstract fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.group/QGGroup.id.<get-id>|<get-id>(){}[0]
     abstract val joinRequests // love.forte.simbot.component.qguild.group/QGGroup.joinRequests|{}joinRequests[0]
         abstract fun <get-joinRequests>(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupJoinRequest> // love.forte.simbot.component.qguild.group/QGGroup.joinRequests.<get-joinRequests>|<get-joinRequests>(){}[0]
-    open val members // love.forte.simbot.component.qguild.group/QGGroup.members|{}members[0]
-        open fun <get-members>(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupMember> // love.forte.simbot.component.qguild.group/QGGroup.members.<get-members>|<get-members>(){}[0]
+    abstract val members // love.forte.simbot.component.qguild.group/QGGroup.members|{}members[0]
+        abstract fun <get-members>(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupMember> // love.forte.simbot.component.qguild.group/QGGroup.members.<get-members>|<get-members>(){}[0]
     open val name // love.forte.simbot.component.qguild.group/QGGroup.name|{}name[0]
         open fun <get-name>(): kotlin/String // love.forte.simbot.component.qguild.group/QGGroup.name.<get-name>|<get-name>(){}[0]
     open val ownerId // love.forte.simbot.component.qguild.group/QGGroup.ownerId|{}ownerId[0]
@@ -567,11 +576,16 @@ abstract interface love.forte.simbot.component.qguild.group/QGGroup : love.forte
     open val roles // love.forte.simbot.component.qguild.group/QGGroup.roles|{}roles[0]
         open fun <get-roles>(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupRole> // love.forte.simbot.component.qguild.group/QGGroup.roles.<get-roles>|<get-roles>(){}[0]
 
+    abstract suspend fun addToBlacklist(kotlin.collections/List<love.forte.simbot.common.id/ID>): love.forte.simbot.qguild.model.group/GroupBlacklistModifyResult // love.forte.simbot.component.qguild.group/QGGroup.addToBlacklist|addToBlacklist(kotlin.collections.List<love.forte.simbot.common.id.ID>){}[0]
     abstract suspend fun botAsMemberWithState(): love.forte.simbot.component.qguild.group/QGGroupBotMember // love.forte.simbot.component.qguild.group/QGGroup.botAsMemberWithState|botAsMemberWithState(){}[0]
     abstract suspend fun botState(): love.forte.simbot.qguild.model.group/GroupBotState // love.forte.simbot.component.qguild.group/QGGroup.botState|botState(){}[0]
     abstract suspend fun groupInfo(): love.forte.simbot.qguild.model.group/GroupInfo // love.forte.simbot.component.qguild.group/QGGroup.groupInfo|groupInfo(){}[0]
     abstract suspend fun includeInfo(): love.forte.simbot.component.qguild.group/QGGroupWithInfo // love.forte.simbot.component.qguild.group/QGGroup.includeInfo|includeInfo(){}[0]
+    abstract suspend fun memberInfo(love.forte.simbot.common.id/ID): love.forte.simbot.qguild.model.group/GroupMemberInfo // love.forte.simbot.component.qguild.group/QGGroup.memberInfo|memberInfo(love.forte.simbot.common.id.ID){}[0]
+    abstract suspend fun memberWithInfo(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo // love.forte.simbot.component.qguild.group/QGGroup.memberWithInfo|memberWithInfo(love.forte.simbot.common.id.ID){}[0]
     abstract suspend fun muteSetting(): love.forte.simbot.qguild.model.group/GroupMuteSetting // love.forte.simbot.component.qguild.group/QGGroup.muteSetting|muteSetting(){}[0]
+    abstract suspend fun removeFromBlacklist(kotlin.collections/List<love.forte.simbot.common.id/ID>): love.forte.simbot.qguild.model.group/GroupBlacklistModifyResult // love.forte.simbot.component.qguild.group/QGGroup.removeFromBlacklist|removeFromBlacklist(kotlin.collections.List<love.forte.simbot.common.id.ID>){}[0]
+    abstract suspend fun removeMembers(kotlin.collections/List<love.forte.simbot.common.id/ID>, kotlin/Boolean = ...): love.forte.simbot.qguild.model.group/GroupMembersRemoveResult // love.forte.simbot.component.qguild.group/QGGroup.removeMembers|removeMembers(kotlin.collections.List<love.forte.simbot.common.id.ID>;kotlin.Boolean){}[0]
     abstract suspend fun setMemberMutes(kotlin.collections/List<love.forte.simbot.component.qguild.group/QGGroupMemberMuteChange>) // love.forte.simbot.component.qguild.group/QGGroup.setMemberMutes|setMemberMutes(kotlin.collections.List<love.forte.simbot.component.qguild.group.QGGroupMemberMuteChange>){}[0]
     abstract suspend fun uploadMedia(kotlin/String, kotlin/Int): love.forte.simbot.component.qguild.message/QGMedia // love.forte.simbot.component.qguild.group/QGGroup.uploadMedia|uploadMedia(kotlin.String;kotlin.Int){}[0]
     open suspend fun addMemberMute(love.forte.simbot.common.id/ID, kotlin.time/Instant) // love.forte.simbot.component.qguild.group/QGGroup.addMemberMute|addMemberMute(love.forte.simbot.common.id.ID;kotlin.time.Instant){}[0]
@@ -590,6 +604,24 @@ abstract interface love.forte.simbot.component.qguild.group/QGGroupAuthor : love
         abstract fun <get-isBot>(): kotlin/Boolean // love.forte.simbot.component.qguild.group/QGGroupAuthor.isBot.<get-isBot>|<get-isBot>(){}[0]
     abstract val memberRole // love.forte.simbot.component.qguild.group/QGGroupAuthor.memberRole|{}memberRole[0]
         abstract fun <get-memberRole>(): love.forte.simbot.component.qguild.group/QGGroupRole // love.forte.simbot.component.qguild.group/QGGroupAuthor.memberRole.<get-memberRole>|<get-memberRole>(){}[0]
+}
+
+abstract interface love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle : love.forte.simbot.ability/DeleteSupport { // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle|null[0]
+    abstract val id // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.id|{}id[0]
+        abstract fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.id.<get-id>|<get-id>(){}[0]
+
+    abstract suspend fun addWhitelistUsers(kotlin.collections/Collection<love.forte.simbot.common.id/ID>): love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyWhitelistModified // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.addWhitelistUsers|addWhitelistUsers(kotlin.collections.Collection<love.forte.simbot.common.id.ID>){}[0]
+    abstract suspend fun delete(kotlin/Array<out love.forte.simbot.ability/DeleteOption>...) // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.delete|delete(kotlin.Array<out|love.forte.simbot.ability.DeleteOption>...){}[0]
+    abstract suspend fun execute() // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.execute|execute(){}[0]
+    abstract suspend fun removeWhitelistUsers(kotlin.collections/Collection<love.forte.simbot.common.id/ID>): love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyWhitelistModified // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.removeWhitelistUsers|removeWhitelistUsers(kotlin.collections.Collection<love.forte.simbot.common.id.ID>){}[0]
+    abstract suspend fun update(love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyModify): love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyModified // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle.update|update(love.forte.simbot.qguild.model.group.GroupJoinApprovalStrategyModify){}[0]
+}
+
+abstract interface love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager { // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager|null[0]
+    abstract fun handle(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager.handle|handle(love.forte.simbot.common.id.ID){}[0]
+    abstract fun list(kotlin/String? = ..., kotlin/Int? = ..., kotlin/Boolean = ...): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord> // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager.list|list(kotlin.String?;kotlin.Int?;kotlin.Boolean){}[0]
+    abstract suspend fun create(love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreate): love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager.create|create(love.forte.simbot.qguild.model.group.GroupJoinApprovalStrategyCreate){}[0]
+    open fun list(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord> // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager.list|list(){}[0]
 }
 
 abstract interface love.forte.simbot.component.qguild.group/QGGroupMember : love.forte.simbot.definition/Member { // love.forte.simbot.component.qguild.group/QGGroupMember|null[0]
@@ -619,13 +651,20 @@ abstract interface love.forte.simbot.component.qguild.group/QGGroupRelation : lo
     open val groups // love.forte.simbot.component.qguild.group/QGGroupRelation.groups|{}groups[0]
         open fun <get-groups>(): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroup> // love.forte.simbot.component.qguild.group/QGGroupRelation.groups.<get-groups>|<get-groups>(){}[0]
 
+    abstract fun blacklist(love.forte.simbot.common.id/ID): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.qguild.model.group/GroupBlacklistUser> // love.forte.simbot.component.qguild.group/QGGroupRelation.blacklist|blacklist(love.forte.simbot.common.id.ID){}[0]
     abstract fun joinRequests(love.forte.simbot.common.id/ID): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupJoinRequest> // love.forte.simbot.component.qguild.group/QGGroupRelation.joinRequests|joinRequests(love.forte.simbot.common.id.ID){}[0]
+    abstract fun members(love.forte.simbot.common.id/ID): love.forte.simbot.common.collectable/Collectable<love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo> // love.forte.simbot.component.qguild.group/QGGroupRelation.members|members(love.forte.simbot.common.id.ID){}[0]
+    abstract suspend fun addToBlacklist(love.forte.simbot.common.id/ID, kotlin.collections/List<love.forte.simbot.common.id/ID>): love.forte.simbot.qguild.model.group/GroupBlacklistModifyResult // love.forte.simbot.component.qguild.group/QGGroupRelation.addToBlacklist|addToBlacklist(love.forte.simbot.common.id.ID;kotlin.collections.List<love.forte.simbot.common.id.ID>){}[0]
     abstract suspend fun approveJoinRequest(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID? = ..., kotlin/Array<out love.forte.simbot.ability/AcceptOption>...) // love.forte.simbot.component.qguild.group/QGGroupRelation.approveJoinRequest|approveJoinRequest(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID?;kotlin.Array<out|love.forte.simbot.ability.AcceptOption>...){}[0]
     abstract suspend fun group(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.group/QGGroup? // love.forte.simbot.component.qguild.group/QGGroupRelation.group|group(love.forte.simbot.common.id.ID){}[0]
     abstract suspend fun groupBotState(love.forte.simbot.common.id/ID): love.forte.simbot.qguild.model.group/GroupBotState // love.forte.simbot.component.qguild.group/QGGroupRelation.groupBotState|groupBotState(love.forte.simbot.common.id.ID){}[0]
     abstract suspend fun groupInfo(love.forte.simbot.common.id/ID): love.forte.simbot.qguild.model.group/GroupInfo // love.forte.simbot.component.qguild.group/QGGroupRelation.groupInfo|groupInfo(love.forte.simbot.common.id.ID){}[0]
+    abstract suspend fun memberInfo(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID): love.forte.simbot.qguild.model.group/GroupMemberInfo // love.forte.simbot.component.qguild.group/QGGroupRelation.memberInfo|memberInfo(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID){}[0]
+    abstract suspend fun memberWithInfo(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo // love.forte.simbot.component.qguild.group/QGGroupRelation.memberWithInfo|memberWithInfo(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID){}[0]
     abstract suspend fun muteSetting(love.forte.simbot.common.id/ID): love.forte.simbot.qguild.model.group/GroupMuteSetting // love.forte.simbot.component.qguild.group/QGGroupRelation.muteSetting|muteSetting(love.forte.simbot.common.id.ID){}[0]
     abstract suspend fun rejectJoinRequest(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID? = ..., kotlin/Array<out love.forte.simbot.ability/RejectOption>...) // love.forte.simbot.component.qguild.group/QGGroupRelation.rejectJoinRequest|rejectJoinRequest(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID?;kotlin.Array<out|love.forte.simbot.ability.RejectOption>...){}[0]
+    abstract suspend fun removeFromBlacklist(love.forte.simbot.common.id/ID, kotlin.collections/List<love.forte.simbot.common.id/ID>): love.forte.simbot.qguild.model.group/GroupBlacklistModifyResult // love.forte.simbot.component.qguild.group/QGGroupRelation.removeFromBlacklist|removeFromBlacklist(love.forte.simbot.common.id.ID;kotlin.collections.List<love.forte.simbot.common.id.ID>){}[0]
+    abstract suspend fun removeMembers(love.forte.simbot.common.id/ID, kotlin.collections/List<love.forte.simbot.common.id/ID>, kotlin/Boolean = ...): love.forte.simbot.qguild.model.group/GroupMembersRemoveResult // love.forte.simbot.component.qguild.group/QGGroupRelation.removeMembers|removeMembers(love.forte.simbot.common.id.ID;kotlin.collections.List<love.forte.simbot.common.id.ID>;kotlin.Boolean){}[0]
     abstract suspend fun setMemberMutes(love.forte.simbot.common.id/ID, kotlin.collections/List<love.forte.simbot.component.qguild.group/QGGroupMemberMuteChange>) // love.forte.simbot.component.qguild.group/QGGroupRelation.setMemberMutes|setMemberMutes(love.forte.simbot.common.id.ID;kotlin.collections.List<love.forte.simbot.component.qguild.group.QGGroupMemberMuteChange>){}[0]
     open suspend fun addMemberMute(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID, kotlin.time/Instant) // love.forte.simbot.component.qguild.group/QGGroupRelation.addMemberMute|addMemberMute(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID;kotlin.time.Instant){}[0]
     open suspend fun addMemberMuteAtMilliseconds(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID, kotlin/Long) // love.forte.simbot.component.qguild.group/QGGroupRelation.addMemberMuteAtMilliseconds|addMemberMuteAtMilliseconds(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID;kotlin.Long){}[0]
@@ -736,6 +775,8 @@ abstract interface love.forte.simbot.component.qguild.message/QGMessageElement :
 abstract interface love.forte.simbot.component.qguild.message/QGMessageReceipt : love.forte.simbot.message/MessageReceipt { // love.forte.simbot.component.qguild.message/QGMessageReceipt|null[0]
     open suspend fun delete(kotlin/Array<out love.forte.simbot.ability/DeleteOption>...) // love.forte.simbot.component.qguild.message/QGMessageReceipt.delete|delete(kotlin.Array<out|love.forte.simbot.ability.DeleteOption>...){}[0]
 }
+
+abstract interface love.forte.simbot.component.qguild.message/QGMessageReplyOption : love.forte.simbot.ability/ReplyOption // love.forte.simbot.component.qguild.message/QGMessageReplyOption|null[0]
 
 abstract interface love.forte.simbot.component.qguild.message/ReceivingMessageParser { // love.forte.simbot.component.qguild.message/ReceivingMessageParser|null[0]
     abstract fun invoke(kotlin/String, love.forte.simbot.component.qguild.message/ReceivingMessageParser.Context): love.forte.simbot.component.qguild.message/ReceivingMessageParser.Context // love.forte.simbot.component.qguild.message/ReceivingMessageParser.invoke|invoke(kotlin.String;love.forte.simbot.component.qguild.message.ReceivingMessageParser.Context){}[0]
@@ -898,6 +939,7 @@ abstract class love.forte.simbot.component.qguild.event/QGC2CMessageCreateEvent 
 
     abstract suspend fun content(): love.forte.simbot.component.qguild.friend/QGFriend // love.forte.simbot.component.qguild.event/QGC2CMessageCreateEvent.content|content(){}[0]
     abstract suspend fun reply(kotlin/String): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.event/QGC2CMessageCreateEvent.reply|reply(kotlin.String){}[0]
+    abstract suspend fun reply(love.forte.simbot.component.qguild.message/QGStreamMessage): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.event/QGC2CMessageCreateEvent.reply|reply(love.forte.simbot.component.qguild.message.QGStreamMessage){}[0]
     abstract suspend fun reply(love.forte.simbot.message/Message): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.event/QGC2CMessageCreateEvent.reply|reply(love.forte.simbot.message.Message){}[0]
     abstract suspend fun reply(love.forte.simbot.message/MessageContent): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.event/QGC2CMessageCreateEvent.reply|reply(love.forte.simbot.message.MessageContent){}[0]
 }
@@ -1366,6 +1408,36 @@ abstract class love.forte.simbot.component.qguild.group/QGGroupBotMember : love.
         open fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.group/QGGroupBotMember.id.<get-id>|<get-id>(){}[0]
 }
 
+abstract class love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated : love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle, love.forte.simbot.component.qguild/QGObjectiveContainer<love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreated> { // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated|null[0]
+    constructor <init>() // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated.<init>|<init>(){}[0]
+
+    final val expireAt // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated.expireAt|{}expireAt[0]
+        final fun <get-expireAt>(): kotlin.time/Instant // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated.expireAt.<get-expireAt>|<get-expireAt>(){}[0]
+    final val isEnable // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated.isEnable|{}isEnable[0]
+        final fun <get-isEnable>(): kotlin/Boolean // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated.isEnable.<get-isEnable>|<get-isEnable>(){}[0]
+}
+
+abstract class love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord : love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle, love.forte.simbot.component.qguild/QGObjectiveContainer<love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategy> { // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord|null[0]
+    constructor <init>() // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.<init>|<init>(){}[0]
+
+    final val createdAt // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.createdAt|{}createdAt[0]
+        final fun <get-createdAt>(): kotlin.time/Instant // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    final val expireAt // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.expireAt|{}expireAt[0]
+        final fun <get-expireAt>(): kotlin.time/Instant // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.expireAt.<get-expireAt>|<get-expireAt>(){}[0]
+    final val groupIds // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.groupIds|{}groupIds[0]
+        final fun <get-groupIds>(): kotlin.collections/List<love.forte.simbot.common.id/ID>? // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.groupIds.<get-groupIds>|<get-groupIds>(){}[0]
+    final val groupOpenids // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.groupOpenids|{}groupOpenids[0]
+        final fun <get-groupOpenids>(): kotlin.collections/List<love.forte.simbot.common.id/ID>? // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.groupOpenids.<get-groupOpenids>|<get-groupOpenids>(){}[0]
+    final val isEnable // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.isEnable|{}isEnable[0]
+        final fun <get-isEnable>(): kotlin/Boolean // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.isEnable.<get-isEnable>|<get-isEnable>(){}[0]
+    final val remark // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.remark|{}remark[0]
+        final fun <get-remark>(): kotlin/String? // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.remark.<get-remark>|<get-remark>(){}[0]
+    final val updatedAt // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.updatedAt|{}updatedAt[0]
+        final fun <get-updatedAt>(): kotlin.time/Instant // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.updatedAt.<get-updatedAt>|<get-updatedAt>(){}[0]
+    final val whitelistUserCount // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.whitelistUserCount|{}whitelistUserCount[0]
+        final fun <get-whitelistUserCount>(): kotlin/Int // love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyRecord.whitelistUserCount.<get-whitelistUserCount>|<get-whitelistUserCount>(){}[0]
+}
+
 abstract class love.forte.simbot.component.qguild.group/QGGroupJoinRequest : love.forte.simbot.ability/AcceptSupport, love.forte.simbot.ability/RejectSupport, love.forte.simbot.component.qguild/QGObjectiveContainer<love.forte.simbot.qguild.model.group/GroupJoinRequest> { // love.forte.simbot.component.qguild.group/QGGroupJoinRequest|null[0]
     constructor <init>() // love.forte.simbot.component.qguild.group/QGGroupJoinRequest.<init>|<init>(){}[0]
 
@@ -1394,6 +1466,23 @@ abstract class love.forte.simbot.component.qguild.group/QGGroupJoinRequest : lov
     abstract suspend fun accept(kotlin/Array<out love.forte.simbot.ability/AcceptOption>...) // love.forte.simbot.component.qguild.group/QGGroupJoinRequest.accept|accept(kotlin.Array<out|love.forte.simbot.ability.AcceptOption>...){}[0]
     abstract suspend fun reject() // love.forte.simbot.component.qguild.group/QGGroupJoinRequest.reject|reject(){}[0]
     abstract suspend fun reject(kotlin/Array<out love.forte.simbot.ability/RejectOption>...) // love.forte.simbot.component.qguild.group/QGGroupJoinRequest.reject|reject(kotlin.Array<out|love.forte.simbot.ability.RejectOption>...){}[0]
+}
+
+abstract class love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo : love.forte.simbot.component.qguild.group/QGGroupMember { // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo|null[0]
+    abstract val source // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.source|{}source[0]
+        abstract fun <get-source>(): love.forte.simbot.qguild.model.group/GroupMemberInfo // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.source.<get-source>|<get-source>(){}[0]
+    final val isBot // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.isBot|{}isBot[0]
+        final fun <get-isBot>(): kotlin/Boolean // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.isBot.<get-isBot>|<get-isBot>(){}[0]
+    final val joinTime // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.joinTime|{}joinTime[0]
+        final fun <get-joinTime>(): love.forte.simbot.common.time/Timestamp // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.joinTime.<get-joinTime>|<get-joinTime>(){}[0]
+    final val memberRole // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.memberRole|{}memberRole[0]
+        final fun <get-memberRole>(): love.forte.simbot.component.qguild.group/QGGroupRole // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.memberRole.<get-memberRole>|<get-memberRole>(){}[0]
+    final val unionOpenid // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.unionOpenid|{}unionOpenid[0]
+        final fun <get-unionOpenid>(): kotlin/String? // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.unionOpenid.<get-unionOpenid>|<get-unionOpenid>(){}[0]
+    open val id // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.id|{}id[0]
+        open fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.id.<get-id>|<get-id>(){}[0]
+    open val name // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.name|{}name[0]
+        open fun <get-name>(): kotlin/String // love.forte.simbot.component.qguild.group/QGGroupMemberWithInfo.name.<get-name>|<get-name>(){}[0]
 }
 
 abstract class love.forte.simbot.component.qguild.message/QGAggregatedIdMessageReceipt : love.forte.simbot.component.qguild.message/QGMessageReceipt, love.forte.simbot.message/AggregatedMessageReceipt { // love.forte.simbot.component.qguild.message/QGAggregatedIdMessageReceipt|null[0]
@@ -2098,6 +2187,48 @@ final class love.forte.simbot.component.qguild.message/QGMessageForSendingForPar
     final inline fun forSending(kotlin/Function1<love.forte.simbot.qguild.api.message/MessageSendApi.Body.Builder, kotlin/Unit>) // love.forte.simbot.component.qguild.message/QGMessageForSendingForParse.forSending|forSending(kotlin.Function1<love.forte.simbot.qguild.api.message.MessageSendApi.Body.Builder,kotlin.Unit>){}[0]
 }
 
+final class love.forte.simbot.component.qguild.message/QGMessageReferenceOption : love.forte.simbot.component.qguild.message/QGMessageReplyOption { // love.forte.simbot.component.qguild.message/QGMessageReferenceOption|null[0]
+    final val id // love.forte.simbot.component.qguild.message/QGMessageReferenceOption.id|{}id[0]
+        final fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageReferenceOption.id.<get-id>|<get-id>(){}[0]
+
+    final fun create(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.message/QGMessageReferenceOption // love.forte.simbot.component.qguild.message/QGMessageReferenceOption.create|create#static(love.forte.simbot.common.id.ID){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.message/QGMessageReferenceOption.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.message/QGMessageReferenceOption.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // love.forte.simbot.component.qguild.message/QGMessageReferenceOption.toString|toString(){}[0]
+}
+
+final class love.forte.simbot.component.qguild.message/QGMessageReplyContext : love.forte.simbot.interception/MessageSendContext.Reply { // love.forte.simbot.component.qguild.message/QGMessageReplyContext|null[0]
+    final val bot // love.forte.simbot.component.qguild.message/QGMessageReplyContext.bot|{}bot[0]
+        final fun <get-bot>(): love.forte.simbot.component.qguild.bot/QGBot // love.forte.simbot.component.qguild.message/QGMessageReplyContext.bot.<get-bot>|<get-bot>(){}[0]
+    final val destination // love.forte.simbot.component.qguild.message/QGMessageReplyContext.destination|{}destination[0]
+        final fun <get-destination>(): love.forte.simbot.component.qguild.message/QGMessageSendTarget // love.forte.simbot.component.qguild.message/QGMessageReplyContext.destination.<get-destination>|<get-destination>(){}[0]
+    final val options // love.forte.simbot.component.qguild.message/QGMessageReplyContext.options|{}options[0]
+        final fun <get-options>(): kotlin.collections/List<love.forte.simbot.ability/ReplyOption> // love.forte.simbot.component.qguild.message/QGMessageReplyContext.options.<get-options>|<get-options>(){}[0]
+    final val source // love.forte.simbot.component.qguild.message/QGMessageReplyContext.source|{}source[0]
+        final fun <get-source>(): love.forte.simbot.ability/ReplySupport // love.forte.simbot.component.qguild.message/QGMessageReplyContext.source.<get-source>|<get-source>(){}[0]
+
+    final fun create(love.forte.simbot.component.qguild.bot/QGBot, love.forte.simbot.ability/ReplySupport, love.forte.simbot.event/InteractionMessage, love.forte.simbot.component.qguild.message/QGMessageSendTarget, kotlin.collections/List<love.forte.simbot.ability/ReplyOption> = ..., kotlin.coroutines/SuspendFunction0<kotlin/Any?> = ...): love.forte.simbot.component.qguild.message/QGMessageReplyContext // love.forte.simbot.component.qguild.message/QGMessageReplyContext.create|create#static(love.forte.simbot.component.qguild.bot.QGBot;love.forte.simbot.ability.ReplySupport;love.forte.simbot.event.InteractionMessage;love.forte.simbot.component.qguild.message.QGMessageSendTarget;kotlin.collections.List<love.forte.simbot.ability.ReplyOption>;kotlin.coroutines.SuspendFunction0<kotlin.Any?>){}[0]
+    final fun withMessage(love.forte.simbot.event/InteractionMessage): love.forte.simbot.component.qguild.message/QGMessageReplyContext // love.forte.simbot.component.qguild.message/QGMessageReplyContext.withMessage|withMessage(love.forte.simbot.event.InteractionMessage){}[0]
+    final fun withOptions(kotlin.collections/Collection<love.forte.simbot.ability/ReplyOption>): love.forte.simbot.component.qguild.message/QGMessageReplyContext // love.forte.simbot.component.qguild.message/QGMessageReplyContext.withOptions|withOptions(kotlin.collections.Collection<love.forte.simbot.ability.ReplyOption>){}[0]
+    final suspend fun target(): kotlin/Any? // love.forte.simbot.component.qguild.message/QGMessageReplyContext.target|target(){}[0]
+}
+
+final class love.forte.simbot.component.qguild.message/QGMessageSendContext : love.forte.simbot.interception/MessageSendContext.Send { // love.forte.simbot.component.qguild.message/QGMessageSendContext|null[0]
+    final val bot // love.forte.simbot.component.qguild.message/QGMessageSendContext.bot|{}bot[0]
+        final fun <get-bot>(): love.forte.simbot.component.qguild.bot/QGBot // love.forte.simbot.component.qguild.message/QGMessageSendContext.bot.<get-bot>|<get-bot>(){}[0]
+    final val destination // love.forte.simbot.component.qguild.message/QGMessageSendContext.destination|{}destination[0]
+        final fun <get-destination>(): love.forte.simbot.component.qguild.message/QGMessageSendTarget // love.forte.simbot.component.qguild.message/QGMessageSendContext.destination.<get-destination>|<get-destination>(){}[0]
+    final val options // love.forte.simbot.component.qguild.message/QGMessageSendContext.options|{}options[0]
+        final fun <get-options>(): kotlin.collections/List<love.forte.simbot.ability/SendOption> // love.forte.simbot.component.qguild.message/QGMessageSendContext.options.<get-options>|<get-options>(){}[0]
+    final val source // love.forte.simbot.component.qguild.message/QGMessageSendContext.source|{}source[0]
+        final fun <get-source>(): kotlin/Any // love.forte.simbot.component.qguild.message/QGMessageSendContext.source.<get-source>|<get-source>(){}[0]
+
+    final fun create(love.forte.simbot.component.qguild.bot/QGBot, kotlin/Any, love.forte.simbot.event/InteractionMessage, love.forte.simbot.component.qguild.message/QGMessageSendTarget, kotlin.collections/List<love.forte.simbot.ability/SendOption> = ..., kotlin.coroutines/SuspendFunction0<kotlin/Any?> = ...): love.forte.simbot.component.qguild.message/QGMessageSendContext // love.forte.simbot.component.qguild.message/QGMessageSendContext.create|create#static(love.forte.simbot.component.qguild.bot.QGBot;kotlin.Any;love.forte.simbot.event.InteractionMessage;love.forte.simbot.component.qguild.message.QGMessageSendTarget;kotlin.collections.List<love.forte.simbot.ability.SendOption>;kotlin.coroutines.SuspendFunction0<kotlin.Any?>){}[0]
+    final fun withMessage(love.forte.simbot.event/InteractionMessage): love.forte.simbot.component.qguild.message/QGMessageSendContext // love.forte.simbot.component.qguild.message/QGMessageSendContext.withMessage|withMessage(love.forte.simbot.event.InteractionMessage){}[0]
+    final fun withOptions(kotlin.collections/Collection<love.forte.simbot.ability/SendOption>): love.forte.simbot.component.qguild.message/QGMessageSendContext // love.forte.simbot.component.qguild.message/QGMessageSendContext.withOptions|withOptions(kotlin.collections.Collection<love.forte.simbot.ability.SendOption>){}[0]
+    final suspend fun target(): kotlin/Any? // love.forte.simbot.component.qguild.message/QGMessageSendContext.target|target(){}[0]
+}
+
 final class love.forte.simbot.component.qguild.message/QGReference : love.forte.simbot.component.qguild.message/QGMessageElement, love.forte.simbot.message/MessageReference { // love.forte.simbot.component.qguild.message/QGReference|null[0]
     final val channelId // love.forte.simbot.component.qguild.message/QGReference.channelId|{}channelId[0]
         final fun <get-channelId>(): love.forte.simbot.common.id/ID? // love.forte.simbot.component.qguild.message/QGReference.channelId.<get-channelId>|<get-channelId>(){}[0]
@@ -2157,6 +2288,29 @@ final class love.forte.simbot.component.qguild.message/QGReplyTo : love.forte.si
     final object Companion { // love.forte.simbot.component.qguild.message/QGReplyTo.Companion|null[0]
         final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.component.qguild.message/QGReplyTo> // love.forte.simbot.component.qguild.message/QGReplyTo.Companion.serializer|serializer(){}[0]
     }
+}
+
+final class love.forte.simbot.component.qguild.message/QGStreamInteractionMessage : love.forte.simbot.event/InteractionMessage.Extension { // love.forte.simbot.component.qguild.message/QGStreamInteractionMessage|null[0]
+    final val message // love.forte.simbot.component.qguild.message/QGStreamInteractionMessage.message|{}message[0]
+        final fun <get-message>(): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamInteractionMessage.message.<get-message>|<get-message>(){}[0]
+
+    final fun create(love.forte.simbot.component.qguild.message/QGStreamMessage): love.forte.simbot.component.qguild.message/QGStreamInteractionMessage // love.forte.simbot.component.qguild.message/QGStreamInteractionMessage.create|create#static(love.forte.simbot.component.qguild.message.QGStreamMessage){}[0]
+}
+
+final class love.forte.simbot.component.qguild.message/QGStreamMessage { // love.forte.simbot.component.qguild.message/QGStreamMessage|null[0]
+    final val content // love.forte.simbot.component.qguild.message/QGStreamMessage.content|{}content[0]
+        final fun <get-content>(): love.forte.simbot.common.collectable/Collectable<kotlin/String> // love.forte.simbot.component.qguild.message/QGStreamMessage.content.<get-content>|<get-content>(){}[0]
+    final val contentType // love.forte.simbot.component.qguild.message/QGStreamMessage.contentType|{}contentType[0]
+        final fun <get-contentType>(): love.forte.simbot.qguild.api.message.user/UserStreamMessageContentType // love.forte.simbot.component.qguild.message/QGStreamMessage.contentType.<get-contentType>|<get-contentType>(){}[0]
+
+    final fun markdown(kotlinx.coroutines.flow/Flow<kotlin/String>): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.markdown|markdown#static(kotlinx.coroutines.flow.Flow<kotlin.String>){}[0]
+    final fun markdown(love.forte.simbot.common.collectable/Collectable<kotlin/String>): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.markdown|markdown#static(love.forte.simbot.common.collectable.Collectable<kotlin.String>){}[0]
+    final fun markdownChunks(kotlin.collections/Iterable<kotlin/String>): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.markdownChunks|markdownChunks#static(kotlin.collections.Iterable<kotlin.String>){}[0]
+    final fun markdownChunks(kotlin.collections/Iterable<kotlin/String>, kotlin.time/Duration): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.markdownChunks|markdownChunks#static(kotlin.collections.Iterable<kotlin.String>;kotlin.time.Duration){}[0]
+    final fun text(kotlinx.coroutines.flow/Flow<kotlin/String>): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.text|text#static(kotlinx.coroutines.flow.Flow<kotlin.String>){}[0]
+    final fun text(love.forte.simbot.common.collectable/Collectable<kotlin/String>): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.text|text#static(love.forte.simbot.common.collectable.Collectable<kotlin.String>){}[0]
+    final fun textChunks(kotlin.collections/Iterable<kotlin/String>): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.textChunks|textChunks#static(kotlin.collections.Iterable<kotlin.String>){}[0]
+    final fun textChunks(kotlin.collections/Iterable<kotlin/String>, kotlin.time/Duration): love.forte.simbot.component.qguild.message/QGStreamMessage // love.forte.simbot.component.qguild.message/QGStreamMessage.textChunks|textChunks#static(kotlin.collections.Iterable<kotlin.String>;kotlin.time.Duration){}[0]
 }
 
 final class love.forte.simbot.component.qguild.panel/QGCommandPanelUpdateReceipt : love.forte.simbot.component.qguild/QGObjectiveContainer<love.forte.simbot.qguild.model.panel/CommandPanelUpdated> { // love.forte.simbot.component.qguild.panel/QGCommandPanelUpdateReceipt|null[0]
@@ -2556,6 +2710,76 @@ sealed class love.forte.simbot.component.qguild.group/QGGroupMemberMuteChange { 
     }
 }
 
+sealed class love.forte.simbot.component.qguild.message/QGMessageSendTarget { // love.forte.simbot.component.qguild.message/QGMessageSendTarget|null[0]
+    abstract val id // love.forte.simbot.component.qguild.message/QGMessageSendTarget.id|{}id[0]
+        abstract fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.id.<get-id>|<get-id>(){}[0]
+
+    final fun channel(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel // love.forte.simbot.component.qguild.message/QGMessageSendTarget.channel|channel#static(love.forte.simbot.common.id.ID){}[0]
+    final fun dms(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms // love.forte.simbot.component.qguild.message/QGMessageSendTarget.dms|dms#static(love.forte.simbot.common.id.ID){}[0]
+    final fun group(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group // love.forte.simbot.component.qguild.message/QGMessageSendTarget.group|group#static(love.forte.simbot.common.id.ID){}[0]
+    final fun member(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member // love.forte.simbot.component.qguild.message/QGMessageSendTarget.member|member#static(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID){}[0]
+    final fun user(love.forte.simbot.common.id/ID): love.forte.simbot.component.qguild.message/QGMessageSendTarget.User // love.forte.simbot.component.qguild.message/QGMessageSendTarget.user|user#static(love.forte.simbot.common.id.ID){}[0]
+
+    final class Channel : love.forte.simbot.component.qguild.message/QGMessageSendTarget { // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel|null[0]
+        constructor <init>(love.forte.simbot.common.id/ID) // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel.<init>|<init>(love.forte.simbot.common.id.ID){}[0]
+
+        final val id // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel.id|{}id[0]
+            final fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel.id.<get-id>|<get-id>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Channel.toString|toString(){}[0]
+    }
+
+    final class Dms : love.forte.simbot.component.qguild.message/QGMessageSendTarget { // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms|null[0]
+        constructor <init>(love.forte.simbot.common.id/ID) // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms.<init>|<init>(love.forte.simbot.common.id.ID){}[0]
+
+        final val id // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms.id|{}id[0]
+            final fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms.id.<get-id>|<get-id>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Dms.toString|toString(){}[0]
+    }
+
+    final class Group : love.forte.simbot.component.qguild.message/QGMessageSendTarget { // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group|null[0]
+        constructor <init>(love.forte.simbot.common.id/ID) // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group.<init>|<init>(love.forte.simbot.common.id.ID){}[0]
+
+        final val id // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group.id|{}id[0]
+            final fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group.id.<get-id>|<get-id>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Group.toString|toString(){}[0]
+    }
+
+    final class Member : love.forte.simbot.component.qguild.message/QGMessageSendTarget { // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member|null[0]
+        constructor <init>(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID) // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.<init>|<init>(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID){}[0]
+
+        final val guildId // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.guildId|{}guildId[0]
+            final fun <get-guildId>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.guildId.<get-guildId>|<get-guildId>(){}[0]
+        final val id // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.id|{}id[0]
+            final fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.id.<get-id>|<get-id>(){}[0]
+        final val memberId // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.memberId|{}memberId[0]
+            final fun <get-memberId>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.memberId.<get-memberId>|<get-memberId>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.component.qguild.message/QGMessageSendTarget.Member.toString|toString(){}[0]
+    }
+
+    final class User : love.forte.simbot.component.qguild.message/QGMessageSendTarget { // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User|null[0]
+        constructor <init>(love.forte.simbot.common.id/ID) // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User.<init>|<init>(love.forte.simbot.common.id.ID){}[0]
+
+        final val id // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User.id|{}id[0]
+            final fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User.id.<get-id>|<get-id>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.component.qguild.message/QGMessageSendTarget.User.toString|toString(){}[0]
+    }
+}
+
 final object love.forte.simbot.component.qguild.message/ImageParser : love.forte.simbot.component.qguild.message/SendingMessageParser { // love.forte.simbot.component.qguild.message/ImageParser|null[0]
     final fun disableBase64UploadWarn() // love.forte.simbot.component.qguild.message/ImageParser.disableBase64UploadWarn|disableBase64UploadWarn(){}[0]
     final suspend fun invoke(kotlin/Int, love.forte.simbot.message/Message.Element, love.forte.simbot.message/Messages?, love.forte.simbot.component.qguild.message/SendingMessageParser.BuilderContext) // love.forte.simbot.component.qguild.message/ImageParser.invoke|invoke(kotlin.Int;love.forte.simbot.message.Message.Element;love.forte.simbot.message.Messages?;love.forte.simbot.component.qguild.message.SendingMessageParser.BuilderContext){}[0]
@@ -2575,6 +2799,7 @@ final fun (kotlin.collections/Iterable<love.forte.simbot.plugin/Plugin>).love.fo
 final fun (kotlin.sequences/Sequence<love.forte.simbot.plugin/Plugin>).love.forte.simbot.component.qguild/filterIsQQGuildBotManagers(): kotlin.sequences/Sequence<love.forte.simbot.component.qguild.bot/QQGuildBotManager> // love.forte.simbot.component.qguild/filterIsQQGuildBotManagers|filterIsQQGuildBotManagers@kotlin.sequences.Sequence<love.forte.simbot.plugin.Plugin>(){}[0]
 final fun (kotlin.sequences/Sequence<love.forte.simbot.plugin/Plugin>).love.forte.simbot.component.qguild/firstQQGuildBotManager(): love.forte.simbot.component.qguild.bot/QQGuildBotManager // love.forte.simbot.component.qguild/firstQQGuildBotManager|firstQQGuildBotManager@kotlin.sequences.Sequence<love.forte.simbot.plugin.Plugin>(){}[0]
 final fun (kotlin.sequences/Sequence<love.forte.simbot.plugin/Plugin>).love.forte.simbot.component.qguild/firstQQGuildBotManagerOrNull(): love.forte.simbot.component.qguild.bot/QQGuildBotManager? // love.forte.simbot.component.qguild/firstQQGuildBotManagerOrNull|firstQQGuildBotManagerOrNull@kotlin.sequences.Sequence<love.forte.simbot.plugin.Plugin>(){}[0]
+final fun (kotlin/String).love.forte.simbot.component.qguild.message/attachmentUrl(): kotlin/String // love.forte.simbot.component.qguild.message/attachmentUrl|attachmentUrl@kotlin.String(){}[0]
 final fun (kotlin/String).love.forte.simbot.component.qguild.utils/toTimestamp(): love.forte.simbot.common.time/Timestamp // love.forte.simbot.component.qguild.utils/toTimestamp|toTimestamp@kotlin.String(){}[0]
 final fun (love.forte.simbot.application/ApplicationFactoryConfigurer<*, *, *>).love.forte.simbot.component.qguild/useQQGuild(kotlin/Function1<love.forte.simbot.component.qguild/QQGuildUsageBuilder, kotlin/Unit> = ...) // love.forte.simbot.component.qguild/useQQGuild|useQQGuild@love.forte.simbot.application.ApplicationFactoryConfigurer<*,*,*>(kotlin.Function1<love.forte.simbot.component.qguild.QQGuildUsageBuilder,kotlin.Unit>){}[0]
 final fun (love.forte.simbot.application/ApplicationFactoryConfigurer<*, *, *>).love.forte.simbot.component.qguild/useQQGuildBotManager(love.forte.simbot.common.function/ConfigurerFunction<love.forte.simbot.component.qguild.bot/QQGuildBotManagerConfiguration>? = ...) // love.forte.simbot.component.qguild/useQQGuildBotManager|useQQGuildBotManager@love.forte.simbot.application.ApplicationFactoryConfigurer<*,*,*>(love.forte.simbot.common.function.ConfigurerFunction<love.forte.simbot.component.qguild.bot.QQGuildBotManagerConfiguration>?){}[0]
@@ -2582,15 +2807,16 @@ final fun (love.forte.simbot.application/ApplicationFactoryConfigurer<*, *, *>).
 final fun (love.forte.simbot.component.qguild.message/QGArk).love.forte.simbot.component.qguild.message/toArk(): love.forte.simbot.qguild.model/Message.Ark // love.forte.simbot.component.qguild.message/toArk|toArk@love.forte.simbot.component.qguild.message.QGArk(){}[0]
 final fun (love.forte.simbot.component.qguild.message/QGAttachmentMessage).love.forte.simbot.component.qguild.message/toAttachment(): love.forte.simbot.qguild.model/Message.Attachment // love.forte.simbot.component.qguild.message/toAttachment|toAttachment@love.forte.simbot.component.qguild.message.QGAttachmentMessage(){}[0]
 final fun (love.forte.simbot.qguild.model/Message.Ark).love.forte.simbot.component.qguild.message/toMessage(): love.forte.simbot.component.qguild.message/QGArk // love.forte.simbot.component.qguild.message/toMessage|toMessage@love.forte.simbot.qguild.model.Message.Ark(){}[0]
+final fun (love.forte.simbot.qguild.model/Message.Attachment).love.forte.simbot.component.qguild.message/mediaType(): kotlin/Int // love.forte.simbot.component.qguild.message/mediaType|mediaType@love.forte.simbot.qguild.model.Message.Attachment(){}[0]
 final inline fun (love.forte.simbot.application/Application).love.forte.simbot.component.qguild/qgGuildBots(kotlin/Function1<love.forte.simbot.component.qguild.bot/QQGuildBotManager, kotlin/Unit>) // love.forte.simbot.component.qguild/qgGuildBots|qgGuildBots@love.forte.simbot.application.Application(kotlin.Function1<love.forte.simbot.component.qguild.bot.QQGuildBotManager,kotlin.Unit>){}[0]
 final inline fun (love.forte.simbot.application/Application).love.forte.simbot.component.qguild/qgGuildBotsIfSupport(kotlin/Function1<love.forte.simbot.component.qguild.bot/QQGuildBotManager, kotlin/Unit>) // love.forte.simbot.component.qguild/qgGuildBotsIfSupport|qgGuildBotsIfSupport@love.forte.simbot.application.Application(kotlin.Function1<love.forte.simbot.component.qguild.bot.QQGuildBotManager,kotlin.Unit>){}[0]
 final inline fun <#A: love.forte.simbot.application/Application> (#A).love.forte.simbot.component.qguild/qqGuildBots(kotlin/Function1<love.forte.simbot.component.qguild.bot/QQGuildBotManager, kotlin/Unit>) // love.forte.simbot.component.qguild/qqGuildBots|qqGuildBots@0:0(kotlin.Function1<love.forte.simbot.component.qguild.bot.QQGuildBotManager,kotlin.Unit>){0§<love.forte.simbot.application.Application>}[0]
 final inline fun love.forte.simbot.component.qguild.message/QGKeyboards(kotlin/Function1<love.forte.simbot.qguild.model/MessageKeyboardsBuilder, kotlin/Unit>): love.forte.simbot.component.qguild.message/QGKeyboards // love.forte.simbot.component.qguild.message/QGKeyboards|QGKeyboards(kotlin.Function1<love.forte.simbot.qguild.model.MessageKeyboardsBuilder,kotlin.Unit>){}[0]
 final inline fun love.forte.simbot.component.qguild.message/buildQGEmbed(kotlin/Function1<love.forte.simbot.qguild.message/EmbedBuilder, kotlin/Unit>): love.forte.simbot.component.qguild.message/QGEmbed // love.forte.simbot.component.qguild.message/buildQGEmbed|buildQGEmbed(kotlin.Function1<love.forte.simbot.qguild.message.EmbedBuilder,kotlin.Unit>){}[0]
-final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessage(kotlin/String, kotlin.collections/List<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody>): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessage|sendGroupMessage@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.collections.List<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody>){}[0]
-final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessage(kotlin/String, love.forte.simbot.qguild.api.message/GroupAndC2CSendBody): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessage|sendGroupMessage@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.qguild.api.message.GroupAndC2CSendBody){}[0]
-final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessage(kotlin/String, kotlin.collections/List<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody>): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessage|sendUserMessage@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.collections.List<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody>){}[0]
-final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessage(kotlin/String, love.forte.simbot.qguild.api.message/GroupAndC2CSendBody): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessage|sendUserMessage@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.qguild.api.message.GroupAndC2CSendBody){}[0]
+final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessageDirect(kotlin/String, kotlin.collections/List<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody>): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessageDirect|sendGroupMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.collections.List<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody>){}[0]
+final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessageDirect(kotlin/String, love.forte.simbot.qguild.api.message/GroupAndC2CSendBody): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessageDirect|sendGroupMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.qguild.api.message.GroupAndC2CSendBody){}[0]
+final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessageDirect(kotlin/String, kotlin.collections/List<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody>): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessageDirect|sendUserMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.collections.List<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody>){}[0]
+final suspend fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessageDirect(kotlin/String, love.forte.simbot.qguild.api.message/GroupAndC2CSendBody): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessageDirect|sendUserMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.qguild.api.message.GroupAndC2CSendBody){}[0]
 final suspend fun (love.forte.simbot.component.qguild.group/QGGroup).love.forte.simbot.component.qguild.group/addMemberMuteFor(love.forte.simbot.common.id/ID, kotlin.time/Duration, kotlin.time/Instant = ...) // love.forte.simbot.component.qguild.group/addMemberMuteFor|addMemberMuteFor@love.forte.simbot.component.qguild.group.QGGroup(love.forte.simbot.common.id.ID;kotlin.time.Duration;kotlin.time.Instant){}[0]
 final suspend fun (love.forte.simbot.component.qguild.group/QGGroup).love.forte.simbot.component.qguild.group/updateMemberMuteFor(love.forte.simbot.common.id/ID, kotlin.time/Duration, kotlin.time/Instant = ...) // love.forte.simbot.component.qguild.group/updateMemberMuteFor|updateMemberMuteFor@love.forte.simbot.component.qguild.group.QGGroup(love.forte.simbot.common.id.ID;kotlin.time.Duration;kotlin.time.Instant){}[0]
 final suspend fun (love.forte.simbot.component.qguild.group/QGGroupMember).love.forte.simbot.component.qguild.group/addMuteFor(kotlin.time/Duration, kotlin.time/Instant = ...) // love.forte.simbot.component.qguild.group/addMuteFor|addMuteFor@love.forte.simbot.component.qguild.group.QGGroupMember(kotlin.time.Duration;kotlin.time.Instant){}[0]
@@ -2599,9 +2825,14 @@ final suspend fun (love.forte.simbot.component.qguild.group/QGGroupRelation).lov
 final suspend fun (love.forte.simbot.component.qguild.group/QGGroupRelation).love.forte.simbot.component.qguild.group/updateMemberMuteFor(love.forte.simbot.common.id/ID, love.forte.simbot.common.id/ID, kotlin.time/Duration, kotlin.time/Instant = ...) // love.forte.simbot.component.qguild.group/updateMemberMuteFor|updateMemberMuteFor@love.forte.simbot.component.qguild.group.QGGroupRelation(love.forte.simbot.common.id.ID;love.forte.simbot.common.id.ID;kotlin.time.Duration;kotlin.time.Instant){}[0]
 final suspend fun (love.forte.simbot.component.qguild.panel/QGCommandPanelManager).love.forte.simbot.component.qguild.panel/create(love.forte.simbot.qguild.model.panel/CommandPanelScope? = ..., love.forte.simbot.qguild.model.panel/CommandPanelTargetType? = ..., kotlin.collections/Collection<love.forte.simbot.common.id/ID>? = ..., kotlin.collections/Collection<love.forte.simbot.common.id/ID>? = ..., love.forte.simbot.qguild.model.panel/CommandPanel? = ...): love.forte.simbot.component.qguild.panel/QGCommandPanelHandle // love.forte.simbot.component.qguild.panel/create|create@love.forte.simbot.component.qguild.panel.QGCommandPanelManager(love.forte.simbot.qguild.model.panel.CommandPanelScope?;love.forte.simbot.qguild.model.panel.CommandPanelTargetType?;kotlin.collections.Collection<love.forte.simbot.common.id.ID>?;kotlin.collections.Collection<love.forte.simbot.common.id.ID>?;love.forte.simbot.qguild.model.panel.CommandPanel?){}[0]
 final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.bot/emitEvent(kotlin/String, kotlin/Function1<love.forte.simbot.qguild.stdlib/EmitEventOptions, kotlin/Unit>): love.forte.simbot.qguild.stdlib/EmitResult // love.forte.simbot.component.qguild.bot/emitEvent|emitEvent@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.Function1<love.forte.simbot.qguild.stdlib.EmitEventOptions,kotlin.Unit>){}[0]
-final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessage(kotlin/String, love.forte.simbot.message/Message, crossinline kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ..., kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ...): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessage|sendGroupMessage@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.message.Message;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
-final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessage(kotlin/String, love.forte.simbot.message/Message, crossinline kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ..., kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ...): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessage|sendUserMessage@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.message.Message;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/forwardedAttachmentBodies(kotlin/String, love.forte.simbot.component.qguild.message/QGGroupAndC2CMessageContent, kotlin/Boolean, crossinline kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit>, kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit>): kotlin.collections/List<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody> // love.forte.simbot.component.qguild.message/forwardedAttachmentBodies|forwardedAttachmentBodies@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.component.qguild.message.QGGroupAndC2CMessageContent;kotlin.Boolean;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessageDirect(kotlin/String, kotlin/String, kotlin/Int, kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ...): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessageDirect|sendGroupMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.String;kotlin.Int;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendGroupMessageDirect(kotlin/String, love.forte.simbot.message/Message, crossinline kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ..., kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ...): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendGroupMessageDirect|sendGroupMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.message.Message;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessageDirect(kotlin/String, kotlin/String, kotlin/Int, kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ...): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessageDirect|sendUserMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;kotlin.String;kotlin.Int;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.bot/QGBot).love.forte.simbot.component.qguild.message/sendUserMessageDirect(kotlin/String, love.forte.simbot.message/Message, crossinline kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ..., kotlin/Function1<love.forte.simbot.qguild.api.message/GroupAndC2CSendBody, kotlin/Unit> = ...): love.forte.simbot.component.qguild.message/QGMessageReceipt // love.forte.simbot.component.qguild.message/sendUserMessageDirect|sendUserMessageDirect@love.forte.simbot.component.qguild.bot.QGBot(kotlin.String;love.forte.simbot.message.Message;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>;kotlin.Function1<love.forte.simbot.qguild.api.message.GroupAndC2CSendBody,kotlin.Unit>){}[0]
 final suspend inline fun (love.forte.simbot.component.qguild.channel/QGForumChannel).love.forte.simbot.component.qguild.channel/createThread(kotlin/Function1<love.forte.simbot.component.qguild.forum/QGThreadCreator, kotlin/Unit>): love.forte.simbot.qguild.api.forum/ThreadPublishResult // love.forte.simbot.component.qguild.channel/createThread|createThread@love.forte.simbot.component.qguild.channel.QGForumChannel(kotlin.Function1<love.forte.simbot.component.qguild.forum.QGThreadCreator,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyHandle).love.forte.simbot.component.qguild.group/update(kotlin/Function1<love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyModifyBuilder, kotlin/Unit>): love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyModified // love.forte.simbot.component.qguild.group/update|update@love.forte.simbot.component.qguild.group.QGGroupJoinApprovalStrategyHandle(kotlin.Function1<love.forte.simbot.qguild.model.group.GroupJoinApprovalStrategyModifyBuilder,kotlin.Unit>){}[0]
+final suspend inline fun (love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyManager).love.forte.simbot.component.qguild.group/create(kotlin/Function1<love.forte.simbot.qguild.model.group/GroupJoinApprovalStrategyCreateBuilder, kotlin/Unit>): love.forte.simbot.component.qguild.group/QGGroupJoinApprovalStrategyCreated // love.forte.simbot.component.qguild.group/create|create@love.forte.simbot.component.qguild.group.QGGroupJoinApprovalStrategyManager(kotlin.Function1<love.forte.simbot.qguild.model.group.GroupJoinApprovalStrategyCreateBuilder,kotlin.Unit>){}[0]
 final suspend inline fun (love.forte.simbot.component.qguild.menu/QGCustomMenuManager).love.forte.simbot.component.qguild.menu/update(kotlin/Function1<love.forte.simbot.qguild.model.menu/CustomMenuBuilder, kotlin/Unit>): love.forte.simbot.component.qguild.menu/QGCustomMenuUpdateReceipt // love.forte.simbot.component.qguild.menu/update|update@love.forte.simbot.component.qguild.menu.QGCustomMenuManager(kotlin.Function1<love.forte.simbot.qguild.model.menu.CustomMenuBuilder,kotlin.Unit>){}[0]
 final suspend inline fun (love.forte.simbot.component.qguild.panel/QGCommandPanelHandle).love.forte.simbot.component.qguild.panel/update(kotlin/Function1<love.forte.simbot.qguild.model.panel/CommandPanelBuilder, kotlin/Unit>): love.forte.simbot.component.qguild.panel/QGCommandPanelUpdateReceipt // love.forte.simbot.component.qguild.panel/update|update@love.forte.simbot.component.qguild.panel.QGCommandPanelHandle(kotlin.Function1<love.forte.simbot.qguild.model.panel.CommandPanelBuilder,kotlin.Unit>){}[0]
 final suspend inline fun (love.forte.simbot.component.qguild.panel/QGCommandPanelManager).love.forte.simbot.component.qguild.panel/create(kotlin/Function1<love.forte.simbot.qguild.model.panel/CommandPanelCreateBuilder, kotlin/Unit>): love.forte.simbot.component.qguild.panel/QGCommandPanelHandle // love.forte.simbot.component.qguild.panel/create|create@love.forte.simbot.component.qguild.panel.QGCommandPanelManager(kotlin.Function1<love.forte.simbot.qguild.model.panel.CommandPanelCreateBuilder,kotlin.Unit>){}[0]

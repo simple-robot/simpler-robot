@@ -23,6 +23,7 @@
 
 package love.forte.simbot.component.qguild.internal.friend
 
+import love.forte.simbot.ability.SendOption
 import love.forte.simbot.common.atomic.AtomicInt
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
@@ -30,11 +31,10 @@ import love.forte.simbot.common.id.literal
 import love.forte.simbot.component.qguild.friend.QGFriend
 import love.forte.simbot.component.qguild.internal.bot.QGBotImpl
 import love.forte.simbot.component.qguild.internal.bot.newSupervisorCoroutineContext
-import love.forte.simbot.component.qguild.internal.event.QGFriendSendSupportPreSendEventImpl
-import love.forte.simbot.component.qguild.message.QGMedia
-import love.forte.simbot.component.qguild.message.QGMessageReceipt
-import love.forte.simbot.component.qguild.message.sendUserMessage
-import love.forte.simbot.component.qguild.utils.alsoEmitPostSendEvent
+import love.forte.simbot.component.qguild.internal.message.interceptSend
+import love.forte.simbot.component.qguild.internal.message.sendUserStreamMessageDirect
+import love.forte.simbot.component.qguild.internal.message.streamMessageTerminal
+import love.forte.simbot.component.qguild.message.*
 import love.forte.simbot.event.InteractionMessage
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.MessageContent
@@ -84,13 +84,70 @@ internal class QGFriendImpl(
     }
 
     /**
-     * 发送消息，然后emit post send事件并返回 receipt.
+     * 保留发送选项，并让本次操作只进入一次拦截链。
      */
-    private suspend fun sendByInteractionMessage(message: InteractionMessage): QGMessageReceipt {
-        return when (message) {
+    override suspend fun send(text: String, vararg options: SendOption): MessageReceipt =
+        bot.interceptSend(
+            this,
+            InteractionMessage.valueOf(text),
+            options.toList(),
+            ::sendByInteractionMessage
+        )
+
+    /**
+     * 保留发送选项，并让本次操作只进入一次拦截链。
+     */
+    override suspend fun send(message: Message, vararg options: SendOption): MessageReceipt =
+        bot.interceptSend(
+            this,
+            InteractionMessage.valueOf(message),
+            options.toList(),
+            ::sendByInteractionMessage
+        )
+
+    /**
+     * 保留发送选项，并让本次操作只进入一次拦截链。
+     */
+    override suspend fun send(messageContent: MessageContent, vararg options: SendOption): MessageReceipt =
+        bot.interceptSend(
+            this,
+            InteractionMessage.valueOf(messageContent),
+            options.toList(),
+            ::sendByInteractionMessage
+        )
+
+    override suspend fun send(message: QGStreamMessage): QGMessageReceipt =
+        bot.interceptSend(
+            source = this,
+            message = QGStreamInteractionMessage.create(message),
+            options = emptyList(),
+            send = streamMessageTerminal(::sendStreamByInteractionMessage),
+        )
+
+    /**
+     * 根据拦截后的消息选择发送方式，并保留此好友绑定的回复凭据。
+     */
+    private suspend fun sendStreamByInteractionMessage(context: QGMessageSendContext): QGMessageReceipt {
+        val message = context.message
+        if (message !is QGStreamInteractionMessage) {
+            return sendByInteractionMessage(context)
+        }
+
+        val msgId = sourceEvent?.id
+        return bot.sendUserStreamMessageDirect(
+            openid = id.literal,
+            message = message.message,
+            msgId = msgId,
+            eventId = if (msgId == null) eventId else null,
+            msgSeq = msgSeq?.getAndIncrement(),
+        )
+    }
+
+    private suspend fun sendByInteractionMessage(context: QGMessageSendContext): QGMessageReceipt {
+        return when (val message = context.message) {
             is InteractionMessage.Extension -> error("Unknown type of InteractionMessage: $message")
             is InteractionMessage.Text -> {
-                bot.sendUserMessage(
+                bot.sendUserMessageDirect(
                     openid = id.literal,
                     text = message.text,
                     msgType = GroupAndC2CSendBody.MSG_TYPE_TEXT,
@@ -98,60 +155,35 @@ internal class QGFriendImpl(
                     initMsgIdAndSeq()
                 }
             }
+
             is InteractionMessage.Message -> {
-                bot.sendUserMessage(
+                bot.sendUserMessageDirect(
                     openid = id.literal,
                     message = message.message,
                 ) {
                     initMsgIdAndSeq()
                 }
             }
+
             is InteractionMessage.MessageContent -> {
-                bot.sendUserMessage(
+                bot.sendUserMessageDirect(
                     openid = id.literal,
                     messageContent = message.messageContent,
                 ) {
                     initMsgIdAndSeq()
                 }
             }
-        }.alsoEmitPostSendEvent(bot, this, message)
+        }
     }
 
-    override suspend fun send(text: String): MessageReceipt {
-        val event = QGFriendSendSupportPreSendEventImpl(
-            bot = bot,
-            content = this,
-            message = InteractionMessage.valueOf(text),
-        )
-        bot.emitMessagePreSendEvent(event)
-        val message = event.useMessage()
+    override suspend fun send(text: String): MessageReceipt =
+        send(text, *emptyArray<SendOption>())
 
-        return sendByInteractionMessage(message)
-    }
+    override suspend fun send(message: Message): MessageReceipt =
+        send(message, *emptyArray<SendOption>())
 
-    override suspend fun send(message: Message): MessageReceipt {
-        val event = QGFriendSendSupportPreSendEventImpl(
-            bot = bot,
-            content = this,
-            message = InteractionMessage.valueOf(message),
-        )
-        bot.emitMessagePreSendEvent(event)
-        val message = event.useMessage()
-
-        return sendByInteractionMessage(message)
-    }
-
-    override suspend fun send(messageContent: MessageContent): MessageReceipt {
-        val event = QGFriendSendSupportPreSendEventImpl(
-            bot = bot,
-            content = this,
-            message = InteractionMessage.valueOf(messageContent),
-        )
-        bot.emitMessagePreSendEvent(event)
-        val message = event.useMessage()
-
-        return sendByInteractionMessage(message)
-    }
+    override suspend fun send(messageContent: MessageContent): MessageReceipt =
+        send(messageContent, *emptyArray<SendOption>())
 }
 
 internal fun C2CMessageCreate.Data.toFriend(

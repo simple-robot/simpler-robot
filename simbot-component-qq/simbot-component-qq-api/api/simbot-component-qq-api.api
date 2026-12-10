@@ -1336,6 +1336,51 @@ public final class love/forte/simbot/qguild/api/group/ApproveGroupJoinRequestOp 
 	public static fun values ()[Llove/forte/simbot/qguild/api/group/ApproveGroupJoinRequestOp;
 }
 
+public final class love/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi : love/forte/simbot/qguild/api/PostQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi$Factory;
+	public static final fun create (Ljava/lang/String;Ljava/lang/Iterable;)Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi;
+	public static final fun create (Ljava/lang/String;Ljava/lang/Iterable;Z)Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi;
+	public fun getBody ()Ljava/lang/Object;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final fun create (Ljava/lang/String;Ljava/lang/Iterable;)Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi;
+	public final fun create (Ljava/lang/String;Ljava/lang/Iterable;Z)Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi;
+	public static synthetic fun create$default (Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi$Factory;Ljava/lang/String;Ljava/lang/Iterable;ZILjava/lang/Object;)Llove/forte/simbot/qguild/api/group/BatchRemoveGroupMembersApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/CreateGroupJoinApprovalStrategyApi : love/forte/simbot/qguild/api/PostQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/CreateGroupJoinApprovalStrategyApi$Factory;
+	public static final fun create (Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;)Llove/forte/simbot/qguild/api/group/CreateGroupJoinApprovalStrategyApi;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/CreateGroupJoinApprovalStrategyApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final synthetic fun create (Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/api/group/CreateGroupJoinApprovalStrategyApi;
+	public final fun create (Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;)Llove/forte/simbot/qguild/api/group/CreateGroupJoinApprovalStrategyApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/DeleteGroupJoinApprovalStrategyApi : love/forte/simbot/qguild/api/DeleteQQGuildApi, love/forte/simbot/qguild/api/QQGuildApiWithoutResult {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/DeleteGroupJoinApprovalStrategyApi$Factory;
+	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/DeleteGroupJoinApprovalStrategyApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/DeleteGroupJoinApprovalStrategyApi$Factory : love/forte/simbot/qguild/api/SimpleDeleteApiDescription {
+	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/DeleteGroupJoinApprovalStrategyApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/ExecuteGroupJoinApprovalStrategyApi : love/forte/simbot/qguild/api/PostQQGuildApi, love/forte/simbot/qguild/api/QQGuildApiWithoutResult {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/ExecuteGroupJoinApprovalStrategyApi$Factory;
+	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/ExecuteGroupJoinApprovalStrategyApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/ExecuteGroupJoinApprovalStrategyApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/ExecuteGroupJoinApprovalStrategyApi;
+}
+
 public final class love/forte/simbot/qguild/api/group/GetGroupBotStateApi : love/forte/simbot/qguild/api/GetQQGuildApi {
 	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupBotStateApi$Factory;
 	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupBotStateApi;
@@ -1356,6 +1401,24 @@ public final class love/forte/simbot/qguild/api/group/GetGroupInfoApi$Factory : 
 	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupInfoApi;
 }
 
+public final class love/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi : love/forte/simbot/qguild/api/GetQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi$Factory;
+	public static final fun create ()Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi;
+	public static final fun create (Ljava/lang/String;Ljava/lang/Integer;)Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi$Factory : love/forte/simbot/qguild/api/SimpleGetApiDescription {
+	public final fun create ()Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi;
+	public final fun create (Ljava/lang/String;Ljava/lang/Integer;)Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi;
+	public static synthetic fun create$default (Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi$Factory;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApiKt {
+	public static final fun createFlow (Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi$Factory;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun createFlow$default (Llove/forte/simbot/qguild/api/group/GetGroupJoinApprovalStrategyListApi$Factory;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
 public final class love/forte/simbot/qguild/api/group/GetGroupJoinRequestListApi : love/forte/simbot/qguild/api/GetQQGuildApi {
 	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupJoinRequestListApi$Factory;
 	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupJoinRequestListApi;
@@ -1374,6 +1437,54 @@ public final class love/forte/simbot/qguild/api/group/GetGroupJoinRequestListApi
 	public static synthetic fun createFlow$default (Llove/forte/simbot/qguild/api/group/GetGroupJoinRequestListApi$Factory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi : love/forte/simbot/qguild/api/GetQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi$Factory;
+	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+	public static final fun create (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+	public static final fun create (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi$Factory : love/forte/simbot/qguild/api/SimpleGetApiDescription {
+	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+	public final fun create (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+	public final fun create (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+	public static synthetic fun create$default (Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi$Factory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApiKt {
+	public static final fun createFlow (Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi$Factory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun createFlow$default (Llove/forte/simbot/qguild/api/group/GetGroupMemberBlacklistApi$Factory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberInfoApi : love/forte/simbot/qguild/api/GetQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupMemberInfoApi$Factory;
+	public static final fun create (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberInfoApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberInfoApi$Factory : love/forte/simbot/qguild/api/SimpleGetApiDescription {
+	public final fun create (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberInfoApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberListApi : love/forte/simbot/qguild/api/GetQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi$Factory;
+	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi;
+	public static final fun create (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberListApi$Factory : love/forte/simbot/qguild/api/SimpleGetApiDescription {
+	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi;
+	public final fun create (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi;
+	public static synthetic fun create$default (Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi$Factory;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/GetGroupMemberListApiKt {
+	public static final fun createFlow (Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi$Factory;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun createFlow$default (Llove/forte/simbot/qguild/api/group/GetGroupMemberListApi$Factory;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
 public final class love/forte/simbot/qguild/api/group/GetGroupMuteSettingApi : love/forte/simbot/qguild/api/GetQQGuildApi {
 	public static final field Factory Llove/forte/simbot/qguild/api/group/GetGroupMuteSettingApi$Factory;
 	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMuteSettingApi;
@@ -1382,6 +1493,49 @@ public final class love/forte/simbot/qguild/api/group/GetGroupMuteSettingApi : l
 
 public final class love/forte/simbot/qguild/api/group/GetGroupMuteSettingApi$Factory : love/forte/simbot/qguild/api/SimpleGetApiDescription {
 	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/GetGroupMuteSettingApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyApi : love/forte/simbot/qguild/api/PatchQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyApi$Factory;
+	public static final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;)Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyApi;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyApi$Factory : love/forte/simbot/qguild/api/SimplePatchApiDescription {
+	public final synthetic fun create (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyApi;
+	public final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;)Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyWhitelistApi : love/forte/simbot/qguild/api/PostQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyWhitelistApi$Factory;
+	public static final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;Ljava/lang/Iterable;)Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyWhitelistApi;
+	public fun getBody ()Ljava/lang/Object;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyWhitelistApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;Ljava/lang/Iterable;)Llove/forte/simbot/qguild/api/group/ModifyGroupJoinApprovalStrategyWhitelistApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistApi : love/forte/simbot/qguild/api/PostQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistApi$Factory;
+	public static final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp;Ljava/lang/Iterable;)Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistApi;
+	public fun getBody ()Ljava/lang/Object;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp;Ljava/lang/Iterable;)Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistApi;
+}
+
+public final class love/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp : java/lang/Enum {
+	public static final field ADD Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp;
+	public static final field DEL Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp;
+	public static fun values ()[Llove/forte/simbot/qguild/api/group/ModifyGroupMemberBlacklistOp;
 }
 
 public final class love/forte/simbot/qguild/api/group/SetGroupMuteSettingApi : love/forte/simbot/qguild/api/PostQQGuildApi, love/forte/simbot/qguild/api/QQGuildApiWithoutResult {
@@ -2130,6 +2284,177 @@ public final synthetic class love/forte/simbot/qguild/api/message/user/UserMessa
 }
 
 public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageContentType : java/lang/Enum {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType$Companion;
+	public static final field MARKDOWN Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static final field TEXT Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public static fun values ()[Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageContentType$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInput {
+	public static final fun create (Ljava/lang/String;Z)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInput;
+	public static synthetic fun create$default (Ljava/lang/String;ZILjava/lang/Object;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInput;
+	public final fun getContent ()Ljava/lang/String;
+	public final fun isDone ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode : java/lang/Enum {
+	public static final field APPEND Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode$Companion;
+	public static final field REPLACE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public static fun values ()[Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputState {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$Companion;
+	public static final field DONE_VALUE I
+	public static final field GENERATION_VALUE I
+	public static final synthetic fun box-impl (I)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getDone ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public static final fun getDone-OoT_ZmQ ()I
+	public static final fun getGenerating ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public static final fun getGenerating-OoT_ZmQ ()I
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun of (I)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public static final fun of-hs3aC4o (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize-hs3aC4o (Lkotlinx/serialization/encoding/Decoder;)I
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize-qZ7A9uA (Lkotlinx/serialization/encoding/Encoder;I)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageInputState$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi : love/forte/simbot/qguild/api/PostQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Factory;
+	public static final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$Companion;
+	public static final fun create ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;
+	public final fun getContentRaw ()Ljava/lang/String;
+	public final fun getContentType ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;
+	public final fun getEventId ()Ljava/lang/String;
+	public final fun getIndex ()Ljava/lang/Integer;
+	public final fun getInputMode ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;
+	public final fun getInputState ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public final fun getInputState-Lg56IF4 ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;
+	public final fun getMsgId ()Ljava/lang/String;
+	public final fun getMsgSeq ()Ljava/lang/Integer;
+	public final fun getStreamMsgId ()Ljava/lang/String;
+	public final fun isWakeup ()Ljava/lang/Boolean;
+	public final fun setContentRaw (Ljava/lang/String;)V
+	public final fun setContentType (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;)V
+	public final fun setEventId (Ljava/lang/String;)V
+	public final fun setIndex (Ljava/lang/Integer;)V
+	public final fun setInputMode (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;)V
+	public final fun setInputState (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;)V
+	public final fun setInputState-HompAYU (Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputState;)V
+	public final fun setMsgId (Ljava/lang/String;)V
+	public final fun setMsgSeq (Ljava/lang/Integer;)V
+	public final fun setStreamMsgId (Ljava/lang/String;)V
+	public final fun setWakeup (Ljava/lang/Boolean;)V
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body$Companion {
+	public final fun create ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Factory : love/forte/simbot/qguild/api/SimplePostApiDescription {
+	public final synthetic fun create (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi;
+	public final fun create (Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi$Body;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendApi;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendApiUtilKt {
+	public static final fun sendUserStreamMessages (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;Ljava/lang/Boolean;Lkotlinx/coroutines/flow/Flow;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun sendUserStreamMessages (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;ZLkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun sendUserStreamMessages$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;Ljava/lang/Boolean;Lkotlinx/coroutines/flow/Flow;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun sendUserStreamMessages$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageInputMode;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageContentType;ZLkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$Companion;
+	public final fun getExtInfo ()Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRemainMsgLen ()Ljava/lang/Integer;
+	public final fun getTimestamp ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$Companion;
+	public final fun getRefIdx ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserStreamMessageSendResult$ExtInfo$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -6849,7 +7174,7 @@ public final synthetic class love/forte/simbot/qguild/model/MessageKeyboard$$ser
 
 public final class love/forte/simbot/qguild/model/MessageKeyboard$Action {
 	public static final field Companion Llove/forte/simbot/qguild/model/MessageKeyboard$Action$Companion;
-	public synthetic fun <init> (Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Llove/forte/simbot/qguild/model/MessageKeyboardActionAnchor;Ljava/lang/String;ILkotlin/jvm/internal/BoxingConstructorMarker;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Llove/forte/simbot/qguild/model/MessageKeyboardActionAnchor;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun <init> (Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Llove/forte/simbot/qguild/model/MessageKeyboardActionAnchor;Ljava/lang/String;Llove/forte/simbot/qguild/model/MessageKeyboardActionType;)V
 	public final fun component1 ()Llove/forte/simbot/qguild/model/MessageKeyboard$ActionPermission;
 	public final fun component2 ()Ljava/lang/String;
@@ -9105,6 +9430,71 @@ public final class love/forte/simbot/qguild/model/forum/VideoElem$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class love/forte/simbot/qguild/model/group/GroupBlacklistModifyResult {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupBlacklistModifyResult$Companion;
+	public final fun getFailOpenids ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupBlacklistModifyResult$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupBlacklistModifyResult$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupBlacklistModifyResult;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupBlacklistModifyResult;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupBlacklistModifyResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupBlacklistPage {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupBlacklistPage$Companion;
+	public final fun getNextCursor ()Ljava/lang/String;
+	public final fun getUsers ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupBlacklistPage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupBlacklistPage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupBlacklistPage;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupBlacklistPage;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupBlacklistPage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupBlacklistUser {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupBlacklistUser$Companion;
+	public final fun getBannedAt ()Lkotlin/time/Instant;
+	public final fun getBot ()Z
+	public final fun getMemberOpenid ()Ljava/lang/String;
+	public final fun getUnionOpenid ()Ljava/lang/String;
+	public final fun getUsername ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupBlacklistUser$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupBlacklistUser$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupBlacklistUser;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupBlacklistUser;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupBlacklistUser$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class love/forte/simbot/qguild/model/group/GroupBotReceiveMessageSetting {
 	public static final field ALL_VALUE Ljava/lang/String;
 	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupBotReceiveMessageSetting$Companion;
@@ -9315,6 +9705,266 @@ public final class love/forte/simbot/qguild/model/group/GroupJoinApplySource$Com
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy$Companion;
+	public final fun getCreatedAt ()Lkotlin/time/Instant;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun getGroupIds ()Ljava/util/List;
+	public final fun getGroupOpenids ()Ljava/util/List;
+	public final fun getRemark ()Ljava/lang/String;
+	public final fun getStrategyId ()Ljava/lang/String;
+	public final fun getUpdatedAt ()Lkotlin/time/Instant;
+	public final fun getWhitelistUserCount ()I
+	public final fun isEnable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategy$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyBuilderKt {
+	public static final synthetic fun GroupJoinApprovalStrategyCreate (Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;
+	public static final synthetic fun GroupJoinApprovalStrategyGroupAction (Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;
+	public static final synthetic fun GroupJoinApprovalStrategyModify (Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate$Companion;
+	public static final fun builder ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun getGroupIds ()Ljava/util/List;
+	public final fun getGroupOpenids ()Ljava/util/List;
+	public final fun getRemark ()Ljava/lang/String;
+	public final fun isEnable ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate$Companion {
+	public final fun builder ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder {
+	public fun <init> ()V
+	public final fun addGroupId (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun addGroupIds (Ljava/lang/Iterable;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun addGroupOpenid (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun addGroupOpenids (Ljava/lang/Iterable;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun build ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreate;
+	public final fun clearGroupIds ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun clearGroupOpenids ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun expireAt (Lkotlin/time/Instant;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun getRemark ()Ljava/lang/String;
+	public final fun isEnable ()Ljava/lang/Boolean;
+	public final fun isEnable (Ljava/lang/Boolean;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun remark (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreateBuilder;
+	public final fun setEnable (Ljava/lang/Boolean;)V
+	public final fun setExpireAt (Lkotlin/time/Instant;)V
+	public final fun setRemark (Ljava/lang/String;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated$Companion;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun getStrategyId ()Ljava/lang/String;
+	public final fun isEnable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyCreated$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction$Companion;
+	public static final fun builder ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun getGroupIds ()Ljava/util/List;
+	public final fun getGroupOpenids ()Ljava/util/List;
+	public final fun getOp ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction$Companion {
+	public final fun builder ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder {
+	public fun <init> ()V
+	public final fun addGroupId (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun addGroupIds (Ljava/lang/Iterable;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun addGroupOpenid (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun addGroupOpenids (Ljava/lang/Iterable;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun build ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;
+	public final fun clearGroupIds ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun clearGroupOpenids ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun getOp ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;
+	public final fun op (Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupActionBuilder;
+	public final fun setOp (Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified$Companion;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun isEnable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModified$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify$Companion;
+	public static final fun builder ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun getGroupAction ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;
+	public final fun getRemark ()Ljava/lang/String;
+	public final fun isEnable ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify$Companion {
+	public final fun builder ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder {
+	public fun <init> ()V
+	public final fun build ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModify;
+	public final fun expireAt (Lkotlin/time/Instant;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun getExpireAt ()Lkotlin/time/Instant;
+	public final fun getGroupAction ()Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;
+	public final fun getRemark ()Ljava/lang/String;
+	public final synthetic fun groupAction (Lkotlin/jvm/functions/Function1;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun groupAction (Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun isEnable ()Ljava/lang/Boolean;
+	public final fun isEnable (Ljava/lang/Boolean;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun remark (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyModifyBuilder;
+	public final fun setEnable (Ljava/lang/Boolean;)V
+	public final fun setExpireAt (Lkotlin/time/Instant;)V
+	public final fun setGroupAction (Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyGroupAction;)V
+	public final fun setRemark (Ljava/lang/String;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp : java/lang/Enum {
+	public static final field ADD Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp$Companion;
+	public static final field DEL Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;
+	public static fun values ()[Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyOp$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage$Companion;
+	public final fun getNextCursor ()Ljava/lang/String;
+	public final fun getStrategies ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyPage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified$Companion;
+	public final fun getStrategyId ()Ljava/lang/String;
+	public final fun getUpdatedAt ()Lkotlin/time/Instant;
+	public final fun getWhitelistUserCount ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupJoinApprovalStrategyWhitelistModified$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class love/forte/simbot/qguild/model/group/GroupJoinRequest {
 	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupJoinRequest$Companion;
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Llove/forte/simbot/qguild/model/group/GroupJoinVerifyInfo;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -9454,6 +10104,31 @@ public final class love/forte/simbot/qguild/model/group/GroupJoinVerifyMethod$Co
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class love/forte/simbot/qguild/model/group/GroupMemberInfo {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupMemberInfo$Companion;
+	public final fun getBot ()Z
+	public final fun getJoinedAt ()Lkotlin/time/Instant;
+	public final fun getMemberOpenid ()Ljava/lang/String;
+	public final fun getMemberRole ()Llove/forte/simbot/qguild/event/GroupMessageAuthorRole;
+	public final fun getUnionOpenid ()Ljava/lang/String;
+	public final fun getUsername ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupMemberInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupMemberInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupMemberInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupMemberInfo;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupMemberInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class love/forte/simbot/qguild/model/group/GroupMemberMuteState {
 	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupMemberMuteState$Companion;
 	public final fun getMemberOpenid ()Ljava/lang/String;
@@ -9474,6 +10149,50 @@ public final synthetic class love/forte/simbot/qguild/model/group/GroupMemberMut
 }
 
 public final class love/forte/simbot/qguild/model/group/GroupMemberMuteState$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupMemberPage {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupMemberPage$Companion;
+	public final fun getMembers ()Ljava/util/List;
+	public final fun getNextCursor ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupMemberPage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupMemberPage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupMemberPage;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupMemberPage;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupMemberPage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupMembersRemoveResult {
+	public static final field Companion Llove/forte/simbot/qguild/model/group/GroupMembersRemoveResult$Companion;
+	public static final field REMOVE_MEMBERS_RESULT_SUCCESS Ljava/lang/String;
+	public final fun getAddToMemberBlacklistFailOpenids ()Ljava/util/List;
+	public final fun getRemoveMembersResult ()Ljava/lang/String;
+	public final fun isRemoveMembersSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/group/GroupMembersRemoveResult$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/group/GroupMembersRemoveResult$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/group/GroupMembersRemoveResult;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/group/GroupMembersRemoveResult;)V
+}
+
+public final class love/forte/simbot/qguild/model/group/GroupMembersRemoveResult$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 

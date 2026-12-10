@@ -36,17 +36,9 @@ configJavaCompileWithModule("simbot.common.collection")
 kotlin {
     configKotlinJvm(JVMConstants.KT_JVM_TARGET_VALUE)
 
-    js {
-        configJs()
-    }
+    configWeb()
 
     applyTier123()
-
-    // wasm?
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {

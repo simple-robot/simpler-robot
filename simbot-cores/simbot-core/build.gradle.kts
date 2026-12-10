@@ -36,22 +36,16 @@ configJavaCompileWithModule("simbot.core")
 kotlin {
     configKotlinJvm(JVMConstants.KT_JVM_TARGET_VALUE)
 
-    js {
-        configJs()
-    }
+    configWeb()
 
     // tier1
     applyTier123()
 
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
-
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
         freeCompilerArgs.addAll(
-            "-Xexpect-actual-classes"
+            "-Xexpect-actual-classes",
+            "-Xcompanion-blocks-and-extensions"
         )
     }
 

@@ -21,8 +21,6 @@
  *
  */
 
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-
 plugins {
     id("simbot.kotlin-multiplatform")
     id("simbot.qq.kotlin-multiplatform-convention")
@@ -37,19 +35,12 @@ configJavaCompileWithModule("simbot.component.qq.stdlib")
 kotlin {
     configKotlinJvm()
 
-    js {
-        configJs()
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        configWasmJs()
-    }
+    configWeb()
 
     applyTier1()
     applyTier2()
     // TODO multiplatform-crypto-libsodium 不支持 watchosX64 target 和 android native targets
-    applyTier3(supportKtorClient = true, watchosX64 = false, androidNative = false, watchosDeviceArm64 = false)
+    applyTier3(supportKtorClient = true, androidNative = false, watchosDeviceArm64 = false)
 
     sourceSets {
         commonMain.dependencies {
@@ -74,6 +65,8 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.ktor.client.java)
+            implementation(libs.ktor.server.netty)
+            implementation(libs.ktor.server.ws)
             implementation(libs.log4j.api)
             implementation(libs.log4j.core)
             implementation(libs.log4j.slf4j2)

@@ -224,6 +224,10 @@ public abstract class QGMessageContent : QGBaseMessageContent() {
 
 /**
  * 群聊或c2c单聊接收到的事件消息内容。
+ *
+ * 转发到群聊或单聊时，附件会分别上传到目标后发送。
+ * 图片、视频和语音按各自的富媒体类型上传，其他或未知类型按文件上传。
+ * 附件链接需要能由 QQ 平台访问，上传失败会抛出异常。
  * @author ForteScarlet
  */
 public abstract class QGGroupAndC2CMessageContent : QGBaseMessageContent() {
