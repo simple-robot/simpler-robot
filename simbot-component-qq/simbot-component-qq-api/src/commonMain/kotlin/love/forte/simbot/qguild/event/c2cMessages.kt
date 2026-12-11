@@ -22,17 +22,18 @@
  */
 
 @file:OptIn(ExperimentalStdlibApi::class)
+@file:Suppress("PropertyName", "VariableNaming")
 
 package love.forte.simbot.qguild.event
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.common.EventModelConstructor
 import love.forte.simbot.qguild.model.Message
 import kotlin.jvm.JvmExposeBoxed
 import kotlin.jvm.JvmInline
-import kotlin.jvm.JvmStatic
 
 /**
  * C2C 单聊消息类型。
@@ -48,8 +49,7 @@ import kotlin.jvm.JvmStatic
 @JvmExposeBoxed
 @Serializable
 public value class C2CMessageType private constructor(public val value: Int) {
-    @JvmExposeBoxed
-    public companion object {
+    companion {
         /** 普通文本消息的原始值。 */
         public const val TEXT_VALUE: Int = 0
 
@@ -66,23 +66,18 @@ public value class C2CMessageType private constructor(public val value: Int) {
         public const val REFERENCE_MESSAGE_VALUE: Int = 103
 
         /** 普通文本消息。 */
-        @JvmStatic
         public val Text: C2CMessageType = C2CMessageType(TEXT_VALUE)
 
         /** 结构化卡片消息。 */
-        @JvmStatic
         public val Ark: C2CMessageType = C2CMessageType(ARK_VALUE)
 
         /** 并行消息。 */
-        @JvmStatic
         public val ParallelMessage: C2CMessageType = C2CMessageType(PARALLEL_MESSAGE_VALUE)
 
         /** 聊天记录消息。 */
-        @JvmStatic
         public val ChatRecord: C2CMessageType = C2CMessageType(CHAT_RECORD_VALUE)
 
         /** 引用消息。 */
-        @JvmStatic
         public val ReferenceMessage: C2CMessageType = C2CMessageType(REFERENCE_MESSAGE_VALUE)
 
         /**
@@ -90,7 +85,6 @@ public value class C2CMessageType private constructor(public val value: Int) {
          *
          * @throws IllegalArgumentException [value] 不是已知的消息类型值时抛出
          */
-        @JvmStatic
         public fun of(value: Int): C2CMessageType = when (value) {
             TEXT_VALUE -> Text
             ARK_VALUE -> Ark
@@ -131,7 +125,7 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      *
      */
     @Serializable
-    public class Data internal constructor(
+    public value class Data internal constructor(
         public val id: String,
         public val author: Author,
         public val content: String,
@@ -152,6 +146,18 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
          */
         @SerialName("message_scene")
         public val messageScene: MessageScene? = null,
+        /**
+         * 结构化卡片数据。
+         * @since 5.0
+         */
+        @SerialName("ark_data")
+        public val arkData: ArkData? = null,
+        /**
+         * 消息元素，包含引用的内容或其他嵌套消息。
+         * @since 5.0
+         */
+        @SerialName("msg_elements")
+        public val messageElements: List<MsgElement> = emptyList(),
     ) {
         @Deprecated(
             DataClassCompatibilities.DEPRECATED_CONSTRUCTOR_MESSAGE,
@@ -207,36 +213,52 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
             messageType = messageType,
             messageScene = messageScene,
         )
-
-        // 未发布的 5.0 字段不进入旧 data class 的相等性、哈希和字符串表示。
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (other !is Data) return false
-
-            if (id != other.id) return false
-            if (author != other.author) return false
-            if (content != other.content) return false
-            if (timestamp != other.timestamp) return false
-            if (attachments != other.attachments) return false
-
-            return true
-        }
-
-        override fun hashCode(): Int {
-            var result = id.hashCode()
-            result = 31 * result + author.hashCode()
-            result = 31 * result + content.hashCode()
-            result = 31 * result + timestamp.hashCode()
-            result = 31 * result + attachments.hashCode()
-            return result
-        }
-
-        override fun toString(): String {
-            return "Data(id=$id, author=$author, content=$content, timestamp=$timestamp, attachments=$attachments)"
-        }
-
-        // TODO: 官方单聊消息事件还声明了 `ark_data` 和 `msg_elements`；待抽象对应 ARK 与消息元素模型后补齐。
     }
+
+    /**
+     * 单聊消息中收到的结构化卡片。
+     *
+     * @property prompt 卡片的操作提示文本。
+     * @property arkType 平台定义的卡片类型。
+     * @property arkName 卡片类型的显示名称。
+     * @property fields 卡片的扩展字段，内容随卡片类型变化。
+     * @since 5.0
+     */
+    @Serializable
+    public value class ArkData @EventModelConstructor internal constructor(
+        public val prompt: String? = null,
+        @SerialName("ark_type")
+        public val arkType: String? = null,
+        @SerialName("ark_name")
+        public val arkName: String? = null,
+        public val fields: JsonObject? = null,
+    )
+
+    /**
+     * 单聊消息中的一个元素，可以包含子元素。
+     *
+     * @property messageIndex 元素的引用索引。
+     * @property messageType 平台定义的消息类型。
+     * @property content 元素的文本正文。
+     * @property attachments 元素携带的附件。
+     * @property arkData 元素携带的结构化卡片。
+     * @property messageElements 元素中的子消息，按上游顺序排列。
+     * @since 5.0
+     */
+    @Serializable
+    public value class MsgElement @EventModelConstructor internal constructor(
+        @SerialName("msg_idx")
+        public val messageIndex: String? = null,
+        @SerialName("message_type")
+        @get:JvmExposeBoxed
+        public val messageType: C2CMessageType? = null,
+        public val content: String? = null,
+        public val attachments: List<Message.Attachment> = emptyList(),
+        @SerialName("ark_data")
+        public val arkData: ArkData? = null,
+        @SerialName("msg_elements")
+        public val messageElements: List<MsgElement> = emptyList(),
+    )
 
     /**
      * C2C 消息的场景信息。
@@ -244,66 +266,111 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      * [ext] 中的元素是 `key=value` 形式的扩展信息。自定义菜单的开关操作会在此处携带开关设置结果。
      *
      * @property source 消息来源。`default`=默认聊天窗口
-     * @property ext 场景扩展信息。
+     * @property ext 扩展数据列表，key=value 格式。
+     * 部分官方示例：
+     * - msg_idx=消息索引, 用于引用场景
+     * - ref_msg_idx=引用的消息索引
+     * - auth_token=鉴权令牌
+     *
      *
      * @since 5.0
      */
     @Serializable
-    public class MessageScene @EventModelConstructor internal constructor(
+    public value class MessageScene @EventModelConstructor internal constructor(
         public val source: String? = null,
         public val ext: List<String> = emptyList(),
     ) {
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (other !is MessageScene) return false
-
-            if (source != other.source) return false
-            if (ext != other.ext) return false
-
-            return true
+        companion {
+            private const val MSG_IDX_KEY = "msg_idx"
+            private const val REF_MSG_IDX_KEY = "ref_msg_idx"
+            private const val AUTH_TOKEN_KEY = "auth_token"
         }
 
-        override fun hashCode(): Int {
-            var result = source.hashCode()
-            result = 31 * result + ext.hashCode()
+        /**
+         * 当前消息的引用索引，从 [ext] 中寻找，如果不存在则返回 `null`。
+         */
+        public val messageIndex: String?
+            get() = extensionValue(MSG_IDX_KEY)
+
+        /**
+         * 当前消息所引用的消息索引，从 [ext] 中寻找，如果不存在则返回 `null`。
+         */
+        public val referencedMessageIndex: String?
+            get() = extensionValue(REF_MSG_IDX_KEY)
+
+        /**
+         * 鉴权令牌，从 [ext] 中寻找，如果不存在则返回 `null`。
+         */
+        public val authToken: String?
+            get() = extensionValue(AUTH_TOKEN_KEY)
+
+        private fun extensionValue(key: String): String? {
+            var result: String? = null
+            for (entry in ext) {
+                if (entry.substringBefore('=') != key) {
+                    continue
+                }
+
+                // 引用索引本身可能包含等号。
+                val value = entry.substringAfter('=', "")
+                if (value.isBlank()) {
+                    continue
+                }
+                if (result != null && result != value) {
+                    return null
+                }
+                result = value
+            }
             return result
-        }
-
-        override fun toString(): String {
-            return "MessageScene(source=$source, ext=$ext)"
         }
     }
 
     /**
-     * The [Data.author].
+     * 单聊消息的发送者。
      *
-     * TODO: 官方单聊消息事件还声明了 `id`、`username`、`bot`、`union_openid`、`union_user_account`、
-     *  `member_openid` 与 `member_role`；待确认跨 C2C/群聊的统一作者模型后补齐。
+     * @property userOpenid 用于单聊寻址的用户 OpenID。
      */
     @Serializable
-    public class Author @EventModelConstructor constructor(
+    public value class Author internal constructor(
         @SerialName("user_openid")
         public val userOpenid: String,
+        /**
+         * 事件附带的用户标识。
+         * @since 5.0
+         */
+        public val id: String? = null,
+        /**
+         * 用户昵称。
+         * @since 5.0
+         */
+        public val username: String? = null,
+        /**
+         * 用户头像 URL。
+         * @since 5.0
+         */
+        public val avatar: String? = null,
+        /**
+         * 是否为机器人，缺省时为 `null`。
+         * @since 5.0
+         */
+        public val bot: Boolean? = null,
+        /**
+         * 绑定第三方应用时可用的跨应用用户标识。
+         * @since 5.0
+         */
+        @SerialName("union_openid")
+        public val unionOpenid: String? = null,
     ) {
         @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userOpenid"))
         public operator fun component1(): String = userOpenid
 
-        @Suppress("DeprecatedCallableAddReplaceWith")
         @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
-        public fun copy(userOpenid: String = this.userOpenid): Author = Author(userOpenid)
+        public fun copy(userOpenid: String = this.userOpenid): Author {
+            // 资料随原身份绑定，换 OpenID 时只保留新的标识。
+            if (userOpenid != this.userOpenid) return Author(userOpenid)
 
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (other !is Author) return false
-
-            if (userOpenid != other.userOpenid) return false
-
-            return true
+            return Author(userOpenid, id, username, avatar, bot, unionOpenid)
         }
-
-        override fun hashCode(): Int = userOpenid.hashCode()
-
-        override fun toString(): String = "Author(userOpenid=$userOpenid)"
     }
 }
 
