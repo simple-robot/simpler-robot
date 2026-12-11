@@ -45,7 +45,9 @@ class UserMessageSendApiTests {
 
         assertEquals("index==", result.extInfo?.refIdx)
         assertEquals("index==", result.copy().extInfo?.refIdx)
-        assertNull(result.copy(id = "another-message").extInfo)
+        val copy = result.copy(id = "another-message")
+        assertEquals("another-message", copy.id)
+        assertEquals("index==", copy.extInfo?.refIdx)
         assertNull(oldResult.extInfo)
     }
 }

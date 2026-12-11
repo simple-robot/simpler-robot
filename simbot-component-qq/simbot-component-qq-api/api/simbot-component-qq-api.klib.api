@@ -1917,35 +1917,6 @@ final class love.forte.simbot.qguild.api.message.user/UserMessageSendApi : love.
     }
 }
 
-final class love.forte.simbot.qguild.api.message.user/UserMessageSendResult { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult|null[0]
-    constructor <init>(kotlin/String, kotlin/String) // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.<init>|<init>(kotlin.String;kotlin.String){}[0]
-
-    final val id // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.id|{}id[0]
-        final fun <get-id>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.id.<get-id>|<get-id>(){}[0]
-    final val timestamp // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.timestamp|{}timestamp[0]
-        final fun <get-timestamp>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.timestamp.<get-timestamp>|<get-timestamp>(){}[0]
-
-    final fun component1(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.component1|component1(){}[0]
-    final fun component2(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.component2|component2(){}[0]
-    final fun copy(kotlin/String = ..., kotlin/String = ...): love.forte.simbot.qguild.api.message.user/UserMessageSendResult // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.copy|copy(kotlin.String;kotlin.String){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.toString|toString(){}[0]
-
-    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.api.message.user/UserMessageSendResult> { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer|null[0]
-        final val descriptor // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.descriptor|{}descriptor[0]
-            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.childSerializers|childSerializers(){}[0]
-        final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.api.message.user/UserMessageSendResult // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-        final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.api.message.user/UserMessageSendResult) // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.api.message.user.UserMessageSendResult){}[0]
-    }
-
-    final object Companion { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.Companion|null[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserMessageSendResult> // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.Companion.serializer|serializer(){}[0]
-    }
-}
-
 final class love.forte.simbot.qguild.api.message.user/UserStreamMessageInput { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput|null[0]
     final val content // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.content|{}content[0]
         final fun <get-content>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserStreamMessageInput.content.<get-content>|<get-content>(){}[0]
@@ -2426,6 +2397,15 @@ final class love.forte.simbot.qguild.api.user/GetBotGuildListApi : love.forte.si
     }
 }
 
+final class love.forte.simbot.qguild.api.user/GetUserInfoApi : love.forte.simbot.qguild.api/GetQQGuildApi<love.forte.simbot.qguild.model/UserInfo> { // love.forte.simbot.qguild.api.user/GetUserInfoApi|null[0]
+    final val resultDeserializationStrategy // love.forte.simbot.qguild.api.user/GetUserInfoApi.resultDeserializationStrategy|{}resultDeserializationStrategy[0]
+        final fun <get-resultDeserializationStrategy>(): kotlinx.serialization/DeserializationStrategy<love.forte.simbot.qguild.model/UserInfo> // love.forte.simbot.qguild.api.user/GetUserInfoApi.resultDeserializationStrategy.<get-resultDeserializationStrategy>|<get-resultDeserializationStrategy>(){}[0]
+
+    final object Factory : love.forte.simbot.qguild.api/SimpleGetApiDescription { // love.forte.simbot.qguild.api.user/GetUserInfoApi.Factory|null[0]
+        final fun create(kotlin/String): love.forte.simbot.qguild.api.user/GetUserInfoApi // love.forte.simbot.qguild.api.user/GetUserInfoApi.Factory.create|create(kotlin.String){}[0]
+    }
+}
+
 final class love.forte.simbot.qguild.api/Gateway : love.forte.simbot.qguild.api/GatewayInfo { // love.forte.simbot.qguild.api/Gateway|null[0]
     constructor <init>(kotlin/String) // love.forte.simbot.qguild.api/Gateway.<init>|<init>(kotlin.String){}[0]
 
@@ -2663,11 +2643,47 @@ final class love.forte.simbot.qguild.event/C2CMessageCreate : love.forte.simbot.
     final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageCreate.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.toString|toString(){}[0]
 
-    final class Author { // love.forte.simbot.qguild.event/C2CMessageCreate.Author|null[0]
-        constructor <init>(kotlin/String) // love.forte.simbot.qguild.event/C2CMessageCreate.Author.<init>|<init>(kotlin.String){}[0]
+    final value class ArkData { // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData|null[0]
+        final val arkName // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.arkName|{}arkName[0]
+            final fun <get-arkName>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.arkName.<get-arkName>|<get-arkName>(){}[0]
+        final val arkType // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.arkType|{}arkType[0]
+            final fun <get-arkType>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.arkType.<get-arkType>|<get-arkType>(){}[0]
+        final val fields // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.fields|{}fields[0]
+            final fun <get-fields>(): kotlinx.serialization.json/JsonObject? // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.fields.<get-fields>|<get-fields>(){}[0]
+        final val prompt // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.prompt|{}prompt[0]
+            final fun <get-prompt>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.prompt.<get-prompt>|<get-prompt>(){}[0]
 
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.event/C2CMessageCreate.ArkData> { // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.$serializer|null[0]
+            final val descriptor // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.event/C2CMessageCreate.ArkData // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.event/C2CMessageCreate.ArkData) // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.event.C2CMessageCreate.ArkData){}[0]
+        }
+
+        final object Companion { // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.event/C2CMessageCreate.ArkData> // love.forte.simbot.qguild.event/C2CMessageCreate.ArkData.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final value class Author { // love.forte.simbot.qguild.event/C2CMessageCreate.Author|null[0]
+        final val avatar // love.forte.simbot.qguild.event/C2CMessageCreate.Author.avatar|{}avatar[0]
+            final fun <get-avatar>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.Author.avatar.<get-avatar>|<get-avatar>(){}[0]
+        final val bot // love.forte.simbot.qguild.event/C2CMessageCreate.Author.bot|{}bot[0]
+            final fun <get-bot>(): kotlin/Boolean? // love.forte.simbot.qguild.event/C2CMessageCreate.Author.bot.<get-bot>|<get-bot>(){}[0]
+        final val id // love.forte.simbot.qguild.event/C2CMessageCreate.Author.id|{}id[0]
+            final fun <get-id>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.Author.id.<get-id>|<get-id>(){}[0]
+        final val unionOpenid // love.forte.simbot.qguild.event/C2CMessageCreate.Author.unionOpenid|{}unionOpenid[0]
+            final fun <get-unionOpenid>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.Author.unionOpenid.<get-unionOpenid>|<get-unionOpenid>(){}[0]
         final val userOpenid // love.forte.simbot.qguild.event/C2CMessageCreate.Author.userOpenid|{}userOpenid[0]
             final fun <get-userOpenid>(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.Author.userOpenid.<get-userOpenid>|<get-userOpenid>(){}[0]
+        final val username // love.forte.simbot.qguild.event/C2CMessageCreate.Author.username|{}username[0]
+            final fun <get-username>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.Author.username.<get-username>|<get-username>(){}[0]
 
         final fun component1(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.Author.component1|component1(){}[0]
         final fun copy(kotlin/String = ...): love.forte.simbot.qguild.event/C2CMessageCreate.Author // love.forte.simbot.qguild.event/C2CMessageCreate.Author.copy|copy(kotlin.String){}[0]
@@ -2689,9 +2705,11 @@ final class love.forte.simbot.qguild.event/C2CMessageCreate : love.forte.simbot.
         }
     }
 
-    final class Data { // love.forte.simbot.qguild.event/C2CMessageCreate.Data|null[0]
+    final value class Data { // love.forte.simbot.qguild.event/C2CMessageCreate.Data|null[0]
         constructor <init>(kotlin/String, love.forte.simbot.qguild.event/C2CMessageCreate.Author, kotlin/String, kotlin/String, kotlin.collections/List<love.forte.simbot.qguild.model/Message.Attachment> = ...) // love.forte.simbot.qguild.event/C2CMessageCreate.Data.<init>|<init>(kotlin.String;love.forte.simbot.qguild.event.C2CMessageCreate.Author;kotlin.String;kotlin.String;kotlin.collections.List<love.forte.simbot.qguild.model.Message.Attachment>){}[0]
 
+        final val arkData // love.forte.simbot.qguild.event/C2CMessageCreate.Data.arkData|{}arkData[0]
+            final fun <get-arkData>(): love.forte.simbot.qguild.event/C2CMessageCreate.ArkData? // love.forte.simbot.qguild.event/C2CMessageCreate.Data.arkData.<get-arkData>|<get-arkData>(){}[0]
         final val attachments // love.forte.simbot.qguild.event/C2CMessageCreate.Data.attachments|{}attachments[0]
             final fun <get-attachments>(): kotlin.collections/List<love.forte.simbot.qguild.model/Message.Attachment> // love.forte.simbot.qguild.event/C2CMessageCreate.Data.attachments.<get-attachments>|<get-attachments>(){}[0]
         final val author // love.forte.simbot.qguild.event/C2CMessageCreate.Data.author|{}author[0]
@@ -2700,6 +2718,8 @@ final class love.forte.simbot.qguild.event/C2CMessageCreate : love.forte.simbot.
             final fun <get-content>(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.Data.content.<get-content>|<get-content>(){}[0]
         final val id // love.forte.simbot.qguild.event/C2CMessageCreate.Data.id|{}id[0]
             final fun <get-id>(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.Data.id.<get-id>|<get-id>(){}[0]
+        final val messageElements // love.forte.simbot.qguild.event/C2CMessageCreate.Data.messageElements|{}messageElements[0]
+            final fun <get-messageElements>(): kotlin.collections/List<love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement> // love.forte.simbot.qguild.event/C2CMessageCreate.Data.messageElements.<get-messageElements>|<get-messageElements>(){}[0]
         final val messageScene // love.forte.simbot.qguild.event/C2CMessageCreate.Data.messageScene|{}messageScene[0]
             final fun <get-messageScene>(): love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene? // love.forte.simbot.qguild.event/C2CMessageCreate.Data.messageScene.<get-messageScene>|<get-messageScene>(){}[0]
         final val messageType // love.forte.simbot.qguild.event/C2CMessageCreate.Data.messageType|{}messageType[0]
@@ -2733,9 +2753,15 @@ final class love.forte.simbot.qguild.event/C2CMessageCreate : love.forte.simbot.
         }
     }
 
-    final class MessageScene { // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene|null[0]
+    final value class MessageScene { // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene|null[0]
+        final val authToken // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.authToken|{}authToken[0]
+            final fun <get-authToken>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.authToken.<get-authToken>|<get-authToken>(){}[0]
         final val ext // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.ext|{}ext[0]
             final fun <get-ext>(): kotlin.collections/List<kotlin/String> // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.ext.<get-ext>|<get-ext>(){}[0]
+        final val messageIndex // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.messageIndex|{}messageIndex[0]
+            final fun <get-messageIndex>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.messageIndex.<get-messageIndex>|<get-messageIndex>(){}[0]
+        final val referencedMessageIndex // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.referencedMessageIndex|{}referencedMessageIndex[0]
+            final fun <get-referencedMessageIndex>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.referencedMessageIndex.<get-referencedMessageIndex>|<get-referencedMessageIndex>(){}[0]
         final val source // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.source|{}source[0]
             final fun <get-source>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.source.<get-source>|<get-source>(){}[0]
 
@@ -2756,6 +2782,40 @@ final class love.forte.simbot.qguild.event/C2CMessageCreate : love.forte.simbot.
             final val $childSerializers // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.Companion.$childSerializers|{}$childSerializers[0]
 
             final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene> // love.forte.simbot.qguild.event/C2CMessageCreate.MessageScene.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final value class MsgElement { // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement|null[0]
+        final val arkData // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.arkData|{}arkData[0]
+            final fun <get-arkData>(): love.forte.simbot.qguild.event/C2CMessageCreate.ArkData? // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.arkData.<get-arkData>|<get-arkData>(){}[0]
+        final val attachments // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.attachments|{}attachments[0]
+            final fun <get-attachments>(): kotlin.collections/List<love.forte.simbot.qguild.model/Message.Attachment> // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.attachments.<get-attachments>|<get-attachments>(){}[0]
+        final val content // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.content|{}content[0]
+            final fun <get-content>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.content.<get-content>|<get-content>(){}[0]
+        final val messageElements // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.messageElements|{}messageElements[0]
+            final fun <get-messageElements>(): kotlin.collections/List<love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement> // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.messageElements.<get-messageElements>|<get-messageElements>(){}[0]
+        final val messageIndex // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.messageIndex|{}messageIndex[0]
+            final fun <get-messageIndex>(): kotlin/String? // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.messageIndex.<get-messageIndex>|<get-messageIndex>(){}[0]
+        final val messageType // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.messageType|{}messageType[0]
+            final fun <get-messageType>(): love.forte.simbot.qguild.event/C2CMessageType? // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.messageType.<get-messageType>|<get-messageType>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement> { // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.$serializer|null[0]
+            final val descriptor // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement) // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.event.C2CMessageCreate.MsgElement){}[0]
+        }
+
+        final object Companion { // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.Companion|null[0]
+            final val $childSerializers // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement> // love.forte.simbot.qguild.event/C2CMessageCreate.MsgElement.Companion.serializer|serializer(){}[0]
         }
     }
 
@@ -8812,6 +8872,57 @@ final class love.forte.simbot.qguild/ErrInfo { // love.forte.simbot.qguild/ErrIn
     }
 }
 
+final value class love.forte.simbot.qguild.api.message.user/UserMessageSendResult { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult|null[0]
+    final val extInfo // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.extInfo|{}extInfo[0]
+        final fun <get-extInfo>(): love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo? // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.extInfo.<get-extInfo>|<get-extInfo>(){}[0]
+    final val id // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.id|{}id[0]
+        final fun <get-id>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.id.<get-id>|<get-id>(){}[0]
+    final val timestamp // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.timestamp|{}timestamp[0]
+        final fun <get-timestamp>(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.timestamp.<get-timestamp>|<get-timestamp>(){}[0]
+
+    final fun component1(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.component1|component1(){}[0]
+    final fun component2(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ...): love.forte.simbot.qguild.api.message.user/UserMessageSendResult // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.copy|copy(kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.toString|toString(){}[0]
+
+    final value class ExtInfo { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo|null[0]
+        final val refIdx // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.refIdx|{}refIdx[0]
+            final fun <get-refIdx>(): kotlin/String? // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.refIdx.<get-refIdx>|<get-refIdx>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo> { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.$serializer|null[0]
+            final val descriptor // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo) // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.api.message.user.UserMessageSendResult.ExtInfo){}[0]
+        }
+
+        final object Companion { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo> // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.api.message.user/UserMessageSendResult> { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer|null[0]
+        final val descriptor // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.api.message.user/UserMessageSendResult // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.api.message.user/UserMessageSendResult) // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.api.message.user.UserMessageSendResult){}[0]
+    }
+
+    final object Companion { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.api.message.user/UserMessageSendResult> // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.Companion.serializer|serializer(){}[0]
+    }
+}
+
 final value class love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState { // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState|null[0]
     final const val DONE_VALUE // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.DONE_VALUE|#static{}DONE_VALUE[0]
         final fun <get-DONE_VALUE>(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserStreamMessageInputState.DONE_VALUE.<get-DONE_VALUE>|<get-DONE_VALUE>#static(){}[0]
@@ -8911,11 +9022,33 @@ final value class love.forte.simbot.qguild.event/AuthorizeDataScope { // love.fo
 }
 
 final value class love.forte.simbot.qguild.event/C2CMessageType { // love.forte.simbot.qguild.event/C2CMessageType|null[0]
+    final const val ARK_VALUE // love.forte.simbot.qguild.event/C2CMessageType.ARK_VALUE|#static{}ARK_VALUE[0]
+        final fun <get-ARK_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.ARK_VALUE.<get-ARK_VALUE>|<get-ARK_VALUE>#static(){}[0]
+    final const val CHAT_RECORD_VALUE // love.forte.simbot.qguild.event/C2CMessageType.CHAT_RECORD_VALUE|#static{}CHAT_RECORD_VALUE[0]
+        final fun <get-CHAT_RECORD_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.CHAT_RECORD_VALUE.<get-CHAT_RECORD_VALUE>|<get-CHAT_RECORD_VALUE>#static(){}[0]
+    final const val PARALLEL_MESSAGE_VALUE // love.forte.simbot.qguild.event/C2CMessageType.PARALLEL_MESSAGE_VALUE|#static{}PARALLEL_MESSAGE_VALUE[0]
+        final fun <get-PARALLEL_MESSAGE_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.PARALLEL_MESSAGE_VALUE.<get-PARALLEL_MESSAGE_VALUE>|<get-PARALLEL_MESSAGE_VALUE>#static(){}[0]
+    final const val REFERENCE_MESSAGE_VALUE // love.forte.simbot.qguild.event/C2CMessageType.REFERENCE_MESSAGE_VALUE|#static{}REFERENCE_MESSAGE_VALUE[0]
+        final fun <get-REFERENCE_MESSAGE_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.REFERENCE_MESSAGE_VALUE.<get-REFERENCE_MESSAGE_VALUE>|<get-REFERENCE_MESSAGE_VALUE>#static(){}[0]
+    final const val TEXT_VALUE // love.forte.simbot.qguild.event/C2CMessageType.TEXT_VALUE|#static{}TEXT_VALUE[0]
+        final fun <get-TEXT_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.TEXT_VALUE.<get-TEXT_VALUE>|<get-TEXT_VALUE>#static(){}[0]
+
+    final val Ark // love.forte.simbot.qguild.event/C2CMessageType.Ark|#static{}Ark[0]
+        final fun <get-Ark>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Ark.<get-Ark>|<get-Ark>#static(){}[0]
+    final val ChatRecord // love.forte.simbot.qguild.event/C2CMessageType.ChatRecord|#static{}ChatRecord[0]
+        final fun <get-ChatRecord>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.ChatRecord.<get-ChatRecord>|<get-ChatRecord>#static(){}[0]
+    final val ParallelMessage // love.forte.simbot.qguild.event/C2CMessageType.ParallelMessage|#static{}ParallelMessage[0]
+        final fun <get-ParallelMessage>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.ParallelMessage.<get-ParallelMessage>|<get-ParallelMessage>#static(){}[0]
+    final val ReferenceMessage // love.forte.simbot.qguild.event/C2CMessageType.ReferenceMessage|#static{}ReferenceMessage[0]
+        final fun <get-ReferenceMessage>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.ReferenceMessage.<get-ReferenceMessage>|<get-ReferenceMessage>#static(){}[0]
+    final val Text // love.forte.simbot.qguild.event/C2CMessageType.Text|#static{}Text[0]
+        final fun <get-Text>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Text.<get-Text>|<get-Text>#static(){}[0]
     final val value // love.forte.simbot.qguild.event/C2CMessageType.value|{}value[0]
         final fun <get-value>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.value.<get-value>|<get-value>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.event/C2CMessageType.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.hashCode|hashCode(){}[0]
+    final fun of(kotlin/Int): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.of|of#static(kotlin.Int){}[0]
     final fun toString(): kotlin/String // love.forte.simbot.qguild.event/C2CMessageType.toString|toString(){}[0]
 
     final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.event/C2CMessageType> { // love.forte.simbot.qguild.event/C2CMessageType.$serializer|null[0]
@@ -8928,29 +9061,6 @@ final value class love.forte.simbot.qguild.event/C2CMessageType { // love.forte.
     }
 
     final object Companion { // love.forte.simbot.qguild.event/C2CMessageType.Companion|null[0]
-        final const val ARK_VALUE // love.forte.simbot.qguild.event/C2CMessageType.Companion.ARK_VALUE|{}ARK_VALUE[0]
-            final fun <get-ARK_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.Companion.ARK_VALUE.<get-ARK_VALUE>|<get-ARK_VALUE>(){}[0]
-        final const val CHAT_RECORD_VALUE // love.forte.simbot.qguild.event/C2CMessageType.Companion.CHAT_RECORD_VALUE|{}CHAT_RECORD_VALUE[0]
-            final fun <get-CHAT_RECORD_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.Companion.CHAT_RECORD_VALUE.<get-CHAT_RECORD_VALUE>|<get-CHAT_RECORD_VALUE>(){}[0]
-        final const val PARALLEL_MESSAGE_VALUE // love.forte.simbot.qguild.event/C2CMessageType.Companion.PARALLEL_MESSAGE_VALUE|{}PARALLEL_MESSAGE_VALUE[0]
-            final fun <get-PARALLEL_MESSAGE_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.Companion.PARALLEL_MESSAGE_VALUE.<get-PARALLEL_MESSAGE_VALUE>|<get-PARALLEL_MESSAGE_VALUE>(){}[0]
-        final const val REFERENCE_MESSAGE_VALUE // love.forte.simbot.qguild.event/C2CMessageType.Companion.REFERENCE_MESSAGE_VALUE|{}REFERENCE_MESSAGE_VALUE[0]
-            final fun <get-REFERENCE_MESSAGE_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.Companion.REFERENCE_MESSAGE_VALUE.<get-REFERENCE_MESSAGE_VALUE>|<get-REFERENCE_MESSAGE_VALUE>(){}[0]
-        final const val TEXT_VALUE // love.forte.simbot.qguild.event/C2CMessageType.Companion.TEXT_VALUE|{}TEXT_VALUE[0]
-            final fun <get-TEXT_VALUE>(): kotlin/Int // love.forte.simbot.qguild.event/C2CMessageType.Companion.TEXT_VALUE.<get-TEXT_VALUE>|<get-TEXT_VALUE>(){}[0]
-
-        final val Ark // love.forte.simbot.qguild.event/C2CMessageType.Companion.Ark|{}Ark[0]
-            final fun <get-Ark>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Companion.Ark.<get-Ark>|<get-Ark>(){}[0]
-        final val ChatRecord // love.forte.simbot.qguild.event/C2CMessageType.Companion.ChatRecord|{}ChatRecord[0]
-            final fun <get-ChatRecord>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Companion.ChatRecord.<get-ChatRecord>|<get-ChatRecord>(){}[0]
-        final val ParallelMessage // love.forte.simbot.qguild.event/C2CMessageType.Companion.ParallelMessage|{}ParallelMessage[0]
-            final fun <get-ParallelMessage>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Companion.ParallelMessage.<get-ParallelMessage>|<get-ParallelMessage>(){}[0]
-        final val ReferenceMessage // love.forte.simbot.qguild.event/C2CMessageType.Companion.ReferenceMessage|{}ReferenceMessage[0]
-            final fun <get-ReferenceMessage>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Companion.ReferenceMessage.<get-ReferenceMessage>|<get-ReferenceMessage>(){}[0]
-        final val Text // love.forte.simbot.qguild.event/C2CMessageType.Companion.Text|{}Text[0]
-            final fun <get-Text>(): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Companion.Text.<get-Text>|<get-Text>(){}[0]
-
-        final fun of(kotlin/Int): love.forte.simbot.qguild.event/C2CMessageType // love.forte.simbot.qguild.event/C2CMessageType.Companion.of|of(kotlin.Int){}[0]
         final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.event/C2CMessageType> // love.forte.simbot.qguild.event/C2CMessageType.Companion.serializer|serializer(){}[0]
     }
 }
@@ -9987,6 +10097,34 @@ final value class love.forte.simbot.qguild.model/ScheduleRemindType { // love.fo
 
         final fun of(kotlin/String): love.forte.simbot.qguild.model/ScheduleRemindType // love.forte.simbot.qguild.model/ScheduleRemindType.Companion.of|of(kotlin.String){}[0]
         final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.model/ScheduleRemindType> // love.forte.simbot.qguild.model/ScheduleRemindType.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final value class love.forte.simbot.qguild.model/UserInfo { // love.forte.simbot.qguild.model/UserInfo|null[0]
+    final val allowProactiveMsg // love.forte.simbot.qguild.model/UserInfo.allowProactiveMsg|{}allowProactiveMsg[0]
+        final fun <get-allowProactiveMsg>(): kotlin/Boolean // love.forte.simbot.qguild.model/UserInfo.allowProactiveMsg.<get-allowProactiveMsg>|<get-allowProactiveMsg>(){}[0]
+    final val avatar // love.forte.simbot.qguild.model/UserInfo.avatar|{}avatar[0]
+        final fun <get-avatar>(): kotlin/String // love.forte.simbot.qguild.model/UserInfo.avatar.<get-avatar>|<get-avatar>(){}[0]
+    final val unionOpenid // love.forte.simbot.qguild.model/UserInfo.unionOpenid|{}unionOpenid[0]
+        final fun <get-unionOpenid>(): kotlin/String? // love.forte.simbot.qguild.model/UserInfo.unionOpenid.<get-unionOpenid>|<get-unionOpenid>(){}[0]
+    final val username // love.forte.simbot.qguild.model/UserInfo.username|{}username[0]
+        final fun <get-username>(): kotlin/String // love.forte.simbot.qguild.model/UserInfo.username.<get-username>|<get-username>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.qguild.model/UserInfo.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.model/UserInfo.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // love.forte.simbot.qguild.model/UserInfo.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<love.forte.simbot.qguild.model/UserInfo> { // love.forte.simbot.qguild.model/UserInfo.$serializer|null[0]
+        final val descriptor // love.forte.simbot.qguild.model/UserInfo.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // love.forte.simbot.qguild.model/UserInfo.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // love.forte.simbot.qguild.model/UserInfo.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): love.forte.simbot.qguild.model/UserInfo // love.forte.simbot.qguild.model/UserInfo.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, love.forte.simbot.qguild.model/UserInfo) // love.forte.simbot.qguild.model/UserInfo.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;love.forte.simbot.qguild.model.UserInfo){}[0]
+    }
+
+    final object Companion { // love.forte.simbot.qguild.model/UserInfo.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<love.forte.simbot.qguild.model/UserInfo> // love.forte.simbot.qguild.model/UserInfo.Companion.serializer|serializer(){}[0]
     }
 }
 

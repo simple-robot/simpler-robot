@@ -2261,12 +2261,12 @@ public final class love/forte/simbot/qguild/api/message/user/UserMessageSendApi$
 
 public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResult {
 	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult;
 	public static synthetic fun copy$default (Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExtInfo ()Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getTimestamp ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -2284,6 +2284,28 @@ public final synthetic class love/forte/simbot/qguild/api/message/user/UserMessa
 }
 
 public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo {
+	public static final field Companion Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRefIdx ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo;)V
+}
+
+public final class love/forte/simbot/qguild/api/message/user/UserMessageSendResult$ExtInfo$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2763,6 +2785,16 @@ public final class love/forte/simbot/qguild/api/user/GetBotInfoApi$Description :
 	public static final field INSTANCE Llove/forte/simbot/qguild/api/user/GetBotInfoApi$Description;
 }
 
+public final class love/forte/simbot/qguild/api/user/GetUserInfoApi : love/forte/simbot/qguild/api/GetQQGuildApi {
+	public static final field Factory Llove/forte/simbot/qguild/api/user/GetUserInfoApi$Factory;
+	public static final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/user/GetUserInfoApi;
+	public fun getResultDeserializationStrategy ()Lkotlinx/serialization/DeserializationStrategy;
+}
+
+public final class love/forte/simbot/qguild/api/user/GetUserInfoApi$Factory : love/forte/simbot/qguild/api/SimpleGetApiDescription {
+	public final fun create (Ljava/lang/String;)Llove/forte/simbot/qguild/api/user/GetUserInfoApi;
+}
+
 public final class love/forte/simbot/qguild/event/AtMessageCreate : love/forte/simbot/qguild/event/MessageDispatch {
 	public static final field Companion Llove/forte/simbot/qguild/event/AtMessageCreate$Companion;
 	public fun <init> (Ljava/lang/String;JLlove/forte/simbot/qguild/model/Message;)V
@@ -2962,14 +2994,43 @@ public final synthetic class love/forte/simbot/qguild/event/C2CMessageCreate$$se
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/event/C2CMessageCreate;)V
 }
 
+public final class love/forte/simbot/qguild/event/C2CMessageCreate$ArkData {
+	public static final field Companion Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArkName ()Ljava/lang/String;
+	public final fun getArkType ()Ljava/lang/String;
+	public final fun getFields ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getPrompt ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/event/C2CMessageCreate$ArkData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;)V
+}
+
+public final class love/forte/simbot/qguild/event/C2CMessageCreate$ArkData$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class love/forte/simbot/qguild/event/C2CMessageCreate$Author {
 	public static final field Companion Llove/forte/simbot/qguild/event/C2CMessageCreate$Author$Companion;
-	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun copy (Ljava/lang/String;)Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;
 	public static synthetic fun copy$default (Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;ILjava/lang/Object;)Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvatar ()Ljava/lang/String;
+	public final fun getBot ()Ljava/lang/Boolean;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getUnionOpenid ()Ljava/lang/String;
 	public final fun getUserOpenid ()Ljava/lang/String;
+	public final fun getUsername ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -2996,7 +3057,7 @@ public final class love/forte/simbot/qguild/event/C2CMessageCreate$Data {
 	public static final field Companion Llove/forte/simbot/qguild/event/C2CMessageCreate$Data$Companion;
 	public fun <init> (Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
 	public synthetic fun <init> (Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Llove/forte/simbot/qguild/event/C2CMessageType;Llove/forte/simbot/qguild/event/C2CMessageCreate$MessageScene;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Llove/forte/simbot/qguild/event/C2CMessageType;Llove/forte/simbot/qguild/event/C2CMessageCreate$MessageScene;Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;
 	public final fun component3 ()Ljava/lang/String;
@@ -3005,10 +3066,12 @@ public final class love/forte/simbot/qguild/event/C2CMessageCreate$Data {
 	public final fun copy (Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Llove/forte/simbot/qguild/event/C2CMessageCreate$Data;
 	public static synthetic fun copy$default (Llove/forte/simbot/qguild/event/C2CMessageCreate$Data;Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Llove/forte/simbot/qguild/event/C2CMessageCreate$Data;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArkData ()Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;
 	public final fun getAttachments ()Ljava/util/List;
 	public final fun getAuthor ()Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;
 	public final fun getContent ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
+	public final fun getMessageElements ()Ljava/util/List;
 	public final fun getMessageScene ()Llove/forte/simbot/qguild/event/C2CMessageCreate$MessageScene;
 	public final fun getMessageType ()Llove/forte/simbot/qguild/event/C2CMessageType;
 	public final fun getMessageType-pRSzLWw ()Llove/forte/simbot/qguild/event/C2CMessageType;
@@ -3034,7 +3097,10 @@ public final class love/forte/simbot/qguild/event/C2CMessageCreate$Data$Companio
 public final class love/forte/simbot/qguild/event/C2CMessageCreate$MessageScene {
 	public static final field Companion Llove/forte/simbot/qguild/event/C2CMessageCreate$MessageScene$Companion;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthToken ()Ljava/lang/String;
 	public final fun getExt ()Ljava/util/List;
+	public final fun getMessageIndex ()Ljava/lang/String;
+	public final fun getReferencedMessageIndex ()Ljava/lang/String;
 	public final fun getSource ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -3051,6 +3117,35 @@ public final synthetic class love/forte/simbot/qguild/event/C2CMessageCreate$Mes
 }
 
 public final class love/forte/simbot/qguild/event/C2CMessageCreate$MessageScene$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/event/C2CMessageCreate$MsgElement {
+	public static final field Companion Llove/forte/simbot/qguild/event/C2CMessageCreate$MsgElement$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Llove/forte/simbot/qguild/event/C2CMessageType;Ljava/lang/String;Ljava/util/List;Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArkData ()Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;
+	public final fun getAttachments ()Ljava/util/List;
+	public final fun getContent ()Ljava/lang/String;
+	public final fun getMessageElements ()Ljava/util/List;
+	public final fun getMessageIndex ()Ljava/lang/String;
+	public final fun getMessageType ()Llove/forte/simbot/qguild/event/C2CMessageType;
+	public final fun getMessageType-pRSzLWw ()Llove/forte/simbot/qguild/event/C2CMessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/event/C2CMessageCreate$MsgElement$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/event/C2CMessageCreate$MsgElement$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/event/C2CMessageCreate$MsgElement;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/event/C2CMessageCreate$MsgElement;)V
+}
+
+public final class love/forte/simbot/qguild/event/C2CMessageCreate$MsgElement$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -3096,18 +3191,6 @@ public final synthetic class love/forte/simbot/qguild/event/C2CMessageType$$seri
 }
 
 public final class love/forte/simbot/qguild/event/C2CMessageType$Companion {
-	public final fun getArk ()Llove/forte/simbot/qguild/event/C2CMessageType;
-	public final fun getArk-prfrj94 ()I
-	public final fun getChatRecord ()Llove/forte/simbot/qguild/event/C2CMessageType;
-	public final fun getChatRecord-prfrj94 ()I
-	public final fun getParallelMessage ()Llove/forte/simbot/qguild/event/C2CMessageType;
-	public final fun getParallelMessage-prfrj94 ()I
-	public final fun getReferenceMessage ()Llove/forte/simbot/qguild/event/C2CMessageType;
-	public final fun getReferenceMessage-prfrj94 ()I
-	public final fun getText ()Llove/forte/simbot/qguild/event/C2CMessageType;
-	public final fun getText-prfrj94 ()I
-	public final fun of (I)Llove/forte/simbot/qguild/event/C2CMessageType;
-	public final fun of-Ci7tcP4 (I)I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -8287,6 +8370,31 @@ public final synthetic class love/forte/simbot/qguild/model/User$$serializer : k
 }
 
 public final class love/forte/simbot/qguild/model/User$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class love/forte/simbot/qguild/model/UserInfo {
+	public static final field Companion Llove/forte/simbot/qguild/model/UserInfo$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowProactiveMsg ()Z
+	public final fun getAvatar ()Ljava/lang/String;
+	public final fun getUnionOpenid ()Ljava/lang/String;
+	public final fun getUsername ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class love/forte/simbot/qguild/model/UserInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llove/forte/simbot/qguild/model/UserInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llove/forte/simbot/qguild/model/UserInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llove/forte/simbot/qguild/model/UserInfo;)V
+}
+
+public final class love/forte/simbot/qguild/model/UserInfo$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 

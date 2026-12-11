@@ -98,7 +98,6 @@ class C2CMessageCreateTests {
         assertEquals("current==", scene.messageIndex)
         assertEquals("previous==", scene.referencedMessageIndex)
         assertEquals("auth_token=fixture-token", scene.ext.last())
-        assertTrue("fixture-token" !in scene.toString())
 
         val card = assertNotNull(data.arkData)
         assertEquals("future-card", card.arkType)

@@ -44,11 +44,14 @@ import love.forte.simbot.component.qguild.bot.InternalForInheritanceQGBotApi
 import love.forte.simbot.component.qguild.bot.QGBot
 import love.forte.simbot.component.qguild.bot.config.QGBotComponentConfiguration
 import love.forte.simbot.component.qguild.channel.*
+import love.forte.simbot.component.qguild.friend.QGContactRelation
+import love.forte.simbot.component.qguild.friend.QGFriend
 import love.forte.simbot.component.qguild.group.*
 import love.forte.simbot.component.qguild.guild.QGGuild
 import love.forte.simbot.component.qguild.guild.QGGuildRelation
 import love.forte.simbot.component.qguild.internal.channel.*
 import love.forte.simbot.component.qguild.internal.event.QGBotStartedEventImpl
+import love.forte.simbot.component.qguild.internal.friend.idFriend
 import love.forte.simbot.component.qguild.internal.group.*
 import love.forte.simbot.component.qguild.internal.guild.QGGuildImpl
 import love.forte.simbot.component.qguild.internal.guild.QGGuildImpl.Companion.qgGuild
@@ -78,11 +81,13 @@ import love.forte.simbot.qguild.api.guild.GetGuildApi
 import love.forte.simbot.qguild.api.member.GetMemberApi
 import love.forte.simbot.qguild.api.role.GetGuildRoleListApi
 import love.forte.simbot.qguild.api.user.GetBotGuildListApi
+import love.forte.simbot.qguild.api.user.GetUserInfoApi
 import love.forte.simbot.qguild.api.user.createFlow
 import love.forte.simbot.qguild.ifNotFoundThenNull
 import love.forte.simbot.qguild.model.ChannelType
 import love.forte.simbot.qguild.model.SimpleChannel
 import love.forte.simbot.qguild.model.SimpleGuild
+import love.forte.simbot.qguild.model.UserInfo
 import love.forte.simbot.qguild.model.group.*
 import love.forte.simbot.qguild.stdlib.DisposableHandle
 import love.forte.simbot.qguild.stdlib.requestDataBy
@@ -159,6 +164,24 @@ internal class QGBotImpl(
         return id == this.id || ::botSelf.isInitialized &&
             // bot 的 self id 似乎并不是 union_openid，跟被at的时候不一样，因此要判断 unionOpenId
             (botSelf.id == id.literal || botSelf.unionOpenid == id.literal)
+    }
+
+    override val contactRelation: QGContactRelation = ContactRelationImpl()
+
+    private inner class ContactRelationImpl : QGContactRelation {
+        override suspend fun userInfo(userOpenid: ID): UserInfo =
+            GetUserInfoApi.create(userOpenid.literal).requestDataBy(source)
+
+        override suspend fun contact(id: ID): QGFriend? {
+            val info = try {
+                userInfo(id)
+            } catch (e: QQGuildApiException) {
+                // 只有 QQ 明确报告无好友关系时，才视为联系人不存在。
+                if (e.info?.code == NO_FRIEND_RELATION_CODE) return null
+                throw e
+            }
+            return idFriend(this@QGBotImpl, id, userInfo = info)
+        }
     }
 
     override val groupRelation: QGGroupRelation = GroupRelationImpl()
@@ -617,3 +640,5 @@ internal inline fun <reified T : QGChannel> QGChannel.castChannel(target: () -> 
 }
 
 internal expect fun Resource.httpUrlValue(): String?
+
+private const val NO_FRIEND_RELATION_CODE = 40184001

@@ -47,7 +47,6 @@ import love.forte.simbot.qguild.event.C2CMessageCreate
 import love.forte.simbot.qguild.event.GroupAtMessageCreate
 import love.forte.simbot.qguild.event.GroupMessageCreate
 import love.forte.simbot.qguild.model.*
-import love.forte.simbot.qguild.model.Message
 import kotlin.test.*
 
 /**
@@ -332,6 +331,64 @@ class QGMessageSendInterceptionTests : AbstractInteractionTests() {
                 assertNull(request["message_reference"]?.takeUnless { it == JsonNull })
                 assertEquals("message", request.getValue("msg_id").jsonPrimitive.content)
             }
+        } finally {
+            app.cancel()
+            bot.cancel()
+        }
+    }
+
+    /**
+     * 单聊引用索引与被动回复凭据分别传递，拆分发送保留各自的引用索引。
+     */
+    @Test
+    fun c2cReferenceOptionsUseCurrentMessageAndSentReceiptIndices() = runTest {
+        val requests = mutableListOf<JsonObject>()
+        val app = app { request ->
+            assertEquals("/v2/users/user/messages", request.url.encodedPath)
+            requests += Json.parseToJsonElement(request.body.toByteArray().decodeToString()).jsonObject
+            val sequence = requests.size
+            respondOk(
+                """{"id":"sent-$sequence","timestamp":"2026-12-11T00:00:00Z","ext_info":{"ref_idx":"index-$sequence=="}}"""
+            )
+        }
+        val bot = app.bot() as QGBotImpl
+        try {
+            val raw = """
+                {
+                  "op": 0,
+                  "id": "event",
+                  "s": 1,
+                  "d": {
+                    "id": "message",
+                    "author": {"user_openid": "user"},
+                    "content": "received",
+                    "timestamp": "2026-12-11T00:00:00Z",
+                    "message_scene": {"ext": ["msg_idx=received==", "ref_msg_idx=quoted=="]}
+                  }
+                }
+            """.trimIndent()
+            val source = QGC2CMessageCreateEventImpl(bot, raw, Json.decodeFromString<C2CMessageCreate>(raw), "event")
+            val option = assertNotNull(QGMessageReferenceOption.from(source))
+            val sent = assertIs<QGSingleIdMessageReceipt>(source.reply("text", option))
+            assertEquals("sent-1".ID, sent.id)
+            assertEquals("index-1==", sent.referenceIndex)
+
+            val sentOption = assertNotNull(QGMessageReferenceOption.from(sent))
+            val media = Json.decodeFromString<MessageMedia>("""{"file_uuid":"media","file_info":"file","ttl":0}""")
+            val split = Messages.of(QGMedia(media), QGMedia(media))
+            val batch = assertIs<QGAggregatedIdMessageReceipt>(source.reply(split, sentOption))
+            assertEquals(2, batch.size)
+            assertEquals("index-2==", batch[0].referenceIndex)
+            assertEquals("index-3==", batch[1].referenceIndex)
+            assertNull(QGMessageReferenceOption.from(batch))
+            assertEquals("index-3==".ID, QGMessageReferenceOption.from(batch[1])?.id)
+
+            val passiveIds = requests.map { it.getValue("msg_id").jsonPrimitive.content }
+            assertEquals(listOf("message", "message", "message"), passiveIds)
+            val references = requests.map {
+                it.getValue("message_reference").jsonObject.getValue("message_id").jsonPrimitive.content
+            }
+            assertEquals(listOf("received==", "index-1==", "index-1=="), references)
         } finally {
             app.cancel()
             bot.cancel()

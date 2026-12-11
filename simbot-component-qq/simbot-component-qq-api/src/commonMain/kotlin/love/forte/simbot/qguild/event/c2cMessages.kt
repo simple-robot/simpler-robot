@@ -212,6 +212,8 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
             attachments = attachments,
             messageType = messageType,
             messageScene = messageScene,
+            arkData = arkData,
+            messageElements = messageElements,
         )
     }
 
