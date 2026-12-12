@@ -23,6 +23,7 @@
 
 @file:JvmName("Identifies")
 @file:JvmMultifileClass
+@file:OptIn(ExperimentalValueClassesApi::class)
 
 package love.forte.simbot.common.id
 
@@ -229,6 +230,7 @@ import kotlin.uuid.Uuid
  *
  * @author ForteScarlet
  */
+@WillBecomeValue
 @Serializable(with = AsStringIDSerializer::class)
 public sealed class ID : Comparable<ID> {
 
@@ -300,6 +302,7 @@ public object AsStringIDSerializer : KSerializer<ID> {
  *
  * @property value 字符串ID的源值
  */
+@WillBecomeValue
 @Serializable(with = StringID.Serializer::class)
 public class StringID private constructor(public val value: String) : ID() {
     override fun toString(): String = value
@@ -390,8 +393,9 @@ public class StringID private constructor(public val value: String) : ID() {
  *
  * see also: [RFC 4122: A Universally Unique IDentifier (UUID) URN Namespace](https://www.ietf.org/rfc/rfc4122.txt)
  *
- * @see java.util.UUID
+ * see Java UUID
  */
+@WillBecomeValue
 @Suppress("KDocUnresolvedReference")
 @Serializable(with = UUID.Serializer::class)
 public class UUID private constructor(
@@ -641,6 +645,7 @@ public class UUID private constructor(
  * @see LongID
  * @see ULongID
  */
+@WillBecomeValue
 @Serializable(with = NumericalID.DefaultSerializer::class)
 public sealed class NumericalID : ID() {
 
@@ -737,6 +742,7 @@ public sealed class NumericalID : ID() {
  * @see IntID
  * @see LongID
  */
+@WillBecomeValue
 @Serializable(with = SignedNumericID.DefaultSerializer::class)
 public sealed class SignedNumericID : NumericalID() {
     /**
@@ -779,6 +785,7 @@ public sealed class SignedNumericID : NumericalID() {
  * @see UIntID
  * @see ULongID
  */
+@WillBecomeValue
 @Serializable(with = UnsignedNumericID.DefaultSerializer::class)
 public sealed class UnsignedNumericID : NumericalID() {
     /**
@@ -806,6 +813,7 @@ public sealed class UnsignedNumericID : NumericalID() {
  *
  * @property value 源值
  */
+@WillBecomeValue
 @Serializable(with = IntID.Serializer::class)
 public class IntID private constructor(public val value: Int) : SignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -876,6 +884,7 @@ public class IntID private constructor(public val value: Int) : SignedNumericID(
  * 例如 Java 中，需要借助 `java.lang.Integer` 中与无符号相关的API进行操作，
  * 比如 `java.lang.Integer.toUnsignedString`。
  */
+@WillBecomeValue
 @Serializable(with = UIntID.Serializer::class)
 public class UIntID private constructor(@get:JvmName("getValue") public val value: UInt) : UnsignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -942,6 +951,7 @@ public class UIntID private constructor(@get:JvmName("getValue") public val valu
  *
  *  @property value 源值。
  */
+@WillBecomeValue
 @Serializable(with = LongID.Serializer::class)
 public class LongID private constructor(public val value: Long) : SignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -1011,6 +1021,7 @@ public class LongID private constructor(public val value: Long) : SignedNumericI
  * 例如 Java 中，需要借助 `java.lang.Long` 中与无符号相关的API进行操作，
  * 比如 `java.lang.Long.toUnsignedString`。
  */
+@WillBecomeValue
 @Serializable(with = ULongID.Serializer::class)
 public class ULongID private constructor(@get:JvmName("getValue") public val value: ULong) : UnsignedNumericID() {
     override fun toDouble(): Double = value.toDouble()

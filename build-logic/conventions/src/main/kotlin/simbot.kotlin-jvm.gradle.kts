@@ -29,6 +29,10 @@ kotlin {
     explicitApi()
     compilerOptions {
         // TODO -Xcompanion-blocks
-        freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+        // TODO -Xcompanion-blocks-and-extensions
+        freeCompilerArgs.addAll(
+            "-Xcompanion-blocks",
+            "-Xfull-value-classes"
+        )
     }
 }

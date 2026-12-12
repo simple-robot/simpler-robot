@@ -92,7 +92,8 @@ public abstract interface class love/forte/simbot/component/qguild/bot/QGBot : l
 	public fun getCommandPanels ()Llove/forte/simbot/component/qguild/panel/QGCommandPanelManager;
 	public synthetic fun getComponent ()Llove/forte/simbot/component/Component;
 	public abstract fun getComponent ()Llove/forte/simbot/component/qguild/QQGuildComponent;
-	public fun getContactRelation ()Llove/forte/simbot/bot/ContactRelation;
+	public synthetic fun getContactRelation ()Llove/forte/simbot/bot/ContactRelation;
+	public abstract fun getContactRelation ()Llove/forte/simbot/component/qguild/friend/QGContactRelation;
 	public fun getCustomMenus ()Llove/forte/simbot/component/qguild/menu/QGCustomMenuManager;
 	public fun getGroupJoinApprovalStrategies ()Llove/forte/simbot/component/qguild/group/QGGroupJoinApprovalStrategyManager;
 	public synthetic fun getGroupRelation ()Llove/forte/simbot/bot/GroupRelation;
@@ -882,6 +883,7 @@ public abstract class love/forte/simbot/component/qguild/event/QGC2CManagementEv
 public abstract class love/forte/simbot/component/qguild/event/QGC2CMessageCreateEvent : love/forte/simbot/component/qguild/event/QGBaseMessageEvent, love/forte/simbot/event/ContactMessageEvent {
 	public fun <init> ()V
 	public abstract synthetic fun content (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getArkData ()Llove/forte/simbot/qguild/event/C2CMessageCreate$ArkData;
 	public fun getAuthorId ()Llove/forte/simbot/common/id/ID;
 	public synthetic fun getBot ()Llove/forte/simbot/bot/Bot;
 	public abstract fun getBot ()Llove/forte/simbot/component/qguild/bot/QGBot;
@@ -895,9 +897,11 @@ public abstract class love/forte/simbot/component/qguild/event/QGC2CMessageCreat
 	public synthetic fun getMessageContent ()Llove/forte/simbot/component/qguild/message/QGBaseMessageContent;
 	public abstract fun getMessageContent ()Llove/forte/simbot/component/qguild/message/QGGroupAndC2CMessageContent;
 	public synthetic fun getMessageContent ()Llove/forte/simbot/message/MessageContent;
+	public final fun getMessageElements ()Ljava/util/List;
 	public final fun getMessageScene ()Llove/forte/simbot/qguild/event/C2CMessageCreate$MessageScene;
 	public final fun getMessageType ()Llove/forte/simbot/qguild/event/C2CMessageType;
 	public final fun getMessageType-pRSzLWw ()Llove/forte/simbot/qguild/event/C2CMessageType;
+	public final fun getReferencedMessage ()Llove/forte/simbot/qguild/event/C2CMessageCreate$MsgElement;
 	public fun getTime ()Llove/forte/simbot/common/time/Timestamp;
 	public abstract synthetic fun reply (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract synthetic fun reply (Llove/forte/simbot/component/qguild/message/QGStreamMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1913,11 +1917,30 @@ public abstract interface class love/forte/simbot/component/qguild/forum/QGThrea
 	public fun title (Ljava/lang/String;)Llove/forte/simbot/component/qguild/forum/QGThreadCreator;
 }
 
+public abstract interface class love/forte/simbot/component/qguild/friend/QGContactRelation : love/forte/simbot/bot/ContactRelation {
+	public abstract synthetic fun contact (Llove/forte/simbot/common/id/ID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun contactCount (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getContact (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/component/qguild/friend/QGFriend;
+	public synthetic fun getContact (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/definition/Contact;
+	public fun getContactAsync (Llove/forte/simbot/common/id/ID;)Ljava/util/concurrent/CompletableFuture;
+	public fun getContactCount ()I
+	public fun getContactCountAsync ()Ljava/util/concurrent/CompletableFuture;
+	public fun getContactCountReserve ()Llove/forte/simbot/suspendrunner/reserve/SuspendReserve;
+	public fun getContactReserve (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/suspendrunner/reserve/SuspendReserve;
+	public fun getContacts ()Llove/forte/simbot/common/collectable/Collectable;
+	public abstract synthetic fun userInfo (Llove/forte/simbot/common/id/ID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun userInfoAsync (Llove/forte/simbot/common/id/ID;)Ljava/util/concurrent/CompletableFuture;
+	public fun userInfoBlocking (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/qguild/model/UserInfo;
+	public fun userInfoReserve (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/suspendrunner/reserve/SuspendReserve;
+}
+
 public abstract interface class love/forte/simbot/component/qguild/friend/QGFriend : love/forte/simbot/definition/Contact {
 	public fun getAvatar ()Ljava/lang/String;
 	public abstract fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
 	public abstract fun getId ()Llove/forte/simbot/common/id/ID;
 	public fun getName ()Ljava/lang/String;
+	public fun getSourceAuthor ()Llove/forte/simbot/qguild/event/C2CMessageCreate$Author;
+	public fun getUserInfo ()Llove/forte/simbot/qguild/model/UserInfo;
 	public abstract synthetic fun send (Llove/forte/simbot/component/qguild/message/QGStreamMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sendAsync (Llove/forte/simbot/component/qguild/message/QGStreamMessage;)Ljava/util/concurrent/CompletableFuture;
 	public fun sendBlocking (Llove/forte/simbot/component/qguild/message/QGStreamMessage;)Llove/forte/simbot/component/qguild/message/QGMessageReceipt;
