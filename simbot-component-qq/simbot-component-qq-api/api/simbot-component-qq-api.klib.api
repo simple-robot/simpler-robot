@@ -8887,7 +8887,7 @@ final value class love.forte.simbot.qguild.api.message.user/UserMessageSendResul
     final fun hashCode(): kotlin/Int // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.toString|toString(){}[0]
 
-    final value class ExtInfo { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo|null[0]
+    final class ExtInfo { // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo|null[0]
         final val refIdx // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.refIdx|{}refIdx[0]
             final fun <get-refIdx>(): kotlin/String? // love.forte.simbot.qguild.api.message.user/UserMessageSendResult.ExtInfo.refIdx.<get-refIdx>|<get-refIdx>(){}[0]
 

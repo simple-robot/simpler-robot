@@ -212,10 +212,25 @@ public value class UserMessageSendResult internal constructor(
      */
     @ApiModel
     @Serializable
-    public value class ExtInfo private constructor(
+    public class ExtInfo private constructor(
         @SerialName("ref_idx")
         public val refIdx: String? = null,
-    )
+    ) {
+        /**
+         * 按引用索引比较扩展信息。
+         */
+        override fun equals(other: Any?): Boolean = other is ExtInfo && refIdx == other.refIdx
+
+        /**
+         * 返回引用索引的哈希值。
+         */
+        override fun hashCode(): Int = refIdx.hashCode()
+
+        /**
+         * 返回包含引用索引的文本表示。
+         */
+        override fun toString(): String = "ExtInfo(refIdx=$refIdx)"
+    }
 
 
     //region data-class 兼容
