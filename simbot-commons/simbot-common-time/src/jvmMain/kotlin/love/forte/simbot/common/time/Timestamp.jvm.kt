@@ -34,6 +34,8 @@ import java.time.Instant
  *
  * @author ForteScarlet
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Suppress("MemberVisibilityCanBePrivate")
 public class InstantTimestamp private constructor(public val instant: Instant) : Timestamp, Serializable {
     override val milliseconds: Long

@@ -30,6 +30,8 @@ package love.forte.simbot.common.time
  *
  * @author ForteScarlet
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class MillisecondTimestamp(override val milliseconds: Long) : Timestamp {
 
     /**
