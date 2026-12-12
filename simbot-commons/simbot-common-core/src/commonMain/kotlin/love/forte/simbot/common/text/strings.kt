@@ -26,17 +26,4 @@ package love.forte.simbot.common.text
 /**
  * 将一个 [ByteArray] 转为16进制的字符串。
  */
-public fun ByteArray.toHex(): String {
-    /*
-        等 Kotlin ByteArray.toHexString 稳定后迁移实现
-     */
-    return buildString {
-        this@toHex.forEach { b ->
-            val str = (b.toInt() and 0xff).toString(16)
-            if (str.length == 1) {
-                append('0')
-            }
-            append(str)
-        }
-    }
-}
+public fun ByteArray.toHex(): String = toHexString()
