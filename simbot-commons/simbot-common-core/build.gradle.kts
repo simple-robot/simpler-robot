@@ -57,6 +57,7 @@ kotlin {
                 api(project(":simbot-commons:simbot-common-collection"))
                 api(project(":simbot-commons:simbot-common-time"))
                 api(libs.kotlinx.serialization.core)
+                implementation(libs.kotlinx.serialization.json)
             }
         }
         commonTest {
@@ -64,7 +65,6 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(kotlin("test"))
-                implementation(libs.kotlinx.serialization.json)
             }
         }
 
@@ -82,5 +82,4 @@ kotlin {
         }
     }
 }
-
 
