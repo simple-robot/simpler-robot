@@ -102,26 +102,26 @@ public class Role @ApiModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = name
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("color"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("color"), level = DeprecationLevel.ERROR)
     public operator fun component3(): Int = color
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("hoist"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("hoist"), level = DeprecationLevel.ERROR)
     public operator fun component4(): Int = hoist
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("number"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("number"), level = DeprecationLevel.ERROR)
     public operator fun component5(): Int = number
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("memberLimit"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("memberLimit"), level = DeprecationLevel.ERROR)
     public operator fun component6(): Int = memberLimit
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         name: String = this.name,

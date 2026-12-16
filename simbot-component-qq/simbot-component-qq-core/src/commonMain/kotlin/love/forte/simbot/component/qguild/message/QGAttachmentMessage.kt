@@ -35,8 +35,9 @@ import love.forte.simbot.logger.LoggerFactory
 import love.forte.simbot.logger.logger
 import love.forte.simbot.message.BinaryDataAwareMessage
 import love.forte.simbot.message.Messages
-import love.forte.simbot.qguild.common.QGUnstableProperty
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
+import love.forte.simbot.qguild.common.DataClassCompatibilities
+import love.forte.simbot.qguild.common.QGUnstableProperty
 import love.forte.simbot.qguild.model.Message
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
@@ -144,6 +145,7 @@ public class QGAttachmentMessage internal constructor(
         if (other !is QGAttachmentMessage) return false
 
         if (url != other.url) return false
+        if (legacyProperties != other.legacyProperties) return false
         if (filename != other.filename) return false
         if (width != other.width) return false
         if (height != other.height) return false
@@ -158,6 +160,7 @@ public class QGAttachmentMessage internal constructor(
 
     override fun hashCode(): Int {
         var result = url.hashCode()
+        result = 31 * result + legacyProperties.hashCode()
         result = 31 * result + filename.hashCode()
         result = 31 * result + width.hashCode()
         result = 31 * result + height.hashCode()
@@ -170,28 +173,32 @@ public class QGAttachmentMessage internal constructor(
     }
 
     override fun toString(): String =
-        "QGAttachmentMessage(url='$url', filename=$filename, width=$width, height=$height, " +
-            "size=$size, contentType=$contentType, voiceWavUrl=$voiceWavUrl, " +
-            "asrReferText=$asrReferText, attachmentId=$attachmentId)"
+        "QGAttachmentMessage(url='$url', legacyProperties=$legacyProperties, filename=$filename, " +
+            "width=$width, height=$height, size=$size, contentType=$contentType, " +
+            "voiceWavUrl=$voiceWavUrl, asrReferText=$asrReferText, attachmentId=$attachmentId)"
 
     /**
      * 兼容旧版解构得到下载地址。
      */
-    @Deprecated("Use url", ReplaceWith("url"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), DeprecationLevel.ERROR)
     public operator fun component1(): String = url
 
     /**
      * 兼容旧版解构得到字符串属性表。
      */
     @Suppress("DEPRECATION")
-    @Deprecated("Use the typed attachment properties")
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        level = DeprecationLevel.ERROR,
+        replaceWith = ReplaceWith("properties")
+    )
     public operator fun component2(): Map<String, String> = properties
 
     /**
-     * 兼容旧版复制附件消息的方式。
+     * 创建副本。
      */
-    @Suppress("DEPRECATION")
-    @Deprecated("Use received attachment messages and their typed properties")
+    @Suppress("DEPRECATION", "DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         url: String = this.url,
         properties: Map<String, String> = this.properties,

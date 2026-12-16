@@ -47,6 +47,8 @@ public class KookChannelRequestMessage(
  * 根据具体类型区分频道、用户和私聊会话，无需请求平台。
  * @since 5.0
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class KookMessageSendTarget private constructor() {
     /**
      * 频道 ID、用户 ID 或私聊会话 code。
@@ -58,9 +60,10 @@ public sealed class KookMessageSendTarget private constructor() {
      * 频道 ID目标。
      * @since 5.0
      */
+    @WillBecomeValue
     public class Channel internal constructor(override val id: String) : KookMessageSendTarget() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is Channel && id == other.id
+            other is Channel && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -71,9 +74,10 @@ public sealed class KookMessageSendTarget private constructor() {
      * 用户 ID目标。
      * @since 5.0
      */
+    @WillBecomeValue
     public class User internal constructor(override val id: String) : KookMessageSendTarget() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is User && id == other.id
+            other is User && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -84,9 +88,10 @@ public sealed class KookMessageSendTarget private constructor() {
      * 私聊会话 code目标。
      * @since 5.0
      */
+    @WillBecomeValue
     public class ChatCode internal constructor(override val id: String) : KookMessageSendTarget() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is ChatCode && id == other.id
+            other is ChatCode && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 

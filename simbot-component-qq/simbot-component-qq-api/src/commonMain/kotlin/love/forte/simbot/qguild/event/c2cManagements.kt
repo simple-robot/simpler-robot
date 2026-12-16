@@ -60,14 +60,14 @@ public class C2CManagementData @EventModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = timestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("openid"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("openid"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = openid
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         timestamp: String = this.timestamp,
         openid: String = this.openid,

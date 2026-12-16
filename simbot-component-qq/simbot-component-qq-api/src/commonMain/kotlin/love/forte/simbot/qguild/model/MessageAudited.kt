@@ -67,7 +67,7 @@ public class MessageAudited @EventModelConstructor constructor(
 
     override fun hashCode(): Int {
         var result = auditId.hashCode()
-        result = 31 * result + (messageId?.hashCode() ?: 0)
+        result = 31 * result + messageId.hashCode()
         result = 31 * result + guildId.hashCode()
         result = 31 * result + channelId.hashCode()
         result = 31 * result + auditTime.hashCode()
@@ -88,29 +88,33 @@ public class MessageAudited @EventModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("auditId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("auditId"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = auditId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String? = messageId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = guildId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"), level = DeprecationLevel.ERROR)
     public operator fun component4(): String = channelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("auditTime"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("auditTime"), level = DeprecationLevel.ERROR)
     public operator fun component5(): String = auditTime
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("createTime"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("createTime"), level = DeprecationLevel.ERROR)
     public operator fun component6(): String = createTime
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("seqInChannel"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("seqInChannel"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component7(): String = seqInChannel
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         auditId: String = this.auditId,
         messageId: String? = this.messageId,

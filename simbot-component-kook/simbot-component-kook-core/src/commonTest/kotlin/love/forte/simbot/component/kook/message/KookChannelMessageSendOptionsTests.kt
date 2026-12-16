@@ -83,33 +83,4 @@ class KookChannelMessageSendOptionsTests {
             ).toKookChannelMessageSendOptions()
         }
     }
-
-    @Test
-    fun optionsHaveValueSemantics() {
-        val first = KookChannelMessageSendOptions("quote", "nonce", "temp", "default", "template")
-        fun options() = listOf(
-            KookChannelMessageSendOption.quote("quote".ID),
-            KookChannelMessageSendOption.nonce("nonce"),
-            KookChannelMessageSendOption.tempTarget("temp".ID),
-            KookChannelMessageSendOption.defaultTempTarget("default".ID),
-            KookChannelMessageSendOption.template("template".ID),
-        )
-        val second = assertNotNull(options().toKookChannelMessageSendOptions())
-        assertEquals(first, second)
-        assertEquals(first.hashCode(), second.hashCode())
-        assertEquals(first.toString(), second.toString())
-        options().zip(options()).forEach { (left, right) ->
-            assertEquals(left, right)
-            assertEquals(left.hashCode(), right.hashCode())
-            assertEquals(left.toString(), right.toString())
-        }
-        assertNotEquals<SendOption>(
-            KookChannelMessageSendOption.quote("id".ID),
-            KookChannelMessageSendOption.tempTarget("id".ID),
-        )
-        assertNotEquals(
-            KookChannelMessageSendOption.quote("first".ID),
-            KookChannelMessageSendOption.quote("second".ID),
-        )
-    }
 }

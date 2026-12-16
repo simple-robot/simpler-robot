@@ -275,15 +275,9 @@ internal object QGMessageParser : ReceivingMessageParser {
             kotlin.run {
                 val groups = foundMatch.groups
 
-                groups[AT_USER_VALUE]?.also { atUserValue ->
+                (groups[AT_USER_VALUE] ?: groups[AT_USER_OLD_VALUE])?.also { atUserValue ->
                     flushText()
-                    messageList.add(At(atUserValue.value.ID, originContent = toQQBotAtUser(atUserValue.value)))
-                    return@run
-                }
-                // 兼容旧的
-                groups[AT_USER_OLD_VALUE]?.also { atUserValue ->
-                    flushText()
-                    messageList.add(At(atUserValue.value.ID, originContent = "<@${atUserValue.value}>"))
+                    messageList.add(At(atUserValue.value.ID, originContent = foundMatch.value))
                     return@run
                 }
 
@@ -293,7 +287,7 @@ internal object QGMessageParser : ReceivingMessageParser {
                         At(
                             atChannelValue.value.ID,
                             type = QQGuildComponent.AT_CHANNEL_TYPE,
-                            originContent = "<#${atChannelValue.value}>"
+                            originContent = foundMatch.value
                         )
                     )
                     return@run

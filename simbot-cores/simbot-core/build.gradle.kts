@@ -21,8 +21,6 @@
  *
  */
 
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-
 plugins {
     id("simbot.kotlin-multiplatform")
     id("simbot.kotlin-multiplatform-abi-convention")
@@ -41,12 +39,10 @@ kotlin {
     // tier1
     applyTier123()
 
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
-        freeCompilerArgs.addAll(
-            "-Xexpect-actual-classes",
-            "-Xcompanion-blocks-and-extensions"
-        )
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+        // TODO 伴生扩展会使产物带有预发布标记。待该限制解除且需要扩展语法时恢复以下配置。
+        // freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
     }
 
     sourceSets {

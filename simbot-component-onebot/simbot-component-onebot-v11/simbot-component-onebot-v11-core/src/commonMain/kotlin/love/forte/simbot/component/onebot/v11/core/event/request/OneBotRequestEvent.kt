@@ -25,6 +25,7 @@ package love.forte.simbot.component.onebot.v11.core.event.request
 
 import love.forte.simbot.ability.AcceptOption
 import love.forte.simbot.ability.RejectOption
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.common.id.LongID
 import love.forte.simbot.component.onebot.v11.core.actor.OneBotGroup
 import love.forte.simbot.component.onebot.v11.core.actor.OneBotStranger
@@ -132,11 +133,33 @@ public interface OneBotFriendRequestEvent : OneBotRequestEvent {
 /**
  * 可使用于 [OneBotFriendRequestEvent.accept] 中的额外属性 [AcceptOption] 实现。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class OneBotFriendRequestAcceptOption : AcceptOption {
     /**
      * 接受申请后为其设置一个备注
      */
-    public data class Remark(val remark: String) : OneBotFriendRequestAcceptOption()
+    @WillBecomeValue
+    public class Remark(public val remark: String) : OneBotFriendRequestAcceptOption() {
+        override fun equals(other: Any?): Boolean = other is Remark && remark == other.remark
+
+        override fun hashCode(): Int = remark.hashCode()
+
+        override fun toString(): String = "Remark(remark=$remark)"
+
+        /**
+         * 解构得到 [remark]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("remark"), DeprecationLevel.ERROR)
+        public operator fun component1(): String = remark
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(remark: String = this.remark): Remark = Remark(remark)
+    }
 
 
     public companion object {
@@ -222,11 +245,33 @@ public interface OneBotGroupRequestEvent : OneBotRequestEvent, OrganizationJoinR
 /**
  * 可使用于 [OneBotGroupRequestEvent.reject] 中的额外属性 [RejectOption] 实现。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class OneBotGroupRequestRejectOption : RejectOption {
     /**
      * 拒绝的理由
      */
-    public data class Reason(val reason: String) : OneBotGroupRequestRejectOption()
+    @WillBecomeValue
+    public class Reason(public val reason: String) : OneBotGroupRequestRejectOption() {
+        override fun equals(other: Any?): Boolean = other is Reason && reason == other.reason
+
+        override fun hashCode(): Int = reason.hashCode()
+
+        override fun toString(): String = "Reason(reason=$reason)"
+
+        /**
+         * 解构得到 [reason]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("reason"), DeprecationLevel.ERROR)
+        public operator fun component1(): String = reason
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(reason: String = this.reason): Reason = Reason(reason)
+    }
 
     public companion object {
         /**

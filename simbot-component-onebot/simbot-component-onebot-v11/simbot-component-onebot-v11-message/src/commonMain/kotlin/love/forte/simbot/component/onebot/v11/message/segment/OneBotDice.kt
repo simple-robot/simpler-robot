@@ -44,6 +44,8 @@ public object OneBotDice :
 
     @Serializable
     @SerialName("ob11.segment.dice")
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     public data object Element : OneBotMessageSegmentElement() {
         override val segment: OneBotDice
             get() = OneBotDice

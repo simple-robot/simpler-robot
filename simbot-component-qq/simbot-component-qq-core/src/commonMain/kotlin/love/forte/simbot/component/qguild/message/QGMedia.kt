@@ -27,6 +27,7 @@ import kotlinx.serialization.Serializable
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.Messages
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.model.MessageMedia
 
 
@@ -36,7 +37,33 @@ import love.forte.simbot.qguild.model.MessageMedia
  * @author ForteScarlet
  */
 @Serializable
-public data class QGMedia(public val media: MessageMedia) : QGMessageElement
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGMedia(public val media: MessageMedia) : QGMessageElement {
+    override fun equals(other: Any?): Boolean =
+        other is QGMedia && media == other.media
+
+    override fun hashCode(): Int = media.hashCode()
+
+    override fun toString(): String = "QGMedia(media=$media)"
+
+    /**
+     * 兼容旧版解构，返回 [media]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("media"), DeprecationLevel.ERROR)
+    public operator fun component1(): MessageMedia = media
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGMedia(media)", "love.forte.simbot.component.qguild.message.QGMedia"),
+        level = DeprecationLevel.ERROR
+    )
+    public fun copy(media: MessageMedia = this.media): QGMedia =
+        QGMedia(media)
+}
 
 internal object MediaParser : SendingMessageParser {
     override suspend fun invoke(

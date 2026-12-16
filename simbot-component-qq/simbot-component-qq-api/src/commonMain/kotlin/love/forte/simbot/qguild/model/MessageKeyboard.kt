@@ -67,26 +67,26 @@ public class MessageKeyboard @ApiModelConstructor constructor(
     }
 
     override fun hashCode(): Int {
-        var result = id?.hashCode() ?: 0
-        result = 31 * result + (renderData?.hashCode() ?: 0)
-        result = 31 * result + (action?.hashCode() ?: 0)
+        var result = id.hashCode()
+        result = 31 * result + renderData.hashCode()
+        result = 31 * result + action.hashCode()
         return result
     }
 
     override fun toString(): String = "MessageKeyboard(id=$id, renderData=$renderData, action=$action)"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String? = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("renderData"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("renderData"), level = DeprecationLevel.ERROR)
     public operator fun component2(): RenderData? = renderData
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("action"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("action"), level = DeprecationLevel.ERROR)
     public operator fun component3(): Action? = action
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String? = this.id,
         renderData: RenderData? = this.renderData,
@@ -164,20 +164,28 @@ public class MessageKeyboard @ApiModelConstructor constructor(
         }
 
         override fun toString(): String =
-            "RenderData(label='$label', visitedLabel='$visitedLabel', style=$buttonStyle)"
+            "RenderData(label='$label', visitedLabel='$visitedLabel', buttonStyle=$buttonStyle)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("label"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("label"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = label
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("visitedLabel"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("visitedLabel"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): String = visitedLabel
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttonStyle.value"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("buttonStyle.value"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component3(): Int = buttonStyle.value
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             label: String = this.label,
             visitedLabel: String = this.visitedLabel,
@@ -233,23 +241,35 @@ public class MessageKeyboard @ApiModelConstructor constructor(
 
         override fun toString(): String {
             return "ActionPermission(" +
-                "type=$permissionType, " +
+                "permissionType=$permissionType, " +
                 "specifyUserIds=$specifyUserIds, " +
                 "specifyRoleIds=$specifyRoleIds)"
         }
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("permissionType.value"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("permissionType.value"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): Int = permissionType.value
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("specifyUserIds"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("specifyUserIds"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): List<String>? = specifyUserIds
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("specifyRoleIds"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("specifyRoleIds"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component3(): List<String>? = specifyRoleIds
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             type: Int = this.permissionType.value,
             specifyUserIds: List<String>? = this.specifyUserIds,
@@ -354,35 +374,51 @@ public class MessageKeyboard @ApiModelConstructor constructor(
                 "data=$data, " +
                 "reply=$reply, " +
                 "enter=$enter, " +
-                "anchor=$actionAnchor, " +
+                "actionAnchor=$actionAnchor, " +
                 "unsupportTips='$unsupportTips', " +
-                "type=$actionType)"
+                "actionType=$actionType)"
         }
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("permission"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("permission"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): ActionPermission? = permission
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("data"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("data"), level = DeprecationLevel.ERROR)
         public operator fun component2(): String? = data
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("reply"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("reply"), level = DeprecationLevel.ERROR)
         public operator fun component3(): Boolean? = reply
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("enter"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("enter"), level = DeprecationLevel.ERROR)
         public operator fun component4(): Boolean? = enter
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("actionAnchor?.value"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("actionAnchor?.value"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component5(): Int? = actionAnchor?.value
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("unsupportTips"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("unsupportTips"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component6(): String = unsupportTips
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("actionType.value"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("actionType.value"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component7(): Int = actionType.value
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             permission: ActionPermission? = this.permission,
             data: String? = this.data,

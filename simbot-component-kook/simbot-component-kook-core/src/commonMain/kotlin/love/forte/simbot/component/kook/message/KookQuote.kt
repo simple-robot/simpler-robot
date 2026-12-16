@@ -25,6 +25,7 @@ package love.forte.simbot.component.kook.message
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
 import love.forte.simbot.kook.objects.Quote
@@ -44,11 +45,25 @@ import kotlin.jvm.JvmStatic
  */
 @SerialName("kook.quote")
 @Serializable
-@ConsistentCopyVisibility
-public data class KookQuote internal constructor(public val quote: Quote) :
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class KookQuote internal constructor(public val quote: Quote) :
     MessageReference {
     override val id: ID
         get() = quote.id.ID
+
+    override fun equals(other: Any?): Boolean =
+        other is KookQuote && quote == other.quote
+
+    override fun hashCode(): Int = quote.hashCode()
+
+    override fun toString(): String = "KookQuote(quote=$quote)"
+
+    /**
+     * 解构得到 [quote]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("quote"), DeprecationLevel.ERROR)
+    public operator fun component1(): Quote = quote
 
     public companion object {
         /**

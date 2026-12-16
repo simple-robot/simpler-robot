@@ -49,13 +49,14 @@ import kotlin.jvm.JvmStatic
  * @property name 属性的名称
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 public class Attribute<T : Any> private constructor(public val name: String) {
     private val hashcode: Int get() = name.hashCode()
 
     override fun hashCode(): Int = hashcode
     override fun equals(other: Any?): Boolean {
-        if (this === other) return true
         if (other !is Attribute<*>) return false
 
         return name == other.name

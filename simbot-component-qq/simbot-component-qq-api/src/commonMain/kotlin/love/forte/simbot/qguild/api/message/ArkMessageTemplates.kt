@@ -106,14 +106,22 @@ public sealed class ArkMessageTemplates {
             override fun toString(): String = "Desc(desc=$desc, link=$link)"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("desc"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("desc"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component1(): String = desc
 
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("link"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("link"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component2(): String? = link
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(
                 desc: String = this.desc,
                 link: String? = this.link,
@@ -204,6 +212,5 @@ public sealed class ArkMessageTemplates {
 
 
 }
-
 
 

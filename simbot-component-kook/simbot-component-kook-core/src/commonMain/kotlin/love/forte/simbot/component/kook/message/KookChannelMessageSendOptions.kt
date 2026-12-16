@@ -36,15 +36,18 @@ import love.forte.simbot.common.id.literal
  *
  * @since 5.0
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class KookChannelMessageSendOption : KookMessageSendOption, KookMessageReplyOption {
 
     /**
      * 引用消息的 ID。
      * @since 5.0
      */
+    @WillBecomeValue
     public class Quote internal constructor(public val id: ID) : KookChannelMessageSendOption() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is Quote && id == other.id
+            other is Quote && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -55,9 +58,10 @@ public sealed class KookChannelMessageSendOption : KookMessageSendOption, KookMe
      * 平台原样返回的 nonce。
      * @since 5.0
      */
+    @WillBecomeValue
     public class Nonce internal constructor(public val nonce: String) : KookChannelMessageSendOption() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is Nonce && nonce == other.nonce
+            other is Nonce && nonce == other.nonce
 
         override fun hashCode(): Int = nonce.hashCode()
 
@@ -68,9 +72,10 @@ public sealed class KookChannelMessageSendOption : KookMessageSendOption, KookMe
      * 临时消息的目标用户 ID。
      * @since 5.0
      */
+    @WillBecomeValue
     public class TempTarget internal constructor(public val id: ID) : KookChannelMessageSendOption() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is TempTarget && id == other.id
+            other is TempTarget && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -81,9 +86,10 @@ public sealed class KookChannelMessageSendOption : KookMessageSendOption, KookMe
      * KookTempTarget.current 使用的默认目标用户 ID。
      * @since 5.0
      */
+    @WillBecomeValue
     public class DefaultTempTarget internal constructor(public val id: ID) : KookChannelMessageSendOption() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is DefaultTempTarget && id == other.id
+            other is DefaultTempTarget && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -94,9 +100,10 @@ public sealed class KookChannelMessageSendOption : KookMessageSendOption, KookMe
      * 模板消息 ID，消息内容作为模板输入。
      * @since 5.0
      */
+    @WillBecomeValue
     public class Template internal constructor(public val id: ID) : KookChannelMessageSendOption() {
         override fun equals(other: Any?): Boolean =
-            this === other || other is Template && id == other.id
+            other is Template && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -206,6 +213,8 @@ public fun Array<out SendOption>.toKookChannelMessageSendOptions(): KookChannelM
  *
  * @since 5.0
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class KookChannelMessageSendOptions internal constructor(
     /**
      * 引用消息的 ID。
@@ -235,7 +244,6 @@ public class KookChannelMessageSendOptions internal constructor(
 ) {
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) return true
         if (other !is KookChannelMessageSendOptions) return false
 
         if (quote != other.quote) return false

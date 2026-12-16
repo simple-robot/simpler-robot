@@ -125,14 +125,14 @@ public class GuildRoleCreated @ApiModelConstructor public constructor(
 
     override fun toString(): String = "GuildRoleCreated(roleId=$roleId, role=$role)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("roleId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("roleId"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = roleId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("role"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("role"), level = DeprecationLevel.ERROR)
     public operator fun component2(): Role? = role
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         roleId: String = this.roleId,
         role: Role? = this.role,

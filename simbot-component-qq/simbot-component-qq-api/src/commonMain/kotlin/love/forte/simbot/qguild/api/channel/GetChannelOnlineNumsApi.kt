@@ -78,10 +78,10 @@ public class OnlineNumsResult @ApiModelConstructor public constructor(
 
     override fun toString(): String = "OnlineNumsResult(onlineNums=$onlineNums)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("onlineNums"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("onlineNums"), level = DeprecationLevel.ERROR)
     public operator fun component1(): Int = onlineNums
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(onlineNums: Int = this.onlineNums): OnlineNumsResult = OnlineNumsResult(onlineNums)
 }

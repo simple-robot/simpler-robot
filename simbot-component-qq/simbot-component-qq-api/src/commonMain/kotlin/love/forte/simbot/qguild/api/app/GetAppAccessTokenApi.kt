@@ -117,14 +117,18 @@ public class GetAppAccessTokenApi private constructor(
         override fun toString(): String = "Body(appId=$appId, clientSecret=$clientSecret)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("appId"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("appId"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = appId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("clientSecret"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("clientSecret"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): String = clientSecret
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             appId: String = this.appId,
             clientSecret: String = this.clientSecret,
@@ -165,14 +169,14 @@ public class AppAccessToken @ApiModelConstructor public constructor(
     override fun toString(): String = "AppAccessToken(accessToken=$accessToken, expiresIn=$expiresIn)"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("accessToken"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("accessToken"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = accessToken
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("expiresIn"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("expiresIn"), level = DeprecationLevel.ERROR)
     public operator fun component2(): Int = expiresIn
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         accessToken: String = this.accessToken,
         expiresIn: Int = this.expiresIn,

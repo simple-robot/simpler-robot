@@ -126,23 +126,39 @@ public class ModifyChannelApi private constructor(
                 "privateType=$privateType, " +
                 "speakPermission=$speakPermission)"
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String? = name
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("position"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("position"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): Int? = position
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("parentId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("parentId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component3(): String? = parentId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("privateType"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("privateType"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component4(): PrivateType? = privateType
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("speakPermission"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("speakPermission"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component5(): SpeakPermission? = speakPermission
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             name: String? = this.name,
             position: Int? = this.position,

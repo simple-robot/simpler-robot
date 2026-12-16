@@ -87,26 +87,38 @@ public class ScheduleRequestBody @ApiModelConstructor public constructor(
             "jumpChannelId=$jumpChannelId, " +
             "remindType=$remindType)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = name
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("description"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("description"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = description
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("startTimestamp"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("startTimestamp"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component3(): Long = startTimestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("endTimestamp"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("endTimestamp"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component4(): Long = endTimestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("jumpChannelId"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("jumpChannelId"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component5(): String = jumpChannelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("remindType"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("remindType"), level = DeprecationLevel.ERROR)
     public operator fun component6(): String = remindType
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         name: String = this.name,
         description: String = this.description,

@@ -32,20 +32,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MessagesTests {
+    @Test
+    fun emptyIterablePreservesSingleElementChain() {
+        val single = messagesOf(Text.of("a"))
+        val empty = emptySequence<Message.Element>().asIterable()
+        assertEquals(single, single + empty)
+    }
 
     @Test
     fun standardMessageSerializationTest() {
-        val json = Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-            serializersModule = Messages.standardSerializersModule
-            prettyPrint = true
-        }
+        val json = Json { serializersModule = Messages.standardSerializersModule }
 
         val messages = buildMessages {
             add("Hello".toText())
             add(AtAll)
-            add(At(1.ID))
+            add(At(1.ID, originContent = "<@1>"))
             add(UUID.random().toString().encodeToByteArray().toResource().toOfflineImage())
             add(UUID.random().toString().encodeToByteArray().toResource().toOfflineResourceImage())
             add(Face("FACE".ID))
@@ -57,17 +58,9 @@ class MessagesTests {
             add("World".toText())
         }
 
-        val jsonStr = json.encodeMessagesToString(messages)
-
-        println(jsonStr)
-
-        val decodedMessages = json.decodeMessagesFromString(jsonStr)
-
-        assertEquals(messages.size, decodedMessages.size)
-        assertEquals(messages, decodedMessages)
+        val decoded = json.decodeMessagesFromString(json.encodeMessagesToString(messages))
+        assertEquals(messages, decoded)
     }
-
-
 }
 
 internal expect fun MessagesBuilder.addIntoMessages()

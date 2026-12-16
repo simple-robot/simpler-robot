@@ -74,7 +74,7 @@ class QGAttachmentMessageTest {
 
     @Suppress("DEPRECATION")
     @Test
-    fun legacyConstructionAndCopyRemainAvailable() {
+    fun legacyConstructionMapsAttachmentProperties() {
         val message = QGAttachmentMessage(
             "https://example.com/image.png",
             mapOf("width" to "236", "size" to "44182", "extra" to "value")
@@ -83,9 +83,6 @@ class QGAttachmentMessageTest {
         assertEquals(236, message.width)
         assertEquals(44182L, message.size)
         assertEquals("value", message.properties["extra"])
-        assertEquals(message.properties, message.component2())
-        assertEquals("https://example.com/image.png", message.component1())
-        assertEquals(message, message.copy())
         assertEquals(44182L, message.source.size)
     }
 

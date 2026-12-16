@@ -90,11 +90,11 @@ public class Gateway @ApiModelConstructor public constructor(override val url: S
     override fun hashCode(): Int = url.hashCode()
     override fun toString(): String = "Gateway(url=$url)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = url
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(url: String = this.url): Gateway = Gateway(url)
 }
 
@@ -132,17 +132,21 @@ public class GatewayWithShard @ApiModelConstructor public constructor(
     override fun toString(): String =
         "GatewayWithShard(url=$url, shards=$shards, sessionStartLimit=$sessionStartLimit)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = url
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("shards"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("shards"), level = DeprecationLevel.ERROR)
     public operator fun component2(): Int = shards
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("sessionStartLimit"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("sessionStartLimit"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component3(): SessionStartLimit = sessionStartLimit
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         url: String = this.url,
         shards: Int = this.shards,
@@ -190,20 +194,24 @@ public class SessionStartLimit @ApiModelConstructor public constructor(
     override fun toString(): String =
         "SessionStartLimit(total=$total, remaining=$remaining, resetAfter=$resetAfter, maxConcurrency=$maxConcurrency)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("total"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("total"), level = DeprecationLevel.ERROR)
     public operator fun component1(): Int = total
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("remaining"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("remaining"), level = DeprecationLevel.ERROR)
     public operator fun component2(): Int = remaining
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("resetAfter"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("resetAfter"), level = DeprecationLevel.ERROR)
     public operator fun component3(): Int = resetAfter
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("maxConcurrency"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("maxConcurrency"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component4(): Int = maxConcurrency
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         total: Int = this.total,
         remaining: Int = this.remaining,

@@ -30,6 +30,7 @@ import love.forte.simbot.common.id.StringID.Companion.ID
 import love.forte.simbot.common.id.literal
 import love.forte.simbot.message.Messages
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.message.buildArk
 import love.forte.simbot.qguild.model.Message
 import kotlin.jvm.JvmStatic
@@ -42,7 +43,9 @@ import love.forte.simbot.message.Message as SimbotMessage
  */
 @SerialName("qg.ark")
 @Serializable
-public data class QGArk internal constructor(
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGArk internal constructor(
     @SerialName("template_id")
     public val templateId: ID,
     public val kvs: List<Message.Ark.Kv> = emptyList()
@@ -52,6 +55,36 @@ public data class QGArk internal constructor(
      */
     public fun toRealArk(): Message.Ark =
         Message.Ark(templateId.literal, kvs.toList())
+
+    override fun equals(other: Any?): Boolean =
+        other is QGArk && templateId == other.templateId && kvs == other.kvs
+
+    override fun hashCode(): Int = 31 * templateId.hashCode() + kvs.hashCode()
+
+    override fun toString(): String = "QGArk(templateId=$templateId, kvs=$kvs)"
+
+    /**
+     * 兼容旧版解构，返回 [templateId]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("templateId"), DeprecationLevel.ERROR)
+    public operator fun component1(): ID = templateId
+
+    /**
+     * 兼容旧版解构，返回 [kvs]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("kvs"), DeprecationLevel.ERROR)
+    public operator fun component2(): List<Message.Ark.Kv> = kvs
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGArk(templateId, kvs)", "love.forte.simbot.component.qguild.message.QGArk"),
+        level = DeprecationLevel.ERROR
+    )
+    internal fun copy(templateId: ID = this.templateId, kvs: List<Message.Ark.Kv> = this.kvs): QGArk =
+        QGArk(templateId, kvs)
 
     public companion object {
         @JvmStatic
@@ -68,7 +101,10 @@ public data class QGArk internal constructor(
 }
 
 
-public fun Message.Ark.toMessage(): QGArk = QGArk(templateId.ID, kv)
+/**
+ * 将卡片转为消息元素，浅拷贝参数列表。
+ */
+public fun Message.Ark.toMessage(): QGArk = QGArk.byArk(this)
 
 public fun QGArk.toArk(): Message.Ark = buildArk(templateId.literal) {
     kvs = this@toArk.kvs.toMutableList()
@@ -97,7 +133,6 @@ internal object ArkParser : SendingMessageParser {
         else -> false
     }
 
-    @Suppress("RemoveRedundantQualifierName")
     override suspend fun invoke(
         index: Int,
         element: love.forte.simbot.message.Message.Element,
