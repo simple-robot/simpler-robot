@@ -2162,7 +2162,6 @@ public abstract class love/forte/simbot/component/qguild/group/QGGroupJoinReques
 }
 
 public abstract class love/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption : love/forte/simbot/ability/RejectOption {
-	public static final field Companion Llove/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$Companion;
 	public static final fun addToBlacklist ()Llove/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$AddToBlacklist;
 	public static final fun reason (Ljava/lang/String;)Llove/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$Reason;
 }
@@ -2172,11 +2171,6 @@ public final class love/forte/simbot/component/qguild/group/QGGroupJoinRequestRe
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
-}
-
-public final class love/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$Companion {
-	public final fun addToBlacklist ()Llove/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$AddToBlacklist;
-	public final fun reason (Ljava/lang/String;)Llove/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$Reason;
 }
 
 public final class love/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption$Reason : love/forte/simbot/component/qguild/group/QGGroupJoinRequestRejectOption {

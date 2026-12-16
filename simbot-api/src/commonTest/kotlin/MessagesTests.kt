@@ -21,6 +21,8 @@
  *
  */
 
+import kotlinx.serialization.PolymorphicSerializer
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import love.forte.simbot.common.id.IntID.Companion.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
@@ -30,8 +32,38 @@ import love.forte.simbot.message.OfflineImage.Companion.toOfflineImage
 import love.forte.simbot.resource.toResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class MessagesTests {
+    /**
+     * 消息链按顺序比较元素，并保留重复元素的次数。
+     */
+    @Test
+    fun equalityPreservesOrderAndMultiplicity() {
+        val a = Text.of("a")
+        val b = Text.of("b")
+        val chain = messagesOf(a, b, a)
+        assertEquals(chain, messagesOf(a) + messagesOf(b, a))
+        assertNotEquals(chain, messagesOf(a, a, b))
+        assertNotEquals(chain, messagesOf(a, b))
+        assertNotEquals<Any>(chain, chain.toList())
+    }
+
+    /**
+     * 空、单元素和多元素消息链的哈希值及序列化格式均与元素列表一致。
+     */
+    @Test
+    fun hashAndEncodingMatchElementList() {
+        val json = Json { serializersModule = Messages.standardSerializersModule }
+        val serializer = ListSerializer(PolymorphicSerializer(Message.Element::class))
+        val text = Text.of("a")
+        for (chain in listOf(emptyMessages(), messagesOf(text), messagesOf(text, AtAll, text))) {
+            val elements = chain.toList()
+            assertEquals(elements.hashCode(), chain.hashCode())
+            assertEquals(json.encodeToString(serializer, elements), json.encodeMessagesToString(chain))
+        }
+    }
+
     @Test
     fun emptyIterablePreservesSingleElementChain() {
         val single = messagesOf(Text.of("a"))

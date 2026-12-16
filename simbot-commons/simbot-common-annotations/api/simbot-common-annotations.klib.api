@@ -33,3 +33,8 @@ open annotation class love.forte.simbot.annotations/InternalInheritanceAPI : kot
 open annotation class love.forte.simbot.annotations/InternalSimbotAPI : kotlin/Annotation { // love.forte.simbot.annotations/InternalSimbotAPI|null[0]
     constructor <init>() // love.forte.simbot.annotations/InternalSimbotAPI.<init>|<init>(){}[0]
 }
+
+final object love.forte.simbot.annotations/DataClassCompatibilities { // love.forte.simbot.annotations/DataClassCompatibilities|null[0]
+    final const val DEPRECATED_MESSAGE // love.forte.simbot.annotations/DataClassCompatibilities.DEPRECATED_MESSAGE|{}DEPRECATED_MESSAGE[0]
+        final fun <get-DEPRECATED_MESSAGE>(): kotlin/String // love.forte.simbot.annotations/DataClassCompatibilities.DEPRECATED_MESSAGE.<get-DEPRECATED_MESSAGE>|<get-DEPRECATED_MESSAGE>(){}[0]
+}

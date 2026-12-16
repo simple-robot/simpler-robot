@@ -2676,6 +2676,9 @@ sealed class love.forte.simbot.component.qguild.event/QGMessageEvent : love.fort
 }
 
 sealed class love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption : love.forte.simbot.ability/RejectOption { // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption|null[0]
+    final fun addToBlacklist(): love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.AddToBlacklist // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.addToBlacklist|addToBlacklist#static(){}[0]
+    final fun reason(kotlin/String): love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Reason // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.reason|reason#static(kotlin.String){}[0]
+
     final class Reason : love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption { // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Reason|null[0]
         final val reason // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Reason.reason|{}reason[0]
             final fun <get-reason>(): kotlin/String // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Reason.reason.<get-reason>|<get-reason>(){}[0]
@@ -2689,11 +2692,6 @@ sealed class love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOp
         final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.AddToBlacklist.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.AddToBlacklist.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.AddToBlacklist.toString|toString(){}[0]
-    }
-
-    final object Companion { // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Companion|null[0]
-        final fun addToBlacklist(): love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.AddToBlacklist // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Companion.addToBlacklist|addToBlacklist(){}[0]
-        final fun reason(kotlin/String): love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Reason // love.forte.simbot.component.qguild.group/QGGroupJoinRequestRejectOption.Companion.reason|reason(kotlin.String){}[0]
     }
 }
 

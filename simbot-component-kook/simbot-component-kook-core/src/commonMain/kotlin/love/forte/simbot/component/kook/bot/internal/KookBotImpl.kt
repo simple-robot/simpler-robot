@@ -229,7 +229,7 @@ internal class KookBotImpl(
     override suspend fun start() {
         ensureAlive()
         startLock.withLock {
-            (val syncPeriod, val batchDelay) = configuration.syncPeriods.guild
+            val (syncPeriod, batchDelay) = configuration.syncPeriods.guild
             val first = started.compareAndSet(expect = false, value = true)
 
             inCacheModify {
@@ -381,7 +381,7 @@ internal class KookBotImpl(
             }
             logger.debug("Sync member data for guild {} ... page {}", guildId, page)
             val request = GetGuildMemberListApi.create(guildId = guildId, page = page)
-            (val items, val meta) = request.requestDataBy(sourceBot)
+            val (items, meta) = request.requestDataBy(sourceBot)
             logger.debug("{} member data synced for guild {} in page {}", items.size, guildId, page)
             items.forEach {
                 emit(it)

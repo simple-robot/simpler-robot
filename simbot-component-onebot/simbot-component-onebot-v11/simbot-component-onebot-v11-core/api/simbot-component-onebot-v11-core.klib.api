@@ -867,6 +867,9 @@ sealed interface love.forte.simbot.component.onebot.v11.core.message/OneBotMessa
     abstract val id // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.id|{}id[0]
         abstract fun <get-id>(): love.forte.simbot.common.id/ID // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.id.<get-id>|<get-id>(){}[0]
 
+    final fun group(love.forte.simbot.common.id/ID): love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Group // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.group|group#static(love.forte.simbot.common.id.ID){}[0]
+    final fun privateTarget(love.forte.simbot.common.id/ID): love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Private // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.privateTarget|privateTarget#static(love.forte.simbot.common.id.ID){}[0]
+
     final class Group : love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget { // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Group|null[0]
         constructor <init>(love.forte.simbot.common.id/ID) // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Group.<init>|<init>(love.forte.simbot.common.id.ID){}[0]
 
@@ -887,11 +890,6 @@ sealed interface love.forte.simbot.component.onebot.v11.core.message/OneBotMessa
         final fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Private.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Private.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Private.toString|toString(){}[0]
-    }
-
-    final object Companion { // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Companion|null[0]
-        final fun group(love.forte.simbot.common.id/ID): love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Group // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Companion.group|group(love.forte.simbot.common.id.ID){}[0]
-        final fun privateTarget(love.forte.simbot.common.id/ID): love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Private // love.forte.simbot.component.onebot.v11.core.message/OneBotMessageSendTarget.Companion.privateTarget|privateTarget(love.forte.simbot.common.id.ID){}[0]
     }
 }
 

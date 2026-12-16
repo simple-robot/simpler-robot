@@ -1384,6 +1384,8 @@ sealed interface love.forte.simbot.message/Messages : kotlin.collections/Iterabl
         abstract fun <get-size>(): kotlin/Int // love.forte.simbot.message/Messages.size.<get-size>|<get-size>(){}[0]
 
     abstract fun contains(love.forte.simbot.message/Message.Element): kotlin/Boolean // love.forte.simbot.message/Messages.contains|contains(love.forte.simbot.message.Message.Element){}[0]
+    abstract fun equals(kotlin/Any?): kotlin/Boolean // love.forte.simbot.message/Messages.equals|equals(kotlin.Any?){}[0]
+    abstract fun hashCode(): kotlin/Int // love.forte.simbot.message/Messages.hashCode|hashCode(){}[0]
     abstract fun isEmpty(): kotlin/Boolean // love.forte.simbot.message/Messages.isEmpty|isEmpty(){}[0]
     abstract fun iterator(): kotlin.collections/Iterator<love.forte.simbot.message/Message.Element> // love.forte.simbot.message/Messages.iterator|iterator(){}[0]
     abstract fun plus(kotlin.collections/Iterable<love.forte.simbot.message/Message.Element>): love.forte.simbot.message/Messages // love.forte.simbot.message/Messages.plus|plus(kotlin.collections.Iterable<love.forte.simbot.message.Message.Element>){}[0]
