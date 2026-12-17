@@ -101,7 +101,9 @@ jobs:
         if: always()
         with:
           name: test-reports-${{ runner.os }}
-          path: '**/build/reports/tests'
+          path: |
+            build/test-reports/html
+            **/build/reports/tests
           retention-days: 7
 
   publish-release:

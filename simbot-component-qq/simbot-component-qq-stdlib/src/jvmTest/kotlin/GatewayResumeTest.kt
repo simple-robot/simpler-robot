@@ -4,34 +4,18 @@
  * This file is part of the Simple Robot Library and is licensed under LGPLv3 or later.
  */
 
-import io.ktor.client.engine.java.Java
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.http.HttpHeaders
-import io.ktor.http.headersOf
-import io.ktor.server.application.install
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.netty.Netty
-import io.ktor.server.routing.routing
-import io.ktor.server.websocket.WebSockets
-import io.ktor.server.websocket.webSocket
-import io.ktor.websocket.Frame
-import io.ktor.websocket.CloseReason
-import io.ktor.websocket.close
-import io.ktor.websocket.readText
-import io.ktor.websocket.send
+import io.ktor.client.engine.java.*
+import io.ktor.client.engine.mock.*
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.engine.*
+import io.ktor.server.netty.*
+import io.ktor.server.routing.*
+import io.ktor.server.websocket.*
+import io.ktor.websocket.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.long
-import kotlinx.serialization.json.int
+import kotlinx.serialization.json.*
 import love.forte.simbot.qguild.stdlib.Bot
 import love.forte.simbot.qguild.stdlib.BotFactory
 import love.forte.simbot.qguild.stdlib.ConfigurableBotConfiguration
@@ -65,6 +49,8 @@ class GatewayResumeTest {
                     if (connection == 0) {
                         send("""{"op":0,"t":"READY","s":1,"d":{"version":"1","session_id":"session","user":{"id":"bot","username":"bot"},"shard":[0,1]}}""")
                         send("""{"op":0,"t":"TEST_UNKNOWN","s":11,"d":{}}""")
+                        // Keep event 12 buffered while the client is processing event 11.
+                        processing.await()
                         send("""{"op":0,"t":"TEST_UNKNOWN","s":12,"d":{}}""")
                         close(CloseReason(4009, "reconnect"))
                     } else {
