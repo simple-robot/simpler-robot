@@ -50,6 +50,7 @@ import love.forte.simbot.common.weak.weakRef
 import love.forte.simbot.logger.Logger
 import love.forte.simbot.logger.LoggerFactory
 import love.forte.simbot.logger.isDebugEnabled
+import love.forte.simbot.qguild.QQGuildApiException
 import love.forte.simbot.qguild.QQGuildResultSerializationException
 import love.forte.simbot.qguild.api.GatewayApis
 import love.forte.simbot.qguild.api.GatewayInfo
@@ -65,9 +66,10 @@ import love.forte.simbot.qguild.stdlib.*
 import love.forte.simbot.qguild.stdlib.DisposableHandle
 import kotlin.concurrent.Volatile
 import kotlin.coroutines.CoroutineContext
-import kotlin.math.max
+import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 
 /**
@@ -117,10 +119,11 @@ internal class BotImpl(
     private lateinit var _ed25519PublicKey: Ed25519PublicKey
 
     private val ed25519KeyPair: Deferred<Ed25519KeyPair> = async(start = CoroutineStart.LAZY) {
-        genEd25519Keypair(ticket.secret.paddingEd25519Seed().toByteArray()).also { (pri, pub) ->
-            _ed25519PrivateKey = pri
-            _ed25519PublicKey = pub
-        }
+        genEd25519Keypair(ticket.secret.paddingEd25519Seed().toByteArray())
+            .also { (val privateKey, val publicKey) ->
+                _ed25519PrivateKey = privateKey
+                _ed25519PublicKey = publicKey
+            }
     }
 
     private suspend fun ed25519PrivateKey() =
@@ -211,21 +214,19 @@ internal class BotImpl(
     }
 
     /**
-     * 下一次刷新token需要等待事件，最小1秒
+     * 令牌与有其效期。
+     * 同时发布它们避免刷新时读到另一份令牌的到期时间。
      */
-    private fun flushWaitingDuration(expireIn: Int): Duration =
-        max(1, (expireIn.toFloat() * 0.9f).toInt()).seconds
+    private class Token(val value: String, val lifetime: Duration) {
+        private val received = TimeSource.Monotonic.markNow()
+        val remaining get() = lifetime - received.elapsedNow()
+    }
 
-    /**
-     * `access_token`。
-     * 在使用了 [start] 后会定期刷新，
-     * 周期为上一个 [accessToken] 有效期的 90%。
-     * 比如如果有效期是 7200，那么下次刷新会在 7200*0.9=6480 秒后刷新。
-     *
-     * 刷新此值的应当只有一个 Job，一般不会产生竞争的情况。
-     */
     @Volatile
-    override var accessToken: String = ""
+    private var currentToken: Token? = null
+
+    override val accessToken: String
+        get() = currentToken?.takeIf { it.remaining.isPositive() }?.value.orEmpty()
 
     override val apiServer: Url = configuration.serverUrl
 
@@ -332,7 +333,9 @@ internal class BotImpl(
             stageLoopJob?.cancel()
             stageLoopJob = null
 
-            if (flushAccessTokenJob == null) {
+            job.ensureActive()
+            if (flushAccessTokenJob?.isActive != true || accessToken.isEmpty()) {
+                flushAccessTokenJob?.cancelAndJoin()
                 logger.debug("Initializing flush accessToken job")
                 flushAccessTokenJob = initFlushAccessTokenJob()
             }
@@ -381,37 +384,45 @@ internal class BotImpl(
     private suspend fun initFlushAccessTokenJob(): Job {
         val api = GetAppAccessTokenApi.create(ticket.appId, ticket.secret)
 
-        val initialToken = getNewAccessToken(api)
-        val firstToken = initialToken.accessToken
-        this.accessToken = firstToken
-        val initialDelay = flushWaitingDuration(initialToken.expiresIn)
-
-        logger.debug(
-            "Initialized token: {}{}***{}{}, next delay: {}",
-            firstToken[0],
-            firstToken[1],
-            firstToken[firstToken.lastIndex - 1],
-            firstToken.last(),
-            initialDelay.toString()
-        )
-
+        // 首次获取失败时让 start 直接报告错误。
+        val initial = refreshAccessToken(api)
         return launch {
-            var delay = initialDelay
+            var token = initial
+            var backoff = 1.seconds
+            var wait = token.lifetime * 0.9
             while (isActive) {
-                delay(delay)
-                val appToken = getNewAccessToken(api)
-                this@BotImpl.accessToken = appToken.accessToken
-                delay = this@BotImpl.flushWaitingDuration(appToken.expiresIn)
-                logger.debug(
-                    "Flushed token: {}{}********{}{}, next delay: {}",
-                    firstToken[0],
-                    firstToken[1],
-                    firstToken[firstToken.lastIndex - 1],
-                    firstToken.last(),
-                    delay.toString()
-                )
+                delay(wait)
+                try {
+                    token = refreshAccessToken(api)
+                    backoff = 1.seconds
+                    wait = token.lifetime * 0.9
+                } catch (failure: Exception) {
+                    // 单次请求超时也可能抛出取消异常，仅在刷新任务本身取消时退出。
+                    ensureActive()
+                    val status = (failure as? QQGuildApiException)?.value
+                    if (status == 401 || status == 403) {
+                        currentToken = null
+                        logger.error("Access token refresh rejected (HTTP {}). Check app credentials.", status, failure)
+                        return@launch
+                    }
+
+                    // 到期前最晚在过期时重试，到期后继续退避以免空转。
+                    val remaining = token.remaining
+                    val retry = backoff * Random.nextDouble(0.5, 1.0)
+                    wait = if (remaining.isPositive()) minOf(remaining, retry) else retry
+                    backoff = minOf(backoff * 2, 60.seconds)
+                    logger.warn("Access token refresh failed, retrying in {}", wait, failure)
+                }
             }
         }
+    }
+
+    private suspend fun refreshAccessToken(api: GetAppAccessTokenApi): Token {
+        val result = getNewAccessToken(api)
+        currentCoroutineContext().ensureActive()
+        job.ensureActive()
+        check(result.expiresIn > 0 && result.accessToken.isNotBlank()) { "Invalid access token response" }
+        return Token(result.accessToken, result.expiresIn.seconds).also { currentToken = it }
     }
 
     private suspend fun getNewAccessToken(api: GetAppAccessTokenApi): AppAccessToken =
@@ -425,6 +436,7 @@ internal class BotImpl(
         }.getOrElse { err ->
             when (err) {
                 is SerializationException, is QQGuildResultSerializationException -> {
+                    if (err is QQGuildApiException && err.value !in 200..299) throw err
                     var message = "Deserialize the result of GetAppAccessToken API failed."
                     if (ticket.secret.isEmpty()) {
                         message += " Did you forget to configure `ticket.secret`? It's required!"
@@ -437,7 +449,7 @@ internal class BotImpl(
         }
 
     @Suppress("ReturnCount")
-    @OptIn(ExperimentalStdlibApi::class, InternalEd25519Api::class)
+    @OptIn(InternalEd25519Api::class)
     override suspend fun emitEvent(
         payload: String,
         options: EmitEventOptions?,
@@ -448,10 +460,10 @@ internal class BotImpl(
         logger.debug("Emit raw event with payload: {}", payload)
 
         suspend fun verifyIfNecessary() {
-            val (signature, signatureTimestamp) = options?.ed25519SignatureVerification ?: return
+            val (signatureEd25519, signatureTimestamp) = options?.ed25519SignatureVerification ?: return
             logger.debug("`ed25519SignatureVerification` exists, verity the payload")
 
-            val signatureBytes = signature.hexToByteArray()
+            val signatureBytes = signatureEd25519.hexToByteArray()
 
             check(Ed25519KeyPair.CRYPTO_SIGN_BYTES == signatureBytes.size) {
                 "Invalid signature hex size, " +

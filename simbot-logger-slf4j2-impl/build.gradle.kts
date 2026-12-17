@@ -41,10 +41,11 @@ kotlin {
 dependencies {
     api(project(":simbot-logger"))
     api(libs.lmax.disruptor)
+    testImplementation(kotlin("test-junit5"))
 }
 
 tasks.test {
-    failOnNoDiscoveredTests = false
+    useJUnitPlatform()
 }
 
 buildConfig {
