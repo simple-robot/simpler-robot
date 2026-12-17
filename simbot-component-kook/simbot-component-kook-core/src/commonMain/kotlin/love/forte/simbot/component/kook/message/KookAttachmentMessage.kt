@@ -30,7 +30,6 @@ import kotlinx.serialization.Serializable
 import love.forte.simbot.annotations.ExperimentalSimbotAPI
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
-import love.forte.simbot.component.kook.message.KookAttachmentMessage.Companion.asMessage
 import love.forte.simbot.kook.objects.Attachments
 import love.forte.simbot.message.Image
 import love.forte.simbot.message.RemoteUrlAwareImage
@@ -45,7 +44,7 @@ import kotlin.jvm.JvmSynthetic
  *
  * 通常在接收时使用.
  *
- * 使用 [Attachments.asMessage] 得到实例。
+ * 使用 [KookAttachmentMessage.Companion.asMessage] 得到实例。
  *
  * @see KookAttachmentFile
  * @see KookAttachmentImage
@@ -55,6 +54,8 @@ import kotlin.jvm.JvmSynthetic
  */
 @SerialName("kook.attachment")
 @Serializable
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class KookAttachmentMessage : KookMessageElement {
 
     /**
@@ -110,6 +111,8 @@ public sealed class KookAttachmentMessage : KookMessageElement {
 }
 
 @Serializable
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private data class MessageAttachments(
     override val type: String,
     override val url: String,
@@ -118,13 +121,15 @@ private data class MessageAttachments(
 ) : Attachments
 
 private fun Attachments.toMessageAttachment(): MessageAttachments =
-    if (this is MessageAttachments) this else MessageAttachments(type, url, name, size)
+    this as? MessageAttachments ?: MessageAttachments(type, url, name, size)
 
 /**
  * 普通的 [KookAttachmentMessage] 实现。
  */
 @Serializable
 @SerialName("kook.attachment.std")
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class KookAttachment private constructor(@SerialName("attachment") private val _attachment: MessageAttachments) :
     KookAttachmentMessage() {
     internal constructor(attachments: Attachments) : this(attachments.toMessageAttachment())
@@ -133,7 +138,6 @@ public class KookAttachment private constructor(@SerialName("attachment") privat
         get() = _attachment
 
     override fun equals(other: Any?): Boolean {
-        if (other === this) return true
         if (other !is KookAttachment) return false
         return attachment == other.attachment
     }
@@ -149,6 +153,8 @@ public class KookAttachment private constructor(@SerialName("attachment") privat
 @Serializable
 @SerialName("kook.attachment.image")
 @ExperimentalSimbotAPI
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class KookAttachmentImage private constructor(
     @SerialName(
         "attachment"
@@ -166,7 +172,6 @@ public class KookAttachmentImage private constructor(
     override suspend fun url(): String = attachmentUrl
 
     override fun equals(other: Any?): Boolean {
-        if (other === this) return true
         if (other !is KookAttachmentImage) return false
         return attachment == other.attachment
     }
@@ -182,6 +187,8 @@ public class KookAttachmentImage private constructor(
 @Serializable
 @SerialName("kook.attachment.file")
 @ExperimentalSimbotAPI
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class KookAttachmentFile private constructor(
     @SerialName(
         "attachment"
@@ -194,7 +201,6 @@ public class KookAttachmentFile private constructor(
         get() = _attachment
 
     override fun equals(other: Any?): Boolean {
-        if (other === this) return true
         if (other !is KookAttachmentFile) return false
         return attachment == other.attachment
     }
@@ -210,6 +216,8 @@ public class KookAttachmentFile private constructor(
 @Serializable
 @SerialName("kook.attachment.video")
 @ExperimentalSimbotAPI
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class KookAttachmentVideo private constructor(
     @SerialName(
         "attachment"
@@ -222,7 +230,6 @@ public class KookAttachmentVideo private constructor(
         get() = _attachment
 
     override fun equals(other: Any?): Boolean {
-        if (other === this) return true
         if (other !is KookAttachmentVideo) return false
         return attachment == other.attachment
     }

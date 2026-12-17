@@ -24,7 +24,6 @@
 package love.forte.simbot.component.qguild.group
 
 import love.forte.simbot.ability.RejectOption
-import kotlin.jvm.JvmStatic
 
 /**
  * 在 QQ 组件中对入群申请进行拒绝时的额外可选操作。
@@ -32,6 +31,8 @@ import kotlin.jvm.JvmStatic
  * @since 5.0
  * @author Forte Scarlet
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class QGGroupJoinRequestRejectOption : RejectOption {
     /**
      * 拒绝理由。会在 API 中作为 `reject_reason` 参数。
@@ -42,13 +43,13 @@ public sealed class QGGroupJoinRequestRejectOption : RejectOption {
      *
      * @property reason 拒绝理由。
      */
+    @WillBecomeValue
     public class Reason internal constructor(public val reason: String) : QGGroupJoinRequestRejectOption() {
         override fun toString(): String {
             return "Reason(reason='$reason')"
         }
 
         override fun equals(other: Any?): Boolean {
-            if (this === other) return true
             if (other !is Reason) return false
 
             if (reason != other.reason) return false
@@ -64,19 +65,18 @@ public sealed class QGGroupJoinRequestRejectOption : RejectOption {
     /**
      * 是否同时加入群黑名单。会在 API 中作为 `add_to_member_blacklist` 参数。
      */
+    @WillBecomeValue
     public data object AddToBlacklist : QGGroupJoinRequestRejectOption()
 
-    public companion object {
+    companion {
         /**
          * 为 QQ 组件入群请求的拒绝行为提供一个拒绝理由。
          */
-        @JvmStatic
         public fun reason(reason: String): Reason = Reason(reason)
 
         /**
          * 拒绝的同时加入群黑名单。
          */
-        @JvmStatic
         public fun addToBlacklist(): AddToBlacklist = AddToBlacklist
     }
 

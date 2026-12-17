@@ -39,12 +39,34 @@ import love.forte.simbot.qguild.common.ApiModelConstructor
  * @since 5.0
  */
 @ApiModel
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
 @Serializable
-public value class UserInfo @ApiModelConstructor internal constructor(
+public class UserInfo @ApiModelConstructor internal constructor(
     public val username: String,
     public val avatar: String,
     @SerialName("allow_proactive_msg")
     public val allowProactiveMsg: Boolean,
     @SerialName("union_openid")
     public val unionOpenid: String? = null,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is UserInfo &&
+            username == other.username &&
+            avatar == other.avatar &&
+            allowProactiveMsg == other.allowProactiveMsg &&
+            unionOpenid == other.unionOpenid
+
+    override fun hashCode(): Int {
+        var result = username.hashCode()
+        result = 31 * result + avatar.hashCode()
+        result = 31 * result + allowProactiveMsg.hashCode()
+        result = 31 * result + unionOpenid.hashCode()
+        return result
+    }
+
+    override fun toString(): String {
+        return "UserInfo(username=$username, avatar=$avatar, " +
+            "allowProactiveMsg=$allowProactiveMsg, unionOpenid=$unionOpenid)"
+    }
+}

@@ -31,7 +31,6 @@ import kotlin.test.assertNull
 
 class UserMessageSendApiTests {
     @Test
-    @Suppress("DEPRECATION")
     fun resultPreservesOptionalReferenceIndex() {
         val response = UserMessageSendApi.createText("user-openid", "text").resultDeserializationStrategy
         val result = Json.decodeFromString(
@@ -44,10 +43,6 @@ class UserMessageSendApiTests {
         )
 
         assertEquals("index==", result.extInfo?.refIdx)
-        assertEquals("index==", result.copy().extInfo?.refIdx)
-        val copy = result.copy(id = "another-message")
-        assertEquals("another-message", copy.id)
-        assertEquals("index==", copy.extInfo?.refIdx)
         assertNull(oldResult.extInfo)
     }
 }

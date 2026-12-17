@@ -35,6 +35,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.message.OfflineFileImage.Companion.toOfflineFileImage
 import love.forte.simbot.message.OfflinePathImage.Companion.toOfflinePathImage
 import love.forte.simbot.message.OfflineURIImage.Companion.toOfflineImage
@@ -73,10 +74,14 @@ public actual fun Resource.toOfflineResourceImage(): OfflineResourceImage {
  * [file] 的序列化会通过 [File.getName] 作为字符串进行。
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.img.offline.file")
-public class OfflineFileImage private constructor(@Serializable(FileSerializer::class) public val file: File) :
-    OfflineResourceImage {
+public class OfflineFileImage private constructor(
+    @Serializable(FileSerializer::class) public val file: File,
+    @Transient private val source: FileResource? = null
+) : OfflineResourceImage {
     public companion object {
         /**
          * Converts a [File] to an [OfflineFileImage].
@@ -96,35 +101,23 @@ public class OfflineFileImage private constructor(@Serializable(FileSerializer::
         @JvmStatic
         @JvmName("of")
         public fun FileResource.toOfflineFileImage(): OfflineFileImage =
-            OfflineFileImage(file).also { image ->
-                image._resource = this
-            }
+            OfflineFileImage(file, this)
     }
 
-    @Transient
-    private var _resource: FileResource? = null
-
+    /**
+     * 保留传入资源的读取配置，直接由 [file] 构造时使用默认配置。
+     */
     override val resource: FileResource
-        get() = _resource ?: file.toResource().also { _resource = it }
+        get() = source ?: file.toResource()
 
     @Throws(IOException::class)
     override fun data(): ByteArray = file.readBytes()
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is OfflineFileImage) return false
 
-        if (file != other.file) return false
+    override fun equals(other: Any?): Boolean = other is OfflineFileImage && file == other.file
 
-        return true
-    }
+    override fun hashCode(): Int = file.hashCode()
 
-    override fun hashCode(): Int {
-        return file.hashCode()
-    }
-
-    override fun toString(): String {
-        return "OfflineFileImage(file=$file)"
-    }
+    override fun toString(): String = "OfflineFileImage(file=$file)"
 }
 
 internal object FileSerializer : KSerializer<File> {
@@ -146,9 +139,19 @@ internal object FileSerializer : KSerializer<File> {
  * [path] 的序列化会通过 [Path.pathString] 作为字符串进行。
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.img.offline.path")
-public data class OfflinePathImage(@Serializable(PathSerializer::class) public val path: Path) : OfflineResourceImage {
+public class OfflinePathImage private constructor(
+    @Serializable(PathSerializer::class) public val path: Path,
+    @Transient private val source: PathResource? = null
+) : OfflineResourceImage {
+    /**
+     * 使用 [path] 创建离线图片。
+     */
+    public constructor(path: Path) : this(path, null)
+
     public companion object {
         /**
          * Converts a [Path] object to an [OfflinePathImage] object representing an offline image.
@@ -167,37 +170,36 @@ public data class OfflinePathImage(@Serializable(PathSerializer::class) public v
         @JvmStatic
         @JvmName("of")
         public fun PathResource.toOfflinePathImage(): OfflinePathImage =
-            OfflinePathImage(path).also { image ->
-                image._resource = this
-            }
+            OfflinePathImage(path, this)
     }
 
-    @Transient
-    private var _resource: PathResource? = null
-
+    /**
+     * 保留传入资源的读取配置，直接由 [path] 构造时使用默认配置。
+     */
     override val resource: PathResource
-        get() = _resource ?: path.toResource().also {
-            _resource = it
-        }
+        get() = source ?: path.toResource()
 
     @Throws(IOException::class)
     override fun data(): ByteArray = path.readBytes()
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is OfflinePathImage) return false
 
-        if (path != other.path) return false
+    override fun equals(other: Any?): Boolean = other is OfflinePathImage && path == other.path
 
-        return true
-    }
+    override fun hashCode(): Int = path.hashCode()
 
-    override fun hashCode(): Int {
-        return path.hashCode()
-    }
+    override fun toString(): String = "OfflinePathImage(path=$path)"
 
-    override fun toString(): String {
-        return "OfflinePathImage(path=$path)"
-    }
+    /**
+     * 解构得到 [path]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("path"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): Path = path
+
+    /**
+     * 使用默认资源配置创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(path: Path = this.path): OfflinePathImage = OfflinePathImage(path)
 }
 
 internal object PathSerializer : KSerializer<Path> {
@@ -220,37 +222,44 @@ internal object PathSerializer : KSerializer<Path> {
  * [uri] 的序列化会通过 [URI.toString] 作为字符串进行。
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.img.offline.uri")
-public data class OfflineURIImage(
-    @Serializable(URISerializer::class) public val uri: URI
+public class OfflineURIImage private constructor(
+    @Serializable(URISerializer::class) public val uri: URI,
+    @Transient private val source: URIResource? = null
 ) : OfflineResourceImage {
+    /**
+     * 使用 [uri] 创建离线图片。
+     */
+    public constructor(uri: URI) : this(uri, null)
+
     public companion object {
 
         /**
          * Converts the [URI] object to an [OfflineURIImage] object representing an offline image.
          *
-         * @return An OfflineURLImage object representing the offline image.
+         * @return An OfflineURIImage object representing the offline image.
          */
         @JvmStatic
         @JvmName("of")
         public fun URI.toOfflineImage(): OfflineURIImage = OfflineURIImage(this)
 
+        /**
+         * 将 [URIResource] 转换为保留其读取配置的离线图片。
+         */
         @JvmStatic
         @JvmName("of")
         public fun URIResource.toOfflineImage(): OfflineURIImage =
-            OfflineURIImage(uri).also { image ->
-                image._resource = this
-            }
+            OfflineURIImage(uri, this)
     }
 
-    @Transient
-    private var _resource: URIResource? = null
-
+    /**
+     * 保留传入资源的读取配置，直接由 [uri] 构造时使用默认配置。
+     */
     override val resource: URIResource
-        get() = _resource ?: uri.toResource().also {
-            _resource = it
-        }
+        get() = source ?: uri.toResource()
 
     /**
      * Read bytes from [uri].
@@ -260,6 +269,25 @@ public data class OfflineURIImage(
      */
     @Throws(IOException::class)
     override fun data(): ByteArray = uri.toURL().readBytes()
+
+    override fun equals(other: Any?): Boolean = other is OfflineURIImage && uri == other.uri
+
+    override fun hashCode(): Int = uri.hashCode()
+
+    override fun toString(): String = "OfflineURIImage(uri=$uri)"
+
+    /**
+     * 解构得到 [uri]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("uri"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): URI = uri
+
+    /**
+     * 使用默认资源配置创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(uri: URI = this.uri): OfflineURIImage = OfflineURIImage(uri)
 }
 
 internal object URISerializer : KSerializer<URI> {

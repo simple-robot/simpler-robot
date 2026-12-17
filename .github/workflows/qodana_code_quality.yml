@@ -1,50 +1,33 @@
 name: Qodana
 on:
   workflow_dispatch:
-  pull_request_target:
+  pull_request:
   push:
     branches:
       - dev
       - 'v*-dev'
-
-env:
-  JAVA_VERSION: 21
-  JAVA_DISTRIBUTION: zulu
-  GRADLE_VERSION: 9.6.0
 
 jobs:
   qodana:
     if: ${{ !startsWith(github.head_ref, 'dependabot/') }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
       checks: write
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}  # to check out the actual pull request commit, not the merge commit
+          persist-credentials: false
           fetch-depth: 0  # a full history is required for pull request analysis
-
-#      - uses: actions/setup-java@v5
-#        with:
-#          distribution: ${{ env.JAVA_DISTRIBUTION }}
-#          java-version: ${{ env.JAVA_VERSION }}
-#          cache: 'gradle'
-#
-#      - name: 'Setup Gradle'
-#        uses: gradle/actions/setup-gradle@v3
-#        with:
-#          gradle-version: ${{ env.GRADLE_VERSION }}
-#
-#      - run: gradle assemble -i -s -x test --warning-mode all --build-cache
 
       - name: 'Qodana Scan'
         # https://www.jetbrains.com/help/qodana/github.html#Usage
         uses: JetBrains/qodana-action@v2026.1
         with:
           upload-result: true
-          github-token: ${{ secrets.FORLIY_ACCESS_TOKEN }}
+          post-pr-comment: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          use-annotations: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
-#          GITHUB_TOKEN: ${{ secrets.FORLIY_ACCESS_TOKEN }}

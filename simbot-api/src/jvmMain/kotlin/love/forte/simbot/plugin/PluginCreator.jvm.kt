@@ -50,11 +50,11 @@ public abstract class AbstractJPlugin(override val key: Key) : SimplePlugin {
     }
 
     public companion object {
+        @OptIn(ExperimentalValueClassesApi::class)
+        @WillBecomeValue
         private data class NamedKey(override val name: String) : Key
 
         @JvmStatic
         public fun createKey(name: String): Key = NamedKey(name)
     }
 }
-
-

@@ -186,7 +186,7 @@ internal fun createSimbotLoggerConfiguration(
         }
     }
 
-    return SimbotLoggerConfigurationImpl(properties.mapValues { (k, v) -> PropertyImpl(k, v) })
+    return SimbotLoggerConfigurationImpl(properties.mapValues { (key, value) -> PropertyImpl(key, value) })
 }
 
 
@@ -233,7 +233,7 @@ public enum class DispatchMode(internal val factory: LogDispatcherFactory) {
         public fun find(name: String): DispatchMode? {
             try {
                 return DispatchMode.valueOf(name)
-            } catch (ignore: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 // not found
             }
 
@@ -241,7 +241,7 @@ public enum class DispatchMode(internal val factory: LogDispatcherFactory) {
 
             try {
                 return DispatchMode.valueOf(name0)
-            } catch (ignore: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 // also not found
             }
 
@@ -254,12 +254,16 @@ public enum class DispatchMode(internal val factory: LogDispatcherFactory) {
 // // impls
 
 
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private data class PropertyImpl(override val key: String, private val value: String) :
     SimbotLoggerConfiguration.Property {
     override val stringValue: String
         get() = value
 }
 
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private data class PrefixLogLevelImpl(override val prefix: String, override val level: LogLevel) :
     SimbotLoggerConfiguration.PrefixLogLevel
 
@@ -282,10 +286,10 @@ private data class SimbotLoggerConfigurationImpl(
 
     init {
         val prefixLevelList = mutableListOf<PrefixLogLevel>()
-        properties.forEach { (k, v) ->
-            if (k.length > DEFAULT_LEVEL_PROPERTY.length && k.startsWith(DEFAULT_LEVEL_PROPERTY)) {
-                val prefix = k.substringAfter("$DEFAULT_LEVEL_PROPERTY.").takeIf { it.isNotBlank() } ?: return@forEach
-                val level = LogLevel.valueOf(v.stringValue.uppercase())
+        properties.forEach { (key, value) ->
+            if (key.length > DEFAULT_LEVEL_PROPERTY.length && key.startsWith(DEFAULT_LEVEL_PROPERTY)) {
+                val prefix = key.substringAfter("$DEFAULT_LEVEL_PROPERTY.").takeIf { it.isNotBlank() } ?: return@forEach
+                val level = LogLevel.valueOf(value.stringValue.uppercase())
                 prefixLevelList.add(PrefixLogLevelImpl(prefix, level))
             }
         }

@@ -70,8 +70,8 @@ public class User @ApiModelConstructor constructor(
         result = 31 * result + username.hashCode()
         result = 31 * result + avatar.hashCode()
         result = 31 * result + isBot.hashCode()
-        result = 31 * result + (unionOpenid?.hashCode() ?: 0)
-        result = 31 * result + (unionUserAccount?.hashCode() ?: 0)
+        result = 31 * result + unionOpenid.hashCode()
+        result = 31 * result + unionUserAccount.hashCode()
         return result
     }
 
@@ -86,26 +86,30 @@ public class User @ApiModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("username"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("username"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = username
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("avatar"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("avatar"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = avatar
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("isBot"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("isBot"), level = DeprecationLevel.ERROR)
     public operator fun component4(): Boolean = isBot
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("unionOpenid"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("unionOpenid"), level = DeprecationLevel.ERROR)
     public operator fun component5(): String? = unionOpenid
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("unionUserAccount"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("unionUserAccount"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component6(): String? = unionUserAccount
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         username: String = this.username,

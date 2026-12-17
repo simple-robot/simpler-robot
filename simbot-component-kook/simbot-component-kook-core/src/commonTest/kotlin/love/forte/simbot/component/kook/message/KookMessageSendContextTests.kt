@@ -38,31 +38,22 @@ import love.forte.simbot.interception.InterceptorManager
 import love.forte.simbot.kook.stdlib.BotConfiguration
 import love.forte.simbot.kook.stdlib.BotFactory
 import love.forte.simbot.kook.stdlib.Ticket
+import love.forte.simbot.message.At
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 
 class KookMessageSendContextTests {
     @Test
-    fun targetEqualityIncludesTargetType() {
-        val first = listOf(
-            KookMessageSendTarget.channel("id"),
-            KookMessageSendTarget.user("id"),
-            KookMessageSendTarget.chatCode("id"),
+    fun mentionsKeepKMarkdownSpelling() {
+        val users = listOf("abc")
+        val roles = listOf(42)
+        val metadata = toMessages(emptyList(), users, roles, isMentionAll = false, isMentionHere = false)
+        val parsed = toMessagesByKMarkdown(
+            "(met)abc(met)(rol)042(rol)", users, roles, isMentionAll = false, isMentionHere = false
         )
-        val second = listOf(
-            KookMessageSendTarget.channel("id"),
-            KookMessageSendTarget.user("id"),
-            KookMessageSendTarget.chatCode("id"),
-        )
-        assertEquals(3, first.toSet().size)
-        first.zip(second).forEach { (left, right) ->
-            assertEquals(left, right)
-            assertEquals(left.hashCode(), right.hashCode())
-            assertEquals(left.toString(), right.toString())
-        }
-        assertNotEquals(KookMessageSendTarget.channel("id"), KookMessageSendTarget.channel("other"))
+        assertEquals(listOf("(met)abc(met)", "(rol)42(rol)"), metadata.filterIsInstance<At>().map { it.originContent })
+        assertEquals(listOf("(met)abc(met)", "(rol)042(rol)"), parsed.filterIsInstance<At>().map { it.originContent })
     }
 
     @Test

@@ -60,11 +60,11 @@ public class MessageKeyboards internal constructor(public val content: Content) 
     override fun toString(): String = "MessageKeyboards(content=$content)"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
     public operator fun component1(): Content = content
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(content: Content = this.content): MessageKeyboards = MessageKeyboards(content)
     //endregion
 
@@ -86,11 +86,11 @@ public class MessageKeyboards internal constructor(public val content: Content) 
         override fun toString(): String = "Content(rows=$rows)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("rows"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("rows"), level = DeprecationLevel.ERROR)
         public operator fun component1(): List<ContentRow> = rows
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(rows: List<ContentRow> = this.rows): Content = Content(rows)
         //endregion
     }
@@ -113,11 +113,11 @@ public class MessageKeyboards internal constructor(public val content: Content) 
         override fun toString(): String = "ContentRow(buttons=$buttons)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttons"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttons"), level = DeprecationLevel.ERROR)
         public operator fun component1(): List<MessageKeyboardButton> = buttons
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             buttons: List<MessageKeyboardButton> = this.buttons,
         ): ContentRow = ContentRow(buttons)

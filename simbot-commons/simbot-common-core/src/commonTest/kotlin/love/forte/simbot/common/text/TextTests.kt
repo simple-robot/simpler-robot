@@ -33,7 +33,6 @@ import kotlin.test.assertEquals
  */
 class TextTests {
 
-    @OptIn(ExperimentalStdlibApi::class)
     @Test
     fun hexTest() {
         val text = "Hello".encodeToByteArray()

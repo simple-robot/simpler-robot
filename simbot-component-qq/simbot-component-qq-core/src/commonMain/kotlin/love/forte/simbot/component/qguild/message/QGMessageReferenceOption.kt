@@ -41,6 +41,8 @@ import love.forte.simbot.qguild.model.Message as QGSourceMessage
  *
  * @since 5.0
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class QGMessageReferenceOption private constructor(public val id: ID) : QGMessageReplyOption {
     companion {
         /**
@@ -51,7 +53,7 @@ public class QGMessageReferenceOption private constructor(public val id: ID) : Q
     }
 
     override fun equals(other: Any?): Boolean =
-        this === other || other is QGMessageReferenceOption && id == other.id
+        other is QGMessageReferenceOption && id == other.id
 
     override fun hashCode(): Int = id.hashCode()
 

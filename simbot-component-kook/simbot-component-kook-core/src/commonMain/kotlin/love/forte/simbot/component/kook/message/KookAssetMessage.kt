@@ -25,6 +25,7 @@ package love.forte.simbot.component.kook.message
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
 import love.forte.simbot.kook.api.asset.Asset
@@ -44,6 +45,8 @@ import kotlin.jvm.JvmSynthetic
  *
  */
 @Serializable
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class KookAssetMessage : KookMessageElement {
     /**
      * 创建的文件资源。
@@ -93,7 +96,9 @@ public sealed class KookAssetMessage : KookMessageElement {
  */
 @SerialName("kook.asset.std")
 @Serializable
-public data class KookAsset(
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class KookAsset(
     /**
      * 创建的文件资源。
      */
@@ -109,6 +114,32 @@ public data class KookAsset(
     override val type: Int
 ) : KookAssetMessage() {
     public constructor(asset: Asset, type: MessageType) : this(asset, type.type)
+
+    override fun equals(other: Any?): Boolean =
+        other is KookAsset && asset == other.asset && type == other.type
+
+    override fun hashCode(): Int = asset.hashCode() * 31 + type.hashCode()
+
+    override fun toString(): String = "KookAsset(asset=$asset, type=$type)"
+
+    /**
+     * 解构得到 [asset]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("asset"), DeprecationLevel.ERROR)
+    public operator fun component1(): Asset = asset
+
+    /**
+     * 解构得到 [type]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("type"), DeprecationLevel.ERROR)
+    public operator fun component2(): Int = type
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(asset: Asset = this.asset, type: Int = this.type): KookAsset = KookAsset(asset, type)
 }
 
 
@@ -118,7 +149,9 @@ public data class KookAsset(
  */
 @SerialName("kook.asset.img")
 @Serializable
-public data class KookAssetImage(override val asset: Asset) : KookAssetMessage(), RemoteUrlAwareImage {
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class KookAssetImage(override val asset: Asset) : KookAssetMessage(), RemoteUrlAwareImage {
     override val type: Int
         get() = MessageType.IMAGE.type
 
@@ -136,6 +169,24 @@ public data class KookAssetImage(override val asset: Asset) : KookAssetMessage()
 
     @JvmSynthetic
     override suspend fun url(): String = assetUrl
+
+    override fun equals(other: Any?): Boolean =
+        other is KookAssetImage && asset == other.asset
+
+    override fun hashCode(): Int = asset.hashCode()
+
+    override fun toString(): String = "KookAssetImage(asset=$asset)"
+
+    /**
+     * 解构得到 [asset]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("asset"), DeprecationLevel.ERROR)
+    public operator fun component1(): Asset = asset
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(asset: Asset = this.asset): KookAssetImage = KookAssetImage(asset)
 }
-
-

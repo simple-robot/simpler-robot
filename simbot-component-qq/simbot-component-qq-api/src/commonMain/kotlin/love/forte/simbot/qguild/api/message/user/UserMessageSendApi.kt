@@ -197,8 +197,10 @@ public class UserMessageSendApi private constructor(
  * @property timestamp 消息发送时间。
  * @property extInfo 消息的扩展信息。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
 @Serializable
-public value class UserMessageSendResult internal constructor(
+public class UserMessageSendResult internal constructor(
     public val id: String,
     public val timestamp: String,
     @SerialName("ext_info")
@@ -211,37 +213,36 @@ public value class UserMessageSendResult internal constructor(
      * @since 5.0
      */
     @ApiModel
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     @Serializable
     public class ExtInfo private constructor(
         @SerialName("ref_idx")
         public val refIdx: String? = null,
     ) {
-        /**
-         * 按引用索引比较扩展信息。
-         */
         override fun equals(other: Any?): Boolean = other is ExtInfo && refIdx == other.refIdx
 
-        /**
-         * 返回引用索引的哈希值。
-         */
         override fun hashCode(): Int = refIdx.hashCode()
 
-        /**
-         * 返回包含引用索引的文本表示。
-         */
         override fun toString(): String = "ExtInfo(refIdx=$refIdx)"
     }
 
+    override fun equals(other: Any?): Boolean =
+        other is UserMessageSendResult && id == other.id && timestamp == other.timestamp && extInfo == other.extInfo
+
+    override fun hashCode(): Int = 31 * (31 * id.hashCode() + timestamp.hashCode()) + extInfo.hashCode()
+
+    override fun toString(): String = "UserMessageSendResult(id=$id, timestamp=$timestamp, extInfo=$extInfo)"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = timestamp
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         timestamp: String = this.timestamp,

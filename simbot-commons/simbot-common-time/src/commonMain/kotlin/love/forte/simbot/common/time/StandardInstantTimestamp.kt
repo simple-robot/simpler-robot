@@ -31,6 +31,8 @@ import kotlin.time.Instant
  * @author ForteScarlet
  * @since 5.0
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class StandardInstantTimestamp(private val instant: Instant) : Timestamp {
     override val milliseconds: Long
         get() = instant.toEpochMilliseconds()

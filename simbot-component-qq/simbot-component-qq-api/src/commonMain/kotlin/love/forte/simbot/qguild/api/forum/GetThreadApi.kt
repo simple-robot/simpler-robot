@@ -79,10 +79,10 @@ public class ThreadInfoResult @ApiModelConstructor public constructor(public val
 
     override fun toString(): String = "ThreadInfoResult(thread=$thread)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("thread"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("thread"), level = DeprecationLevel.ERROR)
     public operator fun component1(): Thread = thread
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(thread: Thread = this.thread): ThreadInfoResult = ThreadInfoResult(thread)
 }

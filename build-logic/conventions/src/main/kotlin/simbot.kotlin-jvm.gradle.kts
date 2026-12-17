@@ -28,11 +28,9 @@ plugins {
 kotlin {
     explicitApi()
     compilerOptions {
-        // TODO -Xcompanion-blocks
-        // TODO -Xcompanion-blocks-and-extensions
-        freeCompilerArgs.addAll(
-            "-Xcompanion-blocks",
-            "-Xfull-value-classes"
-        )
+        freeCompilerArgs.add("-Xcompanion-blocks")
+
+        // TODO Full Value Classes 会使产物带有预发布标记，限制下游编译。待该限制解除后恢复以下配置。
+        // freeCompilerArgs.add("-Xfull-value-classes")
     }
 }

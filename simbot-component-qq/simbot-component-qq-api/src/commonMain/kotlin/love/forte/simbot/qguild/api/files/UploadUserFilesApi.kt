@@ -213,17 +213,25 @@ public class UploadUserFilesApi private constructor(
         override fun toString(): String = "Body(fileType=$fileType, url=$url, srvSendMsg=$srvSendMsg)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileType"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("fileType"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): Int = fileType
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
         public operator fun component2(): String = url
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("srvSendMsg"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("srvSendMsg"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component3(): Boolean = srvSendMsg
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             fileType: Int = this.fileType,
             url: String = this.url,

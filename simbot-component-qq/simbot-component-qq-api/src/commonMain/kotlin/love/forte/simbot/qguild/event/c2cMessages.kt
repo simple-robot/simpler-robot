@@ -124,8 +124,10 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      * `{"content_type": "", "filename": "", "height": "", "width": "", "size": "", "url": ""}`
      *
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
     @Serializable
-    public value class Data internal constructor(
+    public class Data internal constructor(
         public val id: String,
         public val author: Author,
         public val content: String,
@@ -180,24 +182,31 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
             messageScene = null,
         )
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = id
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"), level = DeprecationLevel.ERROR)
         public operator fun component2(): Author = author
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
         public operator fun component3(): String = content
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("timestamp"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component4(): String = timestamp
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("attachments"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("attachments"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component5(): List<Message.Attachment> = attachments
 
-        // 旧 data class 的 copy 签名只包含原五项，并保留新增字段当前值。
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             id: String = this.id,
             author: Author = this.author,
@@ -215,6 +224,37 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
             arkData = arkData,
             messageElements = messageElements,
         )
+
+        override fun equals(other: Any?): Boolean =
+            other is Data &&
+                id == other.id &&
+                author == other.author &&
+                content == other.content &&
+                timestamp == other.timestamp &&
+                attachments == other.attachments &&
+                messageType == other.messageType &&
+                messageScene == other.messageScene &&
+                arkData == other.arkData &&
+                messageElements == other.messageElements
+
+        override fun hashCode(): Int {
+            var result = id.hashCode()
+            result = 31 * result + author.hashCode()
+            result = 31 * result + content.hashCode()
+            result = 31 * result + timestamp.hashCode()
+            result = 31 * result + attachments.hashCode()
+            result = 31 * result + messageType.hashCode()
+            result = 31 * result + messageScene.hashCode()
+            result = 31 * result + arkData.hashCode()
+            result = 31 * result + messageElements.hashCode()
+            return result
+        }
+
+        override fun toString(): String {
+            return "Data(id=$id, author=$author, content=$content, timestamp=$timestamp, " +
+                "attachments=$attachments, messageType=$messageType, messageScene=$messageScene, " +
+                "arkData=$arkData, messageElements=$messageElements)"
+        }
     }
 
     /**
@@ -226,15 +266,37 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      * @property fields 卡片的扩展字段，内容随卡片类型变化。
      * @since 5.0
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
     @Serializable
-    public value class ArkData @EventModelConstructor internal constructor(
+    public class ArkData @EventModelConstructor internal constructor(
         public val prompt: String? = null,
         @SerialName("ark_type")
         public val arkType: String? = null,
         @SerialName("ark_name")
         public val arkName: String? = null,
         public val fields: JsonObject? = null,
-    )
+    ) {
+        override fun equals(other: Any?): Boolean =
+            other is ArkData &&
+                prompt == other.prompt &&
+                arkType == other.arkType &&
+                arkName == other.arkName &&
+                fields == other.fields
+
+        override fun hashCode(): Int {
+            var result = prompt.hashCode()
+            result = 31 * result + arkType.hashCode()
+            result = 31 * result + arkName.hashCode()
+            result = 31 * result + fields.hashCode()
+            return result
+        }
+
+        override fun toString(): String {
+            return "ArkData(prompt=$prompt, arkType=$arkType, " +
+                "arkName=$arkName, fields=$fields)"
+        }
+    }
 
     /**
      * 单聊消息中的一个元素，可以包含子元素。
@@ -247,8 +309,10 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      * @property messageElements 元素中的子消息，按上游顺序排列。
      * @since 5.0
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
     @Serializable
-    public value class MsgElement @EventModelConstructor internal constructor(
+    public class MsgElement @EventModelConstructor internal constructor(
         @SerialName("msg_idx")
         public val messageIndex: String? = null,
         @SerialName("message_type")
@@ -260,7 +324,31 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
         public val arkData: ArkData? = null,
         @SerialName("msg_elements")
         public val messageElements: List<MsgElement> = emptyList(),
-    )
+    ) {
+        override fun equals(other: Any?): Boolean =
+            other is MsgElement &&
+                messageIndex == other.messageIndex &&
+                messageType == other.messageType &&
+                content == other.content &&
+                attachments == other.attachments &&
+                arkData == other.arkData &&
+                messageElements == other.messageElements
+
+        override fun hashCode(): Int {
+            var result = messageIndex.hashCode()
+            result = 31 * result + messageType.hashCode()
+            result = 31 * result + content.hashCode()
+            result = 31 * result + attachments.hashCode()
+            result = 31 * result + arkData.hashCode()
+            result = 31 * result + messageElements.hashCode()
+            return result
+        }
+
+        override fun toString(): String {
+            return "MsgElement(messageIndex=$messageIndex, messageType=$messageType, content=$content, " +
+                "attachments=$attachments, arkData=$arkData, messageElements=$messageElements)"
+        }
+    }
 
     /**
      * C2C 消息的场景信息。
@@ -277,8 +365,10 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      *
      * @since 5.0
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
     @Serializable
-    public value class MessageScene @EventModelConstructor internal constructor(
+    public class MessageScene @EventModelConstructor internal constructor(
         public val source: String? = null,
         public val ext: List<String> = emptyList(),
     ) {
@@ -325,6 +415,19 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
             }
             return result
         }
+
+        override fun equals(other: Any?): Boolean =
+            other is MessageScene && source == other.source && ext == other.ext
+
+        override fun hashCode(): Int {
+            var result = source.hashCode()
+            result = 31 * result + ext.hashCode()
+            return result
+        }
+
+        override fun toString(): String {
+            return "MessageScene(source=$source, ext=$ext)"
+        }
     }
 
     /**
@@ -332,8 +435,10 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
      *
      * @property userOpenid 用于单聊寻址的用户 OpenID。
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
     @Serializable
-    public value class Author internal constructor(
+    public class Author internal constructor(
         @SerialName("user_openid")
         public val userOpenid: String,
         /**
@@ -363,16 +468,43 @@ public data class C2CMessageCreate @EventModelConstructor constructor(
         @SerialName("union_openid")
         public val unionOpenid: String? = null,
     ) {
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userOpenid"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("userOpenid"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): String = userOpenid
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(userOpenid: String = this.userOpenid): Author {
             // 资料随原身份绑定，换 OpenID 时只保留新的标识。
             if (userOpenid != this.userOpenid) return Author(userOpenid)
 
             return Author(userOpenid, id, username, avatar, bot, unionOpenid)
         }
+
+        override fun equals(other: Any?): Boolean =
+            other is Author &&
+                userOpenid == other.userOpenid &&
+                id == other.id &&
+                username == other.username &&
+                avatar == other.avatar &&
+                bot == other.bot &&
+                unionOpenid == other.unionOpenid
+
+        override fun hashCode(): Int {
+            var result = userOpenid.hashCode()
+            result = 31 * result + id.hashCode()
+            result = 31 * result + username.hashCode()
+            result = 31 * result + avatar.hashCode()
+            result = 31 * result + bot.hashCode()
+            result = 31 * result + unionOpenid.hashCode()
+            return result
+        }
+
+        override fun toString(): String =
+            "Author(userOpenid=$userOpenid, id=$id, username=$username, avatar=$avatar, bot=$bot, " +
+                "unionOpenid=$unionOpenid)"
     }
 }
 
@@ -506,26 +638,38 @@ public data class GroupAtMessageCreate(
         override val groupOpenid: String,
         override val attachments: List<Message.Attachment> = emptyList(),
     ) : GroupMessageData {
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = id
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"), level = DeprecationLevel.ERROR)
         public operator fun component2(): Author = author
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
         public operator fun component3(): String = content
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("timestamp"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component4(): String = timestamp
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("groupOpenid"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("groupOpenid"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component5(): String = groupOpenid
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("attachments"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("attachments"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component6(): List<Message.Attachment> = attachments
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             id: String = this.id,
             author: Author = this.author,
@@ -620,17 +764,25 @@ public data class GroupAtMessageCreate(
             id = ""
         )
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("memberOpenid"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("memberOpenid"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): String = memberOpenid
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("memberRole"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("memberRole"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): GroupMessageAuthorRole = memberRole
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("bot"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("bot"), level = DeprecationLevel.ERROR)
         public operator fun component3(): Boolean = bot
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             memberOpenid: String = this.memberOpenid,
             memberRole: GroupMessageAuthorRole = this.memberRole,
@@ -729,26 +881,38 @@ public data class GroupMessageCreate(
         override val groupOpenid: String,
         override val attachments: List<Message.Attachment> = emptyList(),
     ) : GroupMessageData {
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = id
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"), level = DeprecationLevel.ERROR)
         public operator fun component2(): Author = author
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
         public operator fun component3(): String = content
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("timestamp"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component4(): String = timestamp
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("groupOpenid"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("groupOpenid"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component5(): String = groupOpenid
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("attachments"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("attachments"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component6(): List<Message.Attachment> = attachments
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             id: String = this.id,
             author: Author = this.author,
@@ -843,17 +1007,25 @@ public data class GroupMessageCreate(
             id = ""
         )
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("memberOpenid"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("memberOpenid"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): String = memberOpenid
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("memberRole"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("memberRole"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): GroupMessageAuthorRole = memberRole
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("bot"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("bot"), level = DeprecationLevel.ERROR)
         public operator fun component3(): Boolean = bot
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             memberOpenid: String = this.memberOpenid,
             memberRole: GroupMessageAuthorRole = this.memberRole,

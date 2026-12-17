@@ -228,6 +228,11 @@ import kotlin.uuid.Uuid
  * // size: 1, values: {1=also value 1}
  * ```
  *
+ * ## Value Class
+ *
+ * Kotlin 2.5 之后，Kotlin 提供了 Full Value Class 的特性。
+ * [ID] 本身符合其特征与语义：一个表示值、类型本身无身份特征的类型。并会在未来变更为 value class。
+ *
  * @author ForteScarlet
  */
 @WillBecomeValue

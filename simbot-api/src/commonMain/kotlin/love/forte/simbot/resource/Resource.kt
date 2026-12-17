@@ -195,21 +195,10 @@ public interface StringResource : StringReadableResource {
 public fun String.toStringResource(): StringResource = StringResourceImpl(this)
 
 
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private data class StringResourceImpl(private val string: String) : StringResource {
     override fun string(): String = string
     override fun data(): ByteArray = string().encodeToByteArray()
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is StringResourceImpl) return false
-
-        if (string != other.string) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        return string.hashCode()
-    }
-
     override fun toString(): String = "StringResource(string=\"$string\")"
 }

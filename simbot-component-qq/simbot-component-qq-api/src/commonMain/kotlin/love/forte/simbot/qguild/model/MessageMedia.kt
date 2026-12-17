@@ -66,7 +66,7 @@ public class MessageMedia @ApiModelConstructor constructor(
         var result = fileUuid.hashCode()
         result = 31 * result + fileInfo.hashCode()
         result = 31 * result + ttl
-        result = 31 * result + (id?.hashCode() ?: 0)
+        result = 31 * result + id.hashCode()
         return result
     }
 
@@ -75,20 +75,20 @@ public class MessageMedia @ApiModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileUuid"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileUuid"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = fileUuid
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileInfo"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileInfo"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = fileInfo
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ttl"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ttl"), level = DeprecationLevel.ERROR)
     public operator fun component3(): Int = ttl
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component4(): String? = id
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         fileUuid: String = this.fileUuid,
         fileInfo: String = this.fileInfo,
@@ -122,11 +122,11 @@ public class SendMessageMedia @ApiModelConstructor constructor(
     override fun toString(): String = "SendMessageMedia(fileInfo='$fileInfo')"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileInfo"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fileInfo"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = fileInfo
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(fileInfo: String = this.fileInfo): SendMessageMedia = SendMessageMedia(fileInfo)
     //endregion
 }

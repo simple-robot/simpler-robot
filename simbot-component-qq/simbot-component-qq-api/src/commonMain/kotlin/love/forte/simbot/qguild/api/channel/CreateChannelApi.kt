@@ -148,35 +148,59 @@ public class CreateChannelApi private constructor(
                 "speakPermission=$speakPermission, " +
                 "applicationId=$applicationId)"
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = name
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("type"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("type"), level = DeprecationLevel.ERROR)
         public operator fun component2(): ChannelType = type
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("subType"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("subType"), level = DeprecationLevel.ERROR)
         public operator fun component3(): ChannelSubType = subType
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("position"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("position"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component4(): Int = position
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("parentId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("parentId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component5(): String = parentId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("privateType"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("privateType"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component6(): PrivateType = privateType
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("privateUserIds"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("privateUserIds"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component7(): List<String> = privateUserIds
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("speakPermission"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("speakPermission"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component8(): SpeakPermission = speakPermission
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("applicationId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("applicationId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component9(): String? = applicationId
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             name: String = this.name,
             type: ChannelType = this.type,

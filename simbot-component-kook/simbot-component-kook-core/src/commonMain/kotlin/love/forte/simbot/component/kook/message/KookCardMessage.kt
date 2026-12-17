@@ -25,6 +25,7 @@ package love.forte.simbot.component.kook.message
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.annotations.ExperimentalSimbotAPI
 import love.forte.simbot.component.kook.message.KookCardMessage.Companion.asMessage
 import love.forte.simbot.kook.objects.card.Card
@@ -41,7 +42,28 @@ import love.forte.simbot.kook.objects.card.CardMessage as KkCardMessage
 @ExperimentalSimbotAPI
 @SerialName("kook.card")
 @Serializable
-public data class KookCardMessage(public val cards: KkCardMessage) : KookMessageElement {
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class KookCardMessage(public val cards: KkCardMessage) : KookMessageElement {
+    override fun equals(other: Any?): Boolean =
+        other is KookCardMessage && cards == other.cards
+
+    override fun hashCode(): Int = cards.hashCode()
+
+    override fun toString(): String = "KookCardMessage(cards=$cards)"
+
+    /**
+     * 解构得到 [cards]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("cards"), DeprecationLevel.ERROR)
+    public operator fun component1(): KkCardMessage = cards
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(cards: KkCardMessage = this.cards): KookCardMessage = KookCardMessage(cards)
 
     public companion object {
         /**

@@ -38,6 +38,8 @@ public interface SimplePlugin : Plugin {
     }
 }
 
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private data class PluginKey(override val name: String) : SimplePlugin.Key
 
 private data class SimplePluginImpl<CONF>(override val key: SimplePlugin.Key, val configuration: CONF) : SimplePlugin
@@ -72,7 +74,4 @@ public inline fun createPlugin(
     name: String,
     crossinline creator: PluginConfigureContext.(Unit) -> Unit
 ): PluginFactory<Plugin, Unit> = createPlugin(name, { }, creator)
-
-
-
 

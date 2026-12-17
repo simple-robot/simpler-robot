@@ -41,6 +41,8 @@ private const val NANOS_PER_SECOND = 1_000_000_000L
  *
  * @see Timestamp
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class NSDateTimestamp(public val date: NSDate) : Timestamp {
     /**
      * 得到 [date] 对应的 epoch 毫秒时间戳。

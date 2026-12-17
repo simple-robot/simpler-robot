@@ -50,7 +50,6 @@ class C2CMessageCreateTests {
     }
 
     @Test
-    @Suppress("DEPRECATION")
     fun c2cMessageCreateRetainsAuthorAndNestedElements() {
         val raw = """
             {
@@ -91,8 +90,6 @@ class C2CMessageCreateTests {
         assertEquals("https://example.test/avatar", author.avatar)
         assertEquals(false, author.bot)
         assertEquals("union-id", author.unionOpenid)
-        assertEquals("union-id", author.copy().unionOpenid)
-        assertNull(author.copy(userOpenid = "new-user").unionOpenid)
 
         val scene = assertNotNull(data.messageScene)
         assertEquals("current==", scene.messageIndex)
@@ -113,10 +110,6 @@ class C2CMessageCreateTests {
         assertEquals(200, child.messageType?.value)
         assertEquals("Nested text", child.attachments.single().asrReferText)
         assertEquals(JsonPrimitive(true), child.arkData?.fields?.get("available"))
-
-        val copy = data.copy()
-        assertEquals(card, copy.arkData)
-        assertEquals(listOf(quote), copy.messageElements)
     }
 
     @Test

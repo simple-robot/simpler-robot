@@ -25,6 +25,7 @@ package love.forte.simbot.bot.configuration
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 
 
 /**
@@ -32,6 +33,8 @@ import kotlinx.serialization.Serializable
  *
  * @author ForteScarlet
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 public sealed class ProxyConfiguration {
     /**
@@ -42,21 +45,69 @@ public sealed class ProxyConfiguration {
     /**
      * Http 代理
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     @Serializable
     @SerialName("http")
-    public data class Http(val url: String) : ProxyConfiguration() {
+    public class Http(public val url: String) : ProxyConfiguration() {
         override val value: ProxyValue.Http
             get() = ProxyValue.Http(url)
+
+        override fun equals(other: Any?): Boolean = other is Http && url == other.url
+
+        override fun hashCode(): Int = url.hashCode()
+
+        override fun toString(): String = "Http(url=$url)"
+
+        /**
+         * 解构得到 [url]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
+        public operator fun component1(): String = url
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(url: String = this.url): Http = Http(url)
     }
 
     /**
      * socks 代理
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     @Serializable
     @SerialName("socks")
-    public data class Socks(val host: String, val port: Int) : ProxyConfiguration() {
+    public class Socks(public val host: String, public val port: Int) : ProxyConfiguration() {
         override val value: ProxyValue.Socks
             get() = ProxyValue.Socks(host, port)
+
+        override fun equals(other: Any?): Boolean = other is Socks && host == other.host && port == other.port
+
+        override fun hashCode(): Int = 31 * host.hashCode() + port.hashCode()
+
+        override fun toString(): String = "Socks(host=$host, port=$port)"
+
+        /**
+         * 解构得到 [host]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("host"), level = DeprecationLevel.ERROR)
+        public operator fun component1(): String = host
+
+        /**
+         * 解构得到 [port]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("port"), level = DeprecationLevel.ERROR)
+        public operator fun component2(): Int = port
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(host: String = this.host, port: Int = this.port): Socks = Socks(host, port)
     }
 }
 
@@ -66,14 +117,64 @@ public sealed class ProxyConfiguration {
  *
  * @see ProxyConfiguration
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class ProxyValue {
     /**
      * HTTP proxy
      */
-    public data class Http(val url: String) : ProxyValue()
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    public class Http(public val url: String) : ProxyValue() {
+        override fun equals(other: Any?): Boolean = other is Http && url == other.url
+
+        override fun hashCode(): Int = url.hashCode()
+
+        override fun toString(): String = "Http(url=$url)"
+
+        /**
+         * 解构得到 [url]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
+        public operator fun component1(): String = url
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(url: String = this.url): Http = Http(url)
+    }
 
     /**
      * socks proxy.
      */
-    public data class Socks(val host: String, val port: Int) : ProxyValue()
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    public class Socks(public val host: String, public val port: Int) : ProxyValue() {
+        override fun equals(other: Any?): Boolean = other is Socks && host == other.host && port == other.port
+
+        override fun hashCode(): Int = 31 * host.hashCode() + port.hashCode()
+
+        override fun toString(): String = "Socks(host=$host, port=$port)"
+
+        /**
+         * 解构得到 [host]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("host"), level = DeprecationLevel.ERROR)
+        public operator fun component1(): String = host
+
+        /**
+         * 解构得到 [port]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("port"), level = DeprecationLevel.ERROR)
+        public operator fun component2(): Int = port
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(host: String = this.host, port: Int = this.port): Socks = Socks(host, port)
+    }
 }

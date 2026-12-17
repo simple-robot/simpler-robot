@@ -26,6 +26,7 @@ package love.forte.simbot.component.qguild.message
 import kotlinx.serialization.Serializable
 import love.forte.simbot.message.Messages
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.model.Message
 import love.forte.simbot.qguild.model.Message.Markdown.Param
 import love.forte.simbot.qguild.model.Message.Markdown.Params
@@ -39,9 +40,35 @@ import kotlin.jvm.JvmStatic
  * @author ForteScarlet
  */
 @Serializable
-public data class QGMarkdown internal constructor(
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGMarkdown internal constructor(
     public val markdown: Message.Markdown
 ) : QGMessageElement {
+    override fun equals(other: Any?): Boolean =
+        other is QGMarkdown && markdown == other.markdown
+
+    override fun hashCode(): Int = markdown.hashCode()
+
+    override fun toString(): String = "QGMarkdown(markdown=$markdown)"
+
+    /**
+     * 兼容旧版解构，返回 [markdown]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("markdown"), DeprecationLevel.ERROR)
+    public operator fun component1(): Message.Markdown = markdown
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGMarkdown(markdown)", "love.forte.simbot.component.qguild.message.QGMarkdown"),
+        level = DeprecationLevel.ERROR
+    )
+    internal fun copy(markdown: Message.Markdown = this.markdown): QGMarkdown =
+        QGMarkdown(markdown)
+
     public companion object {
         /**
          * 使用 [markdown] 直接包装构建。

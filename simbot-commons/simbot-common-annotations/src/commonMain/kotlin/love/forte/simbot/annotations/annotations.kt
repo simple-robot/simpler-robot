@@ -106,3 +106,14 @@ public annotation class ExperimentalReactiveBridgingApi
 @RequiresOptIn(message = "一个设计为仅供 JS 用户使用的API")
 @MustBeDocumented
 public annotation class Api4Js
+
+/**
+ * 原数据类保留的二进制兼容接口所用的废弃提示。
+ */
+public object DataClassCompatibilities {
+    /**
+     * 用于原数据类的解构函数和复制函数。
+     */
+    public const val DEPRECATED_MESSAGE: String =
+        "此类型已改为普通类，原 data class 的生成函数仅用于二进制兼容。"
+}

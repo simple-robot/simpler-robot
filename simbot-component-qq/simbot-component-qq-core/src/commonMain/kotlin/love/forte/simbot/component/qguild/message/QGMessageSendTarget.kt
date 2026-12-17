@@ -30,6 +30,8 @@ import love.forte.simbot.common.id.ID
  *
  * @since 5.0
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class QGMessageSendTarget {
     /**
      * 目标的标识。对于 [Member]，这是成员 ID。
@@ -40,6 +42,7 @@ public sealed class QGMessageSendTarget {
      * 文字子频道目标。
      * @property id 子频道 ID。
      */
+    @WillBecomeValue
     public class Channel(override val id: ID) : QGMessageSendTarget() {
         override fun equals(other: Any?): Boolean = other is Channel && id == other.id
 
@@ -52,6 +55,7 @@ public sealed class QGMessageSendTarget {
      * 已创建的频道私信会话目标。
      * @property id 私信会话 ID。
      */
+    @WillBecomeValue
     public class Dms(override val id: ID) : QGMessageSendTarget() {
         override fun equals(other: Any?): Boolean = other is Dms && id == other.id
 
@@ -64,6 +68,7 @@ public sealed class QGMessageSendTarget {
      * QQ 群目标。
      * @property id 群 openid。
      */
+    @WillBecomeValue
     public class Group(override val id: ID) : QGMessageSendTarget() {
         override fun equals(other: Any?): Boolean = other is Group && id == other.id
 
@@ -76,6 +81,7 @@ public sealed class QGMessageSendTarget {
      * QQ 用户私信目标。
      * @property id 用户 openid。
      */
+    @WillBecomeValue
     public class User(override val id: ID) : QGMessageSendTarget() {
         override fun equals(other: Any?): Boolean = other is User && id == other.id
 
@@ -89,6 +95,7 @@ public sealed class QGMessageSendTarget {
      * @property guildId 成员所属的频道 ID。
      * @property memberId 频道成员 ID。
      */
+    @WillBecomeValue
     public class Member(public val guildId: ID, public val memberId: ID) : QGMessageSendTarget() {
         override val id: ID get() = memberId
 

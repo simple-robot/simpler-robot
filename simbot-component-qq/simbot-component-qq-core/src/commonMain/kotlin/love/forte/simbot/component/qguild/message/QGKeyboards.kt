@@ -27,6 +27,7 @@ import kotlinx.serialization.Serializable
 import love.forte.simbot.logger.LoggerFactory
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.Messages
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.model.MessageKeyboardButton
 import love.forte.simbot.qguild.model.MessageKeyboards
 import love.forte.simbot.qguild.model.MessageKeyboardsBuilder
@@ -52,7 +53,33 @@ import kotlin.jvm.JvmStatic
  * @author ForteScarlet
  */
 @Serializable
-public data class QGKeyboards internal constructor(public val keyboards: MessageKeyboards) : QGMessageElement {
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGKeyboards internal constructor(public val keyboards: MessageKeyboards) : QGMessageElement {
+    override fun equals(other: Any?): Boolean =
+        other is QGKeyboards && keyboards == other.keyboards
+
+    override fun hashCode(): Int = keyboards.hashCode()
+
+    override fun toString(): String = "QGKeyboards(keyboards=$keyboards)"
+
+    /**
+     * 兼容旧版解构，返回 [keyboards]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("keyboards"), DeprecationLevel.ERROR)
+    public operator fun component1(): MessageKeyboards = keyboards
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGKeyboards(keyboards)", "love.forte.simbot.component.qguild.message.QGKeyboards"),
+        level = DeprecationLevel.ERROR
+    )
+    internal fun copy(keyboards: MessageKeyboards = this.keyboards): QGKeyboards =
+        QGKeyboards(keyboards)
+
     public companion object {
         /**
          * 使用 [keyboards] 直接包装构建。

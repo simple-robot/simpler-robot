@@ -127,17 +127,25 @@ public class DemandApiPermissionApi private constructor(
 
         override fun toString(): String = "Body(channelId=$channelId, apiIdentify=$apiIdentify, desc=$desc)"
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("channelId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): String = channelId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("apiIdentify"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("apiIdentify"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): ApiPermissionDemandIdentify = apiIdentify
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("desc"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("desc"), level = DeprecationLevel.ERROR)
         public operator fun component3(): String = desc
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             channelId: String = this.channelId,
             apiIdentify: ApiPermissionDemandIdentify = this.apiIdentify,

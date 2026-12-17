@@ -136,10 +136,10 @@ public class MessageAuditedId @ApiModelConstructor public constructor(
 
     override fun toString(): String = "MessageAuditedId(auditId=$auditId)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("auditId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("auditId"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = auditId
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(auditId: String = this.auditId): MessageAuditedId = MessageAuditedId(auditId)
 }

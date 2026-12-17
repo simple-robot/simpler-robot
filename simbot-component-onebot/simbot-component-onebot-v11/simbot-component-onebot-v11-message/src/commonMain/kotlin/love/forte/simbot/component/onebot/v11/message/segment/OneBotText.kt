@@ -25,6 +25,7 @@ package love.forte.simbot.component.onebot.v11.message.segment
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.message.PlainText
 import love.forte.simbot.message.Text
 import kotlin.jvm.JvmStatic
@@ -59,10 +60,32 @@ public class OneBotText private constructor(override val data: Data) :
 
     @Serializable
     @SerialName("ob11.segment.text")
-    public data class Element(override val segment: OneBotText) :
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    public class Element(override val segment: OneBotText) :
         OneBotMessageSegmentElement(), PlainText {
         override val text: String
             get() = segment.data.text
+
+        override fun equals(other: Any?): Boolean =
+            other is Element && segment == other.segment
+
+        override fun hashCode(): Int = segment.hashCode()
+
+        override fun toString(): String = "Element(segment=$segment)"
+
+        /**
+         * 解构得到 [segment]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("segment"), DeprecationLevel.ERROR)
+        public operator fun component1(): OneBotText = segment
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(segment: OneBotText = this.segment): Element = Element(segment)
     }
 
     override fun equals(other: Any?): Boolean {

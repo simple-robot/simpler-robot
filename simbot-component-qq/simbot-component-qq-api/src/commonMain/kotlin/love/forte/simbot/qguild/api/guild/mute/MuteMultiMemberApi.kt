@@ -124,10 +124,10 @@ public class MultiMuteResult @ApiModelConstructor public constructor(
 
     override fun toString(): String = "MultiMuteResult(userIds=$userIds)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userIds"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userIds"), level = DeprecationLevel.ERROR)
     public operator fun component1(): List<String> = userIds
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(userIds: List<String> = this.userIds): MultiMuteResult = MultiMuteResult(userIds)
 }
