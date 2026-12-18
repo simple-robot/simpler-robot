@@ -23,273 +23,216 @@
 
 package love.forte.simbot.common.collection
 
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlin.concurrent.AtomicReference
+
+/**
+ * 写入和快照重建共用的一把锁。读取已发布的快照无需加锁，旧迭代器可继续遍历原有元素。
+ * 每次重建都使用新列表，提交删除时可通过引用判断快照是否仍然有效。
+ */
+private class QueueState<T> : SynchronizedObject() {
+    private val cached = AtomicReference<List<T>?>(emptyList())
+
+    fun invalidate() {
+        if (cached.value != null) cached.value = null
+    }
+
+    inline fun snapshot(copy: () -> List<T>): List<T> =
+        cached.value ?: synchronized(this) {
+            cached.value ?: copy().also { cached.value = it }
+        }
+
+    fun isCurrent(snapshot: List<T>): Boolean = cached.value === snapshot
+
+    // 用户提交的 predicate 在锁外执行。期间有写入时，旧下标不能再用于当前队列。
+    inline fun commit(snapshot: List<T>, apply: () -> Unit): Boolean = synchronized(this) {
+        if (!isCurrent(snapshot)) {
+            false
+        } else {
+            apply()
+            invalidate()
+            true
+        }
+    }
+}
+
+/**
+ * 首次匹配后再分配标记，每轮对同一位置只判断一次。
+ */
+private fun <T> List<T>.removals(predicate: (T) -> Boolean, range: IntRange = indices): BooleanArray? {
+    val first = range.firstOrNull { predicate(this[it]) } ?: return null
+    val removed = BooleanArray(range.last - range.first + 1)
+    removed[first - range.first] = true
+    for (i in first + 1..range.last) removed[i - range.first] = predicate(this[i])
+    return removed
+}
 
 @ExperimentalSimbotCollectionApi
 internal class ConcurrentQueueImpl<T> : ConcurrentQueue<T> {
-    private val listRef: AtomicReference<List<T>> = AtomicReference(emptyList())
+    private val state = QueueState<T>()
+    private val values = ArrayList<T>()
 
     override val size: Int
-        get() = listRef.value.size
+        get() = synchronized(state) { values.size }
 
-    override fun isEmpty(): Boolean =
-        listRef.value.isEmpty()
+    override fun isEmpty(): Boolean = size == 0
 
     override fun add(value: T) {
-        listRef.update { old ->
-            when (old.size) {
-                0 -> listOf(value)
-                else -> old + value
-            }
+        synchronized(state) {
+            values.add(value)
+            state.invalidate()
         }
     }
 
     override fun remove(value: T) {
-        listRef.update { old ->
-            when (old.size) {
-                // nothing to remove
-                0 -> return
-                // only one element
-                1 -> if (old.first() == value) emptyList() else old
-                else -> old - value
-            }
+        synchronized(state) {
+            if (values.remove(value)) state.invalidate()
         }
     }
 
     override fun removeIf(predicate: (T) -> Boolean) {
-        listRef.update { old ->
-            old.filterNot(predicate)
+        while (true) {
+            val snapshot = snapshot()
+            val removed = snapshot.removals(predicate) ?: return
+            val done = state.commit(snapshot) {
+                var index = 0
+                values.removeAll { removed[index++] }
+            }
+            if (done) return
         }
     }
 
     override fun clear() {
-        listRef.update { emptyList() }
-    }
-
-    override fun iterator(): Iterator<T> = listRef.value.iterator()
-
-    override fun toString(): String = listRef.value.toString()
-}
-
-@ExperimentalSimbotCollectionApi
-internal class PriorityConcurrentQueueImpl<T> : PriorityConcurrentQueue<T> {
-    private data class ListWithPriority<T>(
-        val priority: Int,
-        val list: AtomicReference<List<T>>
-    )
-
-    private val lists = AtomicReference<List<ListWithPriority<T>>>(emptyList())
-
-    override val size: Int
-        get() = lists.value.sumOf { it.list.value.size }
-
-    override fun isEmpty(priority: Int): Boolean =
-        lists.value.find { it.priority == priority }?.list?.value?.isEmpty()
-            ?: true
-
-    override fun isEmpty(): Boolean = lists.value.all { it.list.value.isEmpty() }
-
-
-    private fun findByPriority(priority: Int): ListWithPriority<T>? =
-        lists.value.find { it.priority == priority }
-
-    override fun add(priority: Int, value: T) {
-        do {
-            val found = findByPriority(priority)
-
-            val compared = if (found != null) {
-                val foundList = found.list
-                val expected = foundList.value
-                val newValue = expected + value
-                foundList.compareAndSet(expected, newValue)
-            } else {
-                val listValue = lists.value
-                val addedNewValue = lists.compareAndSet(
-                    listValue,
-                    buildList {
-                        addAll(listValue)
-                        add(ListWithPriority(priority = priority, list = AtomicReference(listOf(value))))
-                        sortBy { it.priority }
-                    }
-                )
-
-                addedNewValue
-            }
-        } while (!compared)
-
-
-    }
-
-
-    override fun remove(priority: Int, target: T) {
-        val found = findByPriority(priority)
-
-        if (found != null) {
-            do {
-                val list = found.list.value
-                val newList = list - target
-            } while (!updateListForRemoveElement(found, list, newList).value)
+        synchronized(state) {
+            values.clear()
+            state.invalidate()
         }
     }
 
-    override fun removeIf(priority: Int, predicate: (T) -> Boolean) {
-        val found = findByPriority(priority)
+    private fun snapshot(): List<T> = state.snapshot { ArrayList(values) }
 
-        if (found != null) {
-            do {
-                val list = found.list.value
-                val newList = list.filterNot(predicate)
-            } while (!updateListForRemoveElement(found, list, newList).value)
+    override fun iterator(): Iterator<T> = snapshot().snapshotIterator()
+
+    override fun toString(): String = snapshot().toString()
+}
+
+/**
+ * 按优先级维护有序桶。首次遍历时将各桶合并为只读快照，后续遍历复用到下一次修改为止。
+ */
+@ExperimentalSimbotCollectionApi
+internal class PriorityConcurrentQueueImpl<T> : PriorityConcurrentQueue<T> {
+    private class Bucket<T>(val priority: Int, val values: ArrayList<T>)
+
+    private val state = QueueState<T>()
+    private val buckets = ArrayList<Bucket<T>>()
+    private var count = 0
+
+    override val size: Int
+        get() = synchronized(state) { count }
+
+    override fun isEmpty(priority: Int): Boolean = synchronized(state) { find(priority) < 0 }
+
+    override fun isEmpty(): Boolean = size == 0
+
+    private fun find(priority: Int): Int = buckets.binarySearchBy(priority) { it.priority }
+
+    private fun recordChange(delta: Int) {
+        count += delta
+        state.invalidate()
+    }
+
+    override fun add(priority: Int, value: T) {
+        synchronized(state) {
+            val index = find(priority)
+            if (index < 0) {
+                buckets.add(index.inv(), Bucket(priority, arrayListOf(value)))
+            } else {
+                buckets[index].values.add(value)
+            }
+            recordChange(1)
+        }
+    }
+
+    override fun remove(priority: Int, target: T) {
+        synchronized(state) {
+            val index = find(priority)
+            if (index >= 0) removeAt(index, target)
         }
     }
 
     override fun remove(target: T) {
-        head@ while (true) {
-            for (listWithPriority in lists.value) {
-                while (true) {
-                    val list = listWithPriority.list.value
-                    val newList = list - target
-
-                    when (val result = updateListForRemoveElement(listWithPriority, list, newList)) {
-                        is ElementRemoveResult.RemoveTargetList -> {
-                            // 如果企图直接更新 list 且更新成功（移除了当前的 listWithPriority），
-                            // 则说明当前 lists 已经发生了改变，重新遍历
-                            if (result.value) {
-                                continue@head
-                            }
-
-                            // 想要删除 listWithPriority，但是删除失败，重新尝试
-                            // Just do nothing.
-                        }
-
-                        // 没有 target 元素
-                        is ElementRemoveResult.SameSize -> break
-
-                        // 删除列表元素
-                        is ElementRemoveResult.RemoveElement -> {
-                            // 删除成功
-                            if (result.value) {
-                                return
-                            }
-                        }
-                    }
-                }
+        synchronized(state) {
+            for (index in buckets.indices) {
+                if (removeAt(index, target)) break
             }
+        }
+    }
+
+    private fun removeAt(index: Int, target: T): Boolean {
+        val values = buckets[index].values
+        if (!values.remove(target)) return false
+        if (values.isEmpty()) buckets.removeAt(index)
+        recordChange(-1)
+        return true
+    }
+
+    override fun removeIf(priority: Int, predicate: (T) -> Boolean) {
+        while (true) {
+            val snapshot = snapshot()
+            // 先确认桶的位置仍对应这份快照，再将桶内下标映射到平铺列表。
+            val range = synchronized(state) {
+                if (!state.isCurrent(snapshot)) return@synchronized null
+                val index = find(priority)
+                if (index < 0) return
+                var start = 0
+                for (i in 0 until index) start += buckets[i].values.size
+                start until start + buckets[index].values.size
+            } ?: continue
+            val removed = snapshot.removals(predicate, range) ?: return
+            val done = state.commit(snapshot) {
+                val index = find(priority)
+                val values = buckets[index].values
+                var offset = 0
+                values.removeAll { removed[offset++] }
+                count -= removed.size - values.size
+                if (values.isEmpty()) buckets.removeAt(index)
+            }
+            if (done) return
         }
     }
 
     override fun removeIf(predicate: (T) -> Boolean) {
-        head@ while (true) {
-            for (listWithPriority in lists.value) {
-                while (true) {
-                    val list = listWithPriority.list.value
-                    val newList = list.filterNot(predicate)
-
-                    when (val result = updateListForRemoveElement(listWithPriority, list, newList)) {
-                        is ElementRemoveResult.RemoveTargetList -> {
-                            // 如果企图直接更新 list 且更新成功（移除了当前的 listWithPriority），
-                            // 则说明当前 lists 已经发生了改变，重新遍历
-                            if (result.value) {
-                                continue@head
-                            }
-
-                            // 想要删除 listWithPriority，但是删除失败，重新尝试
-                            // Just do nothing.
-                        }
-
-                        // 没有 target 元素
-                        is ElementRemoveResult.SameSize -> break
-
-                        // 删除列表元素
-                        is ElementRemoveResult.RemoveElement -> {
-                            // 删除成功，跳出当前 listWithPriority，进入下一个 listWithPriority
-                            if (result.value) {
-                                break
-                            }
-                        }
-                    }
+        while (true) {
+            val snapshot = snapshot()
+            val removed = snapshot.removals(predicate) ?: return
+            val done = state.commit(snapshot) {
+                // 标记按快照顺序排列，所有桶共用一个下标。
+                var offset = 0
+                count = 0
+                for (bucket in buckets) {
+                    bucket.values.removeAll { removed[offset++] }
+                    count += bucket.values.size
                 }
+                buckets.removeAll { it.values.isEmpty() }
             }
-        }
-    }
-
-    /**
-     * @return Is done
-     */
-    private fun updateListForRemoveElement(
-        target: ListWithPriority<T>,
-        expectList: List<T>,
-        newList: List<T>
-    ): ElementRemoveResult {
-        return when {
-            expectList.isEmpty() || newList.isEmpty() -> {
-                // try to remove found
-                val listsValue = lists.value
-                val result = lists.compareAndSet(listsValue, listsValue - target)
-                return ElementRemoveResult.RemoveTargetList.of(result)
-            }
-
-            expectList.size == newList.size -> {
-                // nothing updated.
-                ElementRemoveResult.SameSize
-            }
-
-            else -> {
-                // remove element
-                val result = target.list.compareAndSet(expectList, newList)
-                ElementRemoveResult.RemoveElement.of(result)
-            }
-        }
-    }
-
-    private sealed class ElementRemoveResult {
-        abstract val value: Boolean
-
-        /**
-         * 由于 expectList 或 newList 为空，所以尝试从 lists 中直接移除 target 时的响应
-         */
-        class RemoveTargetList private constructor(override val value: Boolean) : ElementRemoveResult() {
-            companion object {
-                val True = RemoveTargetList(true)
-                val False = RemoveTargetList(false)
-                fun of(value: Boolean) = if (value) True else False
-            }
-        }
-
-        /**
-         * 当 expectList 与 newList 内容长度相同时返回的恒为 true 的结果
-         */
-        data object SameSize : ElementRemoveResult() {
-            override val value: Boolean
-                get() = true
-        }
-
-
-        class RemoveElement private constructor(override val value: Boolean) : ElementRemoveResult() {
-            companion object {
-                val True = RemoveElement(true)
-                val False = RemoveElement(false)
-                fun of(value: Boolean) = if (value) True else False
-            }
+            if (done) return
         }
     }
 
     override fun clear() {
-        lists.update { emptyList() }
-    }
-
-    override fun iterator(): Iterator<T> {
-        return lists.value.asSequence().flatMap { it.list.value }.iterator()
-    }
-}
-
-
-private inline fun <T> AtomicReference<T>.update(block: (T) -> T): T {
-    while (true) {
-        val old = value
-        val newValue = block(old)
-        if (compareAndSet(old, newValue)) {
-            return old
+        synchronized(state) {
+            buckets.clear()
+            count = 0
+            state.invalidate()
         }
     }
+
+    private fun snapshot(): List<T> = state.snapshot {
+        ArrayList<T>(count).also { flat ->
+            for (bucket in buckets) flat.addAll(bucket.values)
+        }
+    }
+
+    override fun iterator(): Iterator<T> = snapshot().snapshotIterator()
 }

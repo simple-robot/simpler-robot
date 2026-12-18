@@ -23,18 +23,85 @@
 
 package love.forte.simbot.common.collection
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 
 /**
- *
+ * 验证普通队列的遍历、修改和快照隔离。
  * @author ForteScarlet
  */
+@OptIn(ExperimentalSimbotCollectionApi::class)
 class ConcurrentQueueTests {
+    @Test
+    internal fun snapshotCursorsAreIndependentAndReadOnly() {
+        val snapshot = arrayListOf("a", "b")
+        val first = snapshot.snapshotIterator()
+        val second = snapshot.snapshotIterator()
+        assertFalse(first is MutableIterator<*>)
+        assertEquals("a", first.next())
+        assertEquals("b", first.next())
+        assertEquals("a", second.next())
+        assertFailsWith<NoSuchElementException> { first.next() }
+    }
 
-    @OptIn(ExperimentalSimbotCollectionApi::class)
+    @Test
+    internal fun selfRemovalAndRegistrationDuringIteration() {
+        val queue = createConcurrentQueue<String>()
+        queue.add("self")
+        queue.add("keep")
+        val current = queue.iterator()
+        assertEquals("self", current.next())
+        queue.remove("self")
+        queue.add("new")
+
+        assertEquals(listOf("keep", "new"), queue.toList())
+        // 旧迭代器可见或不可见新增项，但必须保留未注销的项。
+        assertEquals("keep", current.next())
+        if (current.hasNext()) assertEquals("new", current.next())
+        assertFalse(current.hasNext())
+        assertFailsWith<NoSuchElementException> { current.next() }
+    }
+
+    @Test
+    internal fun duplicatesAndClearInvalidateCachedContents() {
+        val queue = createConcurrentQueue<String>()
+        queue.add("a")
+        queue.add("b")
+        queue.add("a")
+        assertEquals(listOf("a", "b", "a"), queue.toList())
+        queue.remove("a")
+        assertEquals(listOf("b", "a"), queue.toList())
+        assertEquals(2, queue.size)
+        queue.removeIf { it == "b" }
+        assertEquals(listOf("a"), queue.toList())
+        queue.clear()
+        assertTrue(queue.isEmpty())
+        assertTrue(queue.toList().isEmpty())
+        queue.add("c")
+        assertEquals(listOf("c"), queue.toList())
+    }
+
+    @Test
+    internal fun failedRemovalKeepsSizeAndIterationConsistent() {
+        val queue = createConcurrentQueue<Int>()
+        repeat(4) { queue.add(it) }
+        assertEquals(listOf(0, 1, 2, 3), queue.toList())
+        assertFailsWith<IllegalStateException> {
+            queue.removeIf {
+                check(it != 2)
+                it == 0
+            }
+        }
+
+        // 允许部分删除，异常前已保留的元素不能重复或丢失。
+        val remaining = queue.toList()
+        assertEquals(remaining.size, queue.size)
+        assertEquals(listOf(1, 2, 3), remaining.filterNot { it == 0 })
+        queue.remove(0)
+        queue.add(4)
+        assertEquals(listOf(1, 2, 3, 4), queue.toList())
+    }
+
     @Test
     fun concurrentModifyTest() {
         with(createConcurrentQueue<Int>()) {
@@ -52,8 +119,7 @@ class ConcurrentQueueTests {
             assertEquals(2, iterator.next())
             remove(4)
             assertEquals(3, iterator.next())
-            // 下一个4有没有都有可能
-            println(iterator.hasNext())
+            assertEquals(listOf(1, 2, 3, 5), toList())
         }
 
         with(createConcurrentQueue<Int>()) {
@@ -72,13 +138,10 @@ class ConcurrentQueueTests {
                 }
                 times++
             }
-            println(times)
-            // 至少3次
             assertTrue(times >= 3)
         }
     }
 
-    @OptIn(ExperimentalSimbotCollectionApi::class)
     @Test
     fun queueSizeTest() {
         with(createConcurrentQueue<Int>()) {

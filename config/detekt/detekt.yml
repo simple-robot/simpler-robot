@@ -1067,6 +1067,10 @@ formatting:
     autoCorrect: true
   Wrapping:
     active: true
+    # TODO Remove when ktlint's WrappingRule.rearrangeBlock no longer crashes on these files.
+    excludes:
+      - '**/qguild/stdlib/internal/BotImpl.kt'
+      - '**/collection/concurrentQueues.jvm.kt'
     autoCorrect: true
     indentSize: 4
     maxLineLength: 120

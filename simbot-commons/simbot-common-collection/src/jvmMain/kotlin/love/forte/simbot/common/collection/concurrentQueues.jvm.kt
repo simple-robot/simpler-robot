@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentSkipListMap
 
 @OptIn(ExperimentalSimbotCollectionApi::class)
 internal class ConcurrentQueueImpl<T> : ConcurrentQueue<T> {
-    private val queue = ConcurrentLinkedQueue<T>()
+    private val queue = ConcurrentLinkedQueue<T & Any>()
 
     override val size: Int
         get() = queue.size
@@ -63,7 +63,7 @@ internal class ConcurrentQueueImpl<T> : ConcurrentQueue<T> {
  */
 @OptIn(ExperimentalSimbotCollectionApi::class)
 internal class PriorityConcurrentQueueImpl<T> : PriorityConcurrentQueue<T> {
-    private val queueMap = ConcurrentSkipListMap<Int, ConcurrentLinkedQueue<T>>()
+    private val queueMap = ConcurrentSkipListMap<Int, ConcurrentLinkedQueue<T & Any>>()
 
     override val size: Int
         get() = queueMap.values.sumOf { it.size }
@@ -75,57 +75,56 @@ internal class PriorityConcurrentQueueImpl<T> : PriorityConcurrentQueue<T> {
         queueMap.values.all { it.isEmpty() }
 
     override fun add(priority: Int, value: T) {
-        val queue = queueMap.computeIfAbsent(priority) { ConcurrentLinkedQueue() }
-        queue.add(value)
+        // 从取得队列到入队期间，同一优先级的空队列不能被回收。
+        synchronized(queueMap) {
+            queueMap.computeIfAbsent(priority) { ConcurrentLinkedQueue() }.add(value)
+        }
+    }
+
+    // 在锁外执行元素比较和用户谓词，只在回收空队列时与入队互斥。
+    private fun removeEmptyQueue(priority: Int, queue: ConcurrentLinkedQueue<T & Any>) {
+        synchronized(queueMap) {
+            if (queue.isEmpty()) {
+                queueMap.remove(priority, queue)
+            }
+        }
     }
 
     override fun remove(priority: Int, target: T) {
-        queueMap.compute(priority) { _, q ->
-            if (q != null) {
-                q.remove(target)
-                q.takeIf { it.isNotEmpty() }
-            } else {
-                null
-            }
+        val queue = queueMap[priority] ?: return
+        if (queue.remove(target)) {
+            removeEmptyQueue(priority, queue)
         }
     }
 
     override fun removeIf(priority: Int, predicate: (T) -> Boolean) {
-        queueMap.compute(priority) { _, q ->
-            if (q != null) {
-                q.removeIf(predicate)
-                q.takeIf { it.isNotEmpty() }
-            } else {
-                null
-            }
+        val queue = queueMap[priority] ?: return
+        if (queue.removeIf(predicate)) {
+            removeEmptyQueue(priority, queue)
         }
     }
 
     override fun remove(target: T) {
-        for (entry in queueMap) {
-            val (priority, queue) = entry
+        for ([priority, queue] in queueMap) {
             if (queue.remove(target)) {
-                queueMap.compute(priority) { _, queue0 ->
-                    queue0?.takeIf { it.isNotEmpty() }
-                }
+                removeEmptyQueue(priority, queue)
                 break
             }
         }
     }
 
     override fun removeIf(predicate: (T) -> Boolean) {
-        for (entry in queueMap) {
-            val (priority, queue) = entry
+        for ([priority, queue] in queueMap) {
             if (queue.removeIf(predicate)) {
-                queueMap.compute(priority) { _, queue0 ->
-                    queue0?.takeIf { it.isNotEmpty() }
-                }
+                removeEmptyQueue(priority, queue)
             }
         }
     }
 
     override fun clear() {
-        queueMap.clear()
+        synchronized(queueMap) {
+            queueMap.clear()
+        }
     }
 
     override fun iterator(): Iterator<T> {
