@@ -40,7 +40,6 @@ import java.nio.charset.Charset
 import java.nio.file.OpenOption
 import java.nio.file.Path
 import kotlin.io.path.inputStream
-import kotlin.io.path.readBytes
 import kotlin.io.path.reader
 
 /**
@@ -281,11 +280,11 @@ public interface PathResource :
     override fun inputStream(): InputStream
 
     /**
-     * 将与此资源关联的 [Path] 读取为字节数组
-     * @throws Exception 如果在路径上执行该操作时出现错误
+     * 通过 [inputStream] 读取全部字节，并在读取结束后关闭流。
+     * @throws IOException 如果打开或读取文件失败
      */
     @Throws(IOException::class)
-    override fun data(): ByteArray = path.readBytes()
+    override fun data(): ByteArray = inputStream().use { it.readBytes() }
 
     /**
      * 从与此资源关联的 [Path] 创建新的 [Reader]。
@@ -330,8 +329,6 @@ private data class PathResourceImpl(
 
     override fun reader(charset: Charset): Reader = path.reader(charset, options = openOptions)
     override fun string(charset: Charset): String = reader(charset).use(Reader::readText)
-
-    override fun data(): ByteArray = path.readBytes()
 
     override fun source(): Source = inputStream().asSource().buffered()
 

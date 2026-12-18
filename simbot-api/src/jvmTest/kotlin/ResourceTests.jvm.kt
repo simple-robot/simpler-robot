@@ -21,14 +21,16 @@
  *
  */
 
+import love.forte.simbot.resource.PathResource
 import love.forte.simbot.resource.toResource
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.io.Reader
+import java.nio.file.StandardOpenOption.DELETE_ON_CLOSE
+import kotlin.io.path.exists
 import kotlin.io.path.writeText
-import kotlin.test.Test
-import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
+import kotlin.test.*
 
 /*
  *     Copyright (c) 2024. ForteScarlet.
@@ -88,6 +90,46 @@ class ResourceResolverTests {
             assertEquals(text, reader().use(Reader::readText))
             assertContentEquals(text.toByteArray(), inputStream().use(InputStream::readAllBytes))
         }
+    }
+
+    /**
+     * 字符读取使用指定编码，字节读取遵循打开选项。
+     */
+    @Test
+    fun pathResourceHonorsOpenOptionsAndCharset() {
+        val file = File.createTempFile("simbot-path-resource", ".txt")
+        try {
+            val text = "回执"
+            val path = file.toPath()
+            path.writeText(text, Charsets.UTF_16LE)
+            val resource = path.toResource(Charsets.UTF_16LE, DELETE_ON_CLOSE)
+            assertEquals(text, path.toResource(Charsets.UTF_16LE).string())
+            assertContentEquals(text.toByteArray(Charsets.UTF_16LE), resource.data())
+            assertFalse(path.exists())
+        } finally {
+            file.delete()
+        }
+    }
+
+    /**
+     * 默认的字节读取会关闭资源提供的流。
+     */
+    @Test
+    fun pathResourceClosesInputStream() {
+        var closed = false
+        val resource = object : PathResource {
+            override val path = File(".").toPath()
+            override fun inputStream() = object : ByteArrayInputStream(byteArrayOf(42)) {
+                override fun close() {
+                    closed = true
+                }
+            }
+
+            override fun reader(charset: java.nio.charset.Charset) = inputStream().reader(charset)
+            override fun string(charset: java.nio.charset.Charset) = reader(charset).use(Reader::readText)
+        }
+        assertContentEquals(byteArrayOf(42), resource.data())
+        assertTrue(closed)
     }
 
     @Test
