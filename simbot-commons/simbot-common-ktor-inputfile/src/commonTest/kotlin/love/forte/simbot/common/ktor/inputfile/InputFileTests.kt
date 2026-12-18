@@ -27,14 +27,15 @@ import io.ktor.client.*
 import io.ktor.client.engine.mock.*
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
+import io.ktor.http.content.*
 import io.ktor.utils.io.*
 import io.ktor.utils.io.core.toByteArray
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.Buffer
+import kotlinx.io.RawSource
 import kotlinx.io.Source
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
+import kotlinx.io.buffered
+import kotlin.test.*
 import kotlin.use
 
 
@@ -88,7 +89,8 @@ class InputFileTests {
         val realText = "Hello, World"
         val bytes = realText.toByteArray()
 
-        assertInputFileByMockClient(bytes.size, realText, InputFile(bytes))
+        val file = InputFile(bytes)
+        repeat(2) { assertInputFileByMockClient(bytes.size, realText, file) }
     }
 
     @Test
@@ -96,13 +98,8 @@ class InputFileTests {
         val realText = "Hello, World"
         val bytes = realText.toByteArray()
 
-        assertInputFileByMockClient(
-            bytes.size,
-            realText,
-            InputFile(
-                InputProvider(bytes.size.toLong()) { bytes.toSource() }
-            )
-        )
+        val file = InputFile(InputProvider(bytes.size.toLong()) { bytes.toSource() })
+        repeat(2) { assertInputFileByMockClient(bytes.size, realText, file) }
     }
 
     @Test
@@ -110,19 +107,36 @@ class InputFileTests {
         val realText = "Hello, World"
         val bytes = realText.toByteArray()
 
-        assertInputFileByMockClient(
-            bytes.size,
-            realText,
-            InputFile(ChannelProvider(bytes.size.toLong()) { ByteReadChannel(realText) })
-        )
+        val file = InputFile(ChannelProvider(bytes.size.toLong()) { ByteReadChannel(realText) })
+        repeat(2) { assertInputFileByMockClient(bytes.size, realText, file) }
     }
 
     @Test
-    fun byteReadPacketInputFile() = runTest {
+    fun sourceCanOnlyBeSentOnce() = runTest {
         val realText = "Hello, World"
         val bytes = realText.toByteArray()
 
-        assertInputFileByMockClient(bytes.size, realText, InputFile(bytes.toSource()))
+        val file = InputFile(bytes.toSource())
+        val part = assertIs<PartData.BinaryItem>(formData(file.toFormPart("file")).single())
+        assertInputFileByMockClient(bytes.size, realText, file)
+        assertFailsWith<IllegalStateException> { part.provider().close() }
+    }
+
+    /**
+     * 请求体写入完成后释放一次性数据源。
+     */
+    @Test
+    fun sourceIsClosedAfterSending() = runTest {
+        var closed = false
+        val delegate = "Hello".toByteArray().toSource()
+        val source = object : RawSource by delegate {
+            override fun close() {
+                closed = true
+                delegate.close()
+            }
+        }.buffered()
+        MultiPartFormDataContent(formData(InputFile(source).toFormPart("file"))).toByteArray()
+        assertTrue(closed)
     }
 
 }

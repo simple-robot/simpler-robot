@@ -24,7 +24,9 @@
 package love.forte.simbot.common.ktor.inputfile
 
 import io.ktor.utils.io.core.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import love.forte.simbot.common.ktor.inputfile.InputFileTests.Companion.assertInputFileByMockClient
 import java.io.File
 import kotlin.test.Test
@@ -39,24 +41,32 @@ class InputFileJvmTests {
     @Test
     fun fileInputFile() = runTest {
         val realText = "Hello, World"
-        val file = File.createTempFile("InputFileJvmTests-PREFIX", "InputFileJvmTests-SUFFIX")
-            .also { it.deleteOnExit() }
+        val file = withContext(Dispatchers.IO) {
+            File.createTempFile("InputFileJvmTests-PREFIX", "InputFileJvmTests-SUFFIX")
+        }.also { it.deleteOnExit() }
         file.appendText(realText)
 
         val bytes = realText.toByteArray()
 
-        assertInputFileByMockClient(bytes.size, realText, InputFile(file))
+        val input = InputFile(file)
+        assertInputFileByMockClient(bytes.size, realText, input)
+        file.writeText("Updated")
+        assertInputFileByMockClient(7, "Updated", input)
     }
 
     @Test
     fun pathInputFile() = runTest {
         val realText = "Hello, World"
-        val file = File.createTempFile("InputFileJvmTests-PREFIX", "InputFileJvmTests-SUFFIX")
-            .also { it.deleteOnExit() }
+        val file = withContext(Dispatchers.IO) {
+            File.createTempFile("InputFileJvmTests-PREFIX", "InputFileJvmTests-SUFFIX")
+        }.also { it.deleteOnExit() }
         file.appendText(realText)
         val bytes = realText.toByteArray()
 
-        assertInputFileByMockClient(bytes.size, realText, InputFile(file.toPath()))
+        val input = InputFile(file.toPath())
+        assertInputFileByMockClient(bytes.size, realText, input)
+        file.writeText("Updated")
+        assertInputFileByMockClient(7, "Updated", input)
     }
 
 }
