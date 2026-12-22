@@ -68,10 +68,10 @@ class IDTests {
         val ui = Random.nextUInt()
         val ul = Random.nextULong()
 
-        assertEquals(json.encodeToString(IntID.serializer(), i.ID), i.toString())
-        assertEquals(json.encodeToString(LongID.serializer(), l.ID), l.toString())
-        assertEquals(json.encodeToString(UIntID.serializer(), ui.ID), ui.toString())
-        assertEquals(json.encodeToString(ULongID.serializer(), ul.ID), ul.toString())
+        assertEquals(i.toString(), json.encodeToString(IntID.serializer(), i.ID))
+        assertEquals(l.toString(), json.encodeToString(LongID.serializer(), l.ID))
+        assertEquals(ui.toString(), json.encodeToString(UIntID.serializer(), ui.ID))
+        assertEquals(ul.toString(), json.encodeToString(ULongID.serializer(), ul.ID))
     }
 
     @Test
@@ -115,7 +115,7 @@ class IDTests {
         val lv = 222L
         val uuid = UUID.from(mv, lv)
         val jsonString = Json.encodeToString(UUID.StructureSerializer, uuid)
-        assertEquals("""{"mostSignificantBits":$mv,"leastSignificantBits":$lv}""", jsonString)
+        assertEquals(jsonString, """{"mostSignificantBits":$mv,"leastSignificantBits":$lv}""")
         val decodedUUID = Json.decodeFromString(
             UUID.StructureSerializer,
             """{"mostSignificantBits":$mv,"leastSignificantBits":$lv}"""
@@ -128,7 +128,6 @@ class IDTests {
         assertIs<MissingFieldException>(err)
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     @Test
     fun signedNumericIDEncodeTests() {
         assertEquals(
@@ -157,7 +156,6 @@ class IDTests {
         )
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     @Test
     fun signedNumericIDDecodeTests() {
         Json.decodeFromString(SignedNumericID.serializer(), "1").let {
@@ -186,7 +184,6 @@ class IDTests {
         }
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     @Test
     fun unsignedNumericIDEncodeTests() {
         assertEquals(
@@ -211,7 +208,6 @@ class IDTests {
         )
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     @Test
     fun unsignedNumericIDDecodeTests() {
         Json.decodeFromString(UnsignedNumericID.serializer(), "1").let {
@@ -234,5 +230,19 @@ class IDTests {
             assertIs<ULongID>(it)
             assertEquals(UInt.MIN_VALUE.toULong(), it.value)
         }
+    }
+
+    @Test
+    fun testIdHashCodeValue() {
+        val strId = "1".ID
+        val iId = 1.ID
+        val lId = 1L.ID
+        val uiId = 1u.ID
+        val ulId = 1uL.ID
+
+        assertEquals(strId.hashCode(), iId.hashCode())
+        assertEquals(iId.hashCode(), lId.hashCode())
+        assertEquals(lId.hashCode(), uiId.hashCode())
+        assertEquals(uiId.hashCode(), ulId.hashCode())
     }
 }
