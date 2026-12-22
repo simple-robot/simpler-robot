@@ -416,6 +416,8 @@ internal class BotImpl(
             job.ensureActive()
         } catch (failure: Throwable) {
             withContext(NonCancellable) { loopJob.cancelAndJoin() }
+            // Bot 取消时，握手可能先收到会话关闭异常。
+            job.ensureActive()
             throw failure
         }
     }

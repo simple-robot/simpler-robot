@@ -255,6 +255,8 @@ internal class BotImpl(
             } catch (e: Throwable) {
                 withContext(NonCancellable) { candidate?.cancelAndJoin() }
                 if (currentClientJob === candidate) currentClientJob = null
+                // Bot 取消时，握手可能先收到会话关闭异常。
+                job.ensureActive()
                 if (cancelBotOnFailure) {
                     botLogger.error("Cancel bot on start failed", e)
                     cancel()
