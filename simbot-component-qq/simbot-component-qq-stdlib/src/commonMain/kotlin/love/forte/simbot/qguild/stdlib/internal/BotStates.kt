@@ -23,12 +23,10 @@
 
 package love.forte.simbot.qguild.stdlib.internal
 
-import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.client.request.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
@@ -87,7 +85,7 @@ internal class Connect(
     override val bot: BotImpl,
     private val shard: Shard,
     private val gateway: GatewayInfo,
-    private val wsClient: HttpClient,
+    private val connection: GatewayConnection,
 ) : State() {
     override suspend fun invoke(): State {
         val intents = bot.configuration.intents
@@ -116,11 +114,11 @@ internal class Connect(
         )
 
         bot.logger.debug("Connect to ws with gateway {}", gateway)
-        val session = wsClient.ws { gateway }
+        val session = connection.ws(gateway)
 
         // next: receive Hello
         return WaitingHello(bot, session) { hello ->
-            WaitingReadyEvent(bot, identify, hello.data, session, wsClient)
+            WaitingReadyEvent(bot, identify, hello.data, session, connection)
         }
     }
 }
@@ -166,7 +164,7 @@ internal class WaitingReadyEvent(
     private val identify: Signal.Identify,
     private val hello: Signal.Hello.Data,
     private val session: DefaultClientWebSocketSession,
-    private val wsClient: HttpClient,
+    private val connection: GatewayConnection,
 ) : State() {
     override suspend fun invoke(): State {
         // 发送 identify
@@ -215,7 +213,7 @@ internal class WaitingReadyEvent(
         logger.debug("Received Ready event: {}", r)
 
         // next: session
-        return HeartbeatJob(bot, hello, r.data, session, wsClient, AtomicLongRef(r.seq))
+        return HeartbeatJob(bot, hello, r.data, session, connection, AtomicLongRef(r.seq))
     }
 }
 
@@ -225,7 +223,7 @@ internal class HeartbeatJob(
     private val hello: Signal.Hello.Data,
     private val readyData: Ready.Data,
     private val session: DefaultClientWebSocketSession,
-    private val wsClient: HttpClient,
+    private val connection: GatewayConnection,
     private val seq: AtomicLongRef,
 ) : State() {
     override suspend fun invoke(): State {
@@ -235,7 +233,7 @@ internal class HeartbeatJob(
         val sessionInfo = SessionInfo(session, seq, heartbeatJob, logger, readyData)
 
         // next: process event
-        return CreateClient(bot, sessionInfo, session, wsClient)
+        return CreateClient(bot, sessionInfo, session, connection)
     }
 
 
@@ -271,7 +269,7 @@ internal class CreateClient(
     override val bot: BotImpl,
     private val botClientSession: SessionInfo,
     private val session: DefaultClientWebSocketSession,
-    private val wsClient: HttpClient,
+    private val connection: GatewayConnection,
 ) : State() {
     override suspend fun invoke(): State {
         val client = bot.ClientImpl(
@@ -282,11 +280,10 @@ internal class CreateClient(
 
         logger.debug("Current client: {}", client)
 
-        // update client
-        bot.updateClient(client)
+        bot.publishClient(connection, client)
 
         // next: receive events
-        return ReceiveEvent(bot, client, wsClient)
+        return ReceiveEvent(bot, client, connection)
     }
 }
 
@@ -296,7 +293,7 @@ internal class CreateClient(
 internal class ReceiveEvent(
     override val bot: BotImpl,
     private val client: ClientImpl,
-    private val wsClient: HttpClient,
+    private val connection: GatewayConnection,
 ) : State() {
     @Suppress("ReturnCount")
     override suspend fun invoke(): State? {
@@ -306,7 +303,7 @@ internal class ReceiveEvent(
             client.cancelAndJoin()
             val gatewayInfo = GatewayApis.Normal.requestDataBy(bot)
             logger.debug("Reconnect gateway {} by shard {}", gatewayInfo, bot.shard)
-            return Connect(bot, bot.shard, gatewayInfo, wsClient)
+            return Connect(bot, bot.shard, gatewayInfo, connection)
         }
 
         @Suppress("ReturnCount")
@@ -319,7 +316,7 @@ internal class ReceiveEvent(
             if (reason == null) {
                 logger.debug("Session closed and reason is null, try to resume", e)
                 // try resume
-                return Resume(bot, client, wsClient)
+                return Resume(bot, client, connection)
             }
 
             val reasonCode = reason.code
@@ -327,7 +324,7 @@ internal class ReceiveEvent(
                 canBeResumed(reasonCode) -> {
                     logger.debug("Session closed({}), try to resume", reason, e)
                     // try resume
-                    return Resume(bot, client, wsClient)
+                    return Resume(bot, client, connection)
                 }
 
                 canBeIdentified(reasonCode) -> {
@@ -361,7 +358,6 @@ internal class ReceiveEvent(
                     if (session.isActive) {
                         session.cancel(e?.message ?: e.toString(), e)
                     }
-                    bot.updateClient(null)
                 }
             }
 
@@ -427,7 +423,7 @@ internal class ReceiveEvent(
                 Opcodes.Reconnect -> {
                     // 重新连接
                     logger.debug("Received reconnect signal. Do Resume.")
-                    return Resume(bot, client, wsClient)
+                    return Resume(bot, client, connection)
                 }
 
                 Opcodes.InvalidSession -> {
@@ -454,24 +450,8 @@ internal class ReceiveEvent(
     }
 }
 
-@Deprecated("Deprecated")
-internal fun tryCheckIsPolymorphicException(exception: SerializationException): Boolean {
-    // 似乎是某个版本的错误提示，但是至少在 JSON v1.6.3 已经不适用了
-    if (exception.message?.startsWith("Polymorphic serializer was not found for") == true) {
-        return true
-    }
-
-    // kotlinx.serialization.json.internal.JsonDecodingException: Serializer for subclass 'MESSAGE_REACTION_ADD' is not found in the polymorphic scope of 'Dispatch'
-    if (exception.message?.contains("is not found in the polymorphic scope of") == true) {
-        return true
-    }
-
-    return false
-}
-
-
 /**
- * [4. 恢复连接](https://bot.q.qq.com/wiki/develop/api/gateway/reference.html#_4-%E6%81%A2%E5%A4%8D%E8%BF%9E%E6%8E%A5)
+ * [恢复连接](https://bot.q.qq.com/wiki/develop/api/gateway/reference.html#_4-%E6%81%A2%E5%A4%8D%E8%BF%9E%E6%8E%A5)
  *
  * 有很多原因都会导致连接断开，断开之后短时间内重连会补发中间遗漏的事件，以保障业务逻辑的正确性。
  * 断开重连不需要发送Identify请求。在连接到 Gateway 之后，需要发送 Opcode 6 Resume消息
@@ -480,25 +460,46 @@ internal fun tryCheckIsPolymorphicException(exception: SerializationException): 
 internal class Resume(
     override val bot: BotImpl,
     private val client: ClientImpl,
-    private val wsClient: HttpClient,
+    private val connection: GatewayConnection,
 ) : State() {
     override suspend fun invoke(): State {
-        val newSession = bot.startLock.withLock {
-            // 关闭当前连接
-            client.cancelAndJoin()
-            val gateway = GatewayApis.Normal.requestDataBy(bot)
-            if (client.seq < 0) return Connect(bot, bot.shard, gateway, wsClient)
-            wsClient.ws { gateway }
-        }
+        // 外部启动会等待本代退出，内部重连无需获取启动锁。
+        client.cancelAndJoin()
+        val gateway = GatewayApis.Normal.requestDataBy(bot)
+        if (client.seq < 0) return Connect(bot, bot.shard, gateway, connection)
+        val newSession = connection.ws(gateway)
 
         return WaitingHello(bot, newSession) { hello ->
             val resumeSignal = Signal.Resume(Signal.Resume.Data(bot.qqBotToken, client.readyData.sessionId, client.seq))
             session.send(bot.eventDecoder.encodeToString(Signal.Resume.serializer(), resumeSignal))
-            HeartbeatJob(bot, hello.data, client.readyData, session, wsClient, client.sessionInfo.seq)
+            HeartbeatJob(bot, hello.data, client.readyData, session, connection, client.sessionInfo.seq)
         }
     }
 }
 
-private suspend inline fun HttpClient.ws(crossinline gatewayInfo: () -> GatewayInfo): DefaultClientWebSocketSession {
-    return webSocketSession { url(gatewayInfo().url) }
+private suspend fun GatewayConnection.ws(gateway: GatewayInfo): DefaultClientWebSocketSession {
+    val ready = CompletableDeferred<DefaultClientWebSocketSession>()
+    // 使用当前代的子任务持有请求，确保升级完成与会话交接之间的取消也会释放连接。
+    val owner = CoroutineScope(currentCoroutineContext()).launch {
+        val ownerJob = currentCoroutineContext()[Job]!!
+        try {
+            wsClient.webSocket({ url(gateway.url) }) {
+                val sessionJob = this.coroutineContext[Job]!!
+                try {
+                    this@ws.replace(this, ownerJob)
+                    ready.complete(this)
+                    // 连接断开后保留缓冲帧，状态循环消费完毕才释放请求。
+                    awaitCancellation()
+                } finally {
+                    withContext(NonCancellable) { sessionJob.cancelAndJoin() }
+                }
+            }
+        } catch (failure: Throwable) {
+            ready.completeExceptionally(failure)
+        }
+    }
+    owner.invokeOnCompletion { failure ->
+        ready.completeExceptionally(failure ?: IllegalStateException("Gateway closed before session publication"))
+    }
+    return ready.await()
 }

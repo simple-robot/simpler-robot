@@ -144,7 +144,7 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      * 如果 [apiHttpRequestTimeoutMillis]、[apiHttpRequestTimeoutMillis]、[apiHttpRequestTimeoutMillis] 都为null，则不会配置timeout。
      *
-     * @see HttpTimeout.HttpTimeoutCapabilityConfiguration.requestTimeoutMillis
+     * @see HttpTimeoutConfig.requestTimeoutMillis
      */
     override var apiHttpRequestTimeoutMillis: Long? = null
 
@@ -154,7 +154,7 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      * 如果 [apiHttpConnectTimeoutMillis]、[apiHttpConnectTimeoutMillis]、[apiHttpConnectTimeoutMillis] 都为null，则不会配置timeout。
      *
-     * @see HttpTimeout.HttpTimeoutCapabilityConfiguration.connectTimeoutMillis
+     * @see HttpTimeoutConfig.connectTimeoutMillis
      */
     override var apiHttpConnectTimeoutMillis: Long? = null
 
@@ -163,7 +163,7 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      * 如果 [apiHttpSocketTimeoutMillis]、[apiHttpSocketTimeoutMillis]、[apiHttpSocketTimeoutMillis] 都为null，则不会配置timeout。
      *
-     * @see HttpTimeout.HttpTimeoutCapabilityConfiguration.socketTimeoutMillis
+     * @see HttpTimeoutConfig.socketTimeoutMillis
      */
     override var apiHttpSocketTimeoutMillis: Long? = null
 

@@ -69,7 +69,7 @@ public interface Bot : CoroutineScope {
     public val configuration: BotConfiguration
 
     /**
-     * bot用于api请求的 [HttpClient].
+     * 用于 API 请求的 [HttpClient]，随 Bot 任务结束而关闭。
      */
     public val apiClient: HttpClient
 
@@ -112,6 +112,7 @@ public interface Bot : CoroutineScope {
 
     /**
      * 订阅事件并使用 [processor] 对其进行处理。
+     * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
      *
      * @see EventProcessor
      * @see SubscribeSequence
@@ -121,6 +122,7 @@ public interface Bot : CoroutineScope {
     /**
      * 订阅事件并使用 [processor] 对其进行处理。
      * 默认使用 [SubscribeSequence.NORMAL] 级别。
+     * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
      *
      * @see EventProcessor
      * @see SubscribeSequence
@@ -152,7 +154,9 @@ public interface Bot : CoroutineScope {
     )
 
     /**
-     * 启动当前BOT。如果已经存在 [client], 则会关闭已存连接并重新连接。
+     * 启动当前 Bot。启用网关时，重复启动会先等待旧连接及其接收任务退出，再等待新连接就绪。
+     * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
+     * 否则处理器可能随旧连接一起被取消，或与旧连接相互等待。
      *
      * @throws CancellationException 如果当前 bot 已经被关闭
      */
@@ -160,9 +164,9 @@ public interface Bot : CoroutineScope {
     public suspend fun start()
 
     /**
-     * 启动当前BOT。如果已经存在 [client], 则会关闭已存连接并重新连接。
-     *
-     * 更建议使用 `start(() -> GatewayInfo)`
+     * 使用指定网关启动当前 Bot。启用网关时，重复启动会先等待旧连接及其接收任务退出，再等待新连接就绪。
+     * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
+     * 否则处理器可能随旧连接一起被取消，或与旧连接相互等待。
      *
      * @throws CancellationException 如果当前 bot 已经被关闭
      *

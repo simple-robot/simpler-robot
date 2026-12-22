@@ -27,10 +27,7 @@ import io.ktor.client.*
 import io.ktor.client.engine.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -211,43 +208,59 @@ internal class BotImpl(
     private var currentClientJob: Job? = null
 
     override suspend fun start(cancelBotOnFailure: Boolean) {
-        try {
-            startLock.withLock {
-                if (job.isCancelled) {
-                    throw CancellationException("Bot has been cancelled.")
+        startLock.withLock {
+            // 已取消的调用方不能触发换代，也不能进入启动失败时的 Bot 取消逻辑。
+            currentCoroutineContext().ensureActive()
+            var candidate: Job? = null
+            try {
+                job.ensureActive()
+                currentClientJob?.cancelAndJoin()
+                currentClientJob = null
+                job.ensureActive()
+
+                val ready = CompletableDeferred<Unit>()
+                candidate = launch {
+                    val connection = ConnectionResources(this)
+                    try {
+                        // User information is available before any event processor can run.
+                        val (id, username) = me()
+                        var state: State? = Connect(this@BotImpl, botLogger, configuration.isCompress, connection)
+                        while (state?.isReceiving == false) {
+                            ensureActive()
+                            state = state()
+                        }
+                        checkNotNull(state) { "Bot start failed." }
+                        ensureActive()
+                        isStarted = true
+                        botLogger.info("Bot(id={}, name={}) started", id, username)
+                        ready.complete(Unit)
+                        state.loop()
+                    } catch (e: CancellationException) {
+                        ready.completeExceptionally(e)
+                    } catch (e: Throwable) {
+                        if (!ready.completeExceptionally(e)) {
+                            botLogger.error("Gateway connection failed", e)
+                        }
+                    } finally {
+                        coroutineContext.cancelChildren()
+                        withContext(NonCancellable) { connection.close() }
+                    }
                 }
-                if (currentClientJob != null) {
-                    botLogger.debug("Cancel current client: {}", currentClientJob)
-                    currentClientJob?.cancel()
-                    currentClientJob = null
+                currentClientJob = candidate
+                // A cancelled bot may prevent the generation body from starting.
+                candidate.invokeOnCompletion { cause ->
+                    if (cause != null) ready.completeExceptionally(cause)
                 }
-
-                val connect = Connect(this, botLogger, configuration.isCompress)
-                botLogger.debug("Create connect: {}", connect)
-
-                var currentState: State? = connect
-                while (currentState?.isReceiving == false) {
-                    currentState = currentState()
+                ready.await()
+            } catch (e: Throwable) {
+                withContext(NonCancellable) { candidate?.cancelAndJoin() }
+                if (currentClientJob === candidate) currentClientJob = null
+                if (cancelBotOnFailure) {
+                    botLogger.error("Cancel bot on start failed", e)
+                    cancel()
                 }
-
-                if (currentState == null) {
-                    error("Bot start failed.")
-                }
-
-                currentClientJob = launch { currentState.loop() }
-
-                isStarted = true
-
-                val me = me() // init bot user info
-
-                botLogger.info("Bot(id={}, name={}) started", me.id, me.username)
+                throw e
             }
-        } catch (e: Throwable) {
-            if (cancelBotOnFailure) {
-                botLogger.error("Cancel bot on start failed", e)
-                cancel()
-            }
-            throw e
         }
     }
 
@@ -258,7 +271,6 @@ internal class BotImpl(
 
     override fun cancel(reason: Throwable?) {
         job.cancel(reason?.let { CancellationException(it.message, it) })
-        currentClientJob = null
     }
 
     internal suspend fun processEvent(event: Signal.Event<*>, raw: String) {
@@ -271,9 +283,11 @@ internal class BotImpl(
 
         val eventData = event.d
         prepareProcessors.forEach { processor ->
+            currentCoroutineContext().ensureActive()
             try {
                 processor.doInvoke(eventData, raw)
             } catch (e: Throwable) {
+                currentCoroutineContext().ensureActive()
                 eventLogger.error("Event prepare process failed. Enable debug level log for more information.", e)
                 eventLogger.debug(
                     "Event prepare processor {} invoke failed. Event: {}, event.data: {}",
@@ -287,9 +301,11 @@ internal class BotImpl(
 
         suspend fun doNormalProcess() {
             normalProcessors.forEach { processor ->
+                currentCoroutineContext().ensureActive()
                 try {
                     processor.doInvoke(eventData, raw)
                 } catch (e: Throwable) {
+                    currentCoroutineContext().ensureActive()
                     eventLogger.error("Event normal process failed. Enable debug level log for more information.", e)
                     eventLogger.debug(
                         "Event normal processor {} invoke failed. Event: {}, event.data: {}",
@@ -303,6 +319,8 @@ internal class BotImpl(
         }
 
         if (configuration.isNormalEventProcessAsync) {
+            // 分发后任务由 Bot 持有，交接前确认当前连接仍在处理事件。
+            currentCoroutineContext().ensureActive()
             launch {
                 doNormalProcess()
             }

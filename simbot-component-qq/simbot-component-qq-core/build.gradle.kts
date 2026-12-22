@@ -80,7 +80,7 @@ kotlin {
 
         jvmTest.dependencies {
             compileOnly(project(":simbot-api"))
-            implementation(libs.ktor.client.java)
+            implementation(libs.ktor.client.cio)
             implementation(libs.kotlinx.coroutines.reactive)
 
             implementation(libs.log4j.api)

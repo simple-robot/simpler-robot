@@ -23,7 +23,6 @@
 
 package love.forte.simbot.kook.stdlib.internal
 
-import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.http.*
 import io.ktor.websocket.*
@@ -64,6 +63,28 @@ internal data class ReconnectInfo(val sn: Long, val sessionId: String)
 
 internal data class RetryInfo(val time: Int = 1, val exceptions: List<Throwable> = emptyList())
 
+/**
+ * 拥有一个网关生成的会话任务和协程作用域的内部资源容器。
+ */
+internal class ConnectionResources(val scope: CoroutineScope) {
+    private var sessionJob: Job? = null
+
+    /**
+     * 使用新的 Job 替换内部的会话任务
+     */
+    fun retain(sessionJob: Job) {
+        this.sessionJob = sessionJob
+    }
+
+    /**
+     * 取消会话任务、等待并清理。
+     */
+    suspend fun close() {
+        sessionJob?.cancelAndJoin()
+        sessionJob = null
+    }
+}
+
 private fun RetryInfo?.incr(exception: Throwable? = null): RetryInfo {
     if (this == null) {
         return RetryInfo(time = 1, exceptions = exception?.let { listOf(it) } ?: emptyList())
@@ -88,6 +109,7 @@ internal class Connect(
     override val bot: BotImpl,
     override val botLogger: Logger,
     val isCompress: Boolean,
+    val connection: ConnectionResources,
     /**
      * 重连信息，如果为null则是第一次连接
      */
@@ -145,12 +167,14 @@ private class CreateWsSession(
 ) : State() {
     override suspend fun invoke(): State {
         botLogger.debug("Creating ws session... gateway: {}", gateway)
+        gateway.connect.connection.close()
 
         val session = try {
             val session = connectWs()
             botLogger.debug("Ws session created: {}", session)
             session
         } catch (e: Throwable) {
+            currentCoroutineContext().ensureActive()
             botLogger.error("Connect to gateway {} failed, msg: {}, retry.", gateway, e.message)
             botLogger.debug("Connect to gateway {} failed, msg: {}, retry.", gateway, e.message, e)
 
@@ -158,6 +182,7 @@ private class CreateWsSession(
                 bot = bot,
                 botLogger = botLogger,
                 isCompress = gateway.connect.isCompress,
+                connection = gateway.connect.connection,
                 retryInfo = gateway.connect.retryInfo.incr(e)
             )
         }
@@ -166,21 +191,33 @@ private class CreateWsSession(
     }
 
     private suspend fun connectWs(): DefaultClientWebSocketSession {
-        return bot.wsClient.ws(gateway.gateway)
-    }
-
-    /**
-     * 通过 [Gateway] 连接bot信息。
-     */
-    private suspend fun HttpClient.ws(gateway: GatewayInfo): DefaultClientWebSocketSession {
-        return webSocketSession {
-            url {
-                takeFrom(gateway.url)
-                gateway.apply {
-                    urlBuilder()
+        val ready = CompletableDeferred<DefaultClientWebSocketSession>()
+        val connection = gateway.connect.connection
+        val sessionJob = connection.scope.launch {
+            try {
+                bot.wsClient.webSocket(request = {
+                    url {
+                        takeFrom(gateway.gateway.url)
+                        gateway.gateway.urlBuilder(this)
+                    }
+                }) {
+                    val webSocketJob = this.coroutineContext[Job]!!
+                    try {
+                        ready.complete(this)
+                        awaitCancellation()
+                    } finally {
+                        withContext(NonCancellable) { webSocketJob.cancelAndJoin() }
+                    }
                 }
+            } catch (e: Throwable) {
+                ready.completeExceptionally(e)
             }
         }
+        connection.retain(sessionJob)
+        sessionJob.invokeOnCompletion { cause ->
+            if (cause != null) ready.completeExceptionally(cause)
+        }
+        return ready.await()
     }
 }
 
@@ -209,8 +246,12 @@ private class WaitingHello(
                 bot = bot,
                 botLogger = botLogger,
                 isCompress = gateway.connect.isCompress,
+                connection = gateway.connect.connection,
                 retryInfo = gateway.connect.retryInfo.incr(timeout)
             )
+        } catch (e: Throwable) {
+            wsSession.cancel()
+            throw e
         }
 
         botLogger.debug("Hello received: {}", hello)
@@ -397,7 +438,7 @@ private class CreateClient(
             bot,
             botLogger,
             hello,
-            Client(gateway.connect.isCompress, session, sn, heartbeatJob, eventProcessJob)
+            Client(gateway.connect.isCompress, session, sn, heartbeatJob, eventProcessJob, gateway.connect.connection)
         )
     }
 
@@ -419,7 +460,7 @@ private class CreateClient(
                         e
                     )
                 }
-            }.launchIn(bot)
+            }.launchIn(gateway.connect.connection.scope)
 
         job.invokeOnCompletion { channel.cancel() }
 
@@ -453,12 +494,18 @@ private class Client(
     val session: DefaultClientWebSocketSession,
     val sn: AtomicLong,
     val heartbeatJob: HeartbeatJob,
-    val eventProcessJob: EventProcessJob
+    val eventProcessJob: EventProcessJob,
+    val connection: ConnectionResources,
 ) {
-    fun cancel(sessionCause: KtxCancellationException? = null) {
+    suspend fun cancel(sessionCause: KtxCancellationException? = null) {
         session.cancel(sessionCause)
         heartbeatJob.cancel()
         eventProcessJob.cancel()
+        withContext(NonCancellable) {
+            connection.close()
+            heartbeatJob.job.join()
+            eventProcessJob.job.join()
+        }
     }
 }
 
@@ -491,7 +538,7 @@ private class Receiving(
             } else {
                 botLogger.error("The session [{}] is no longer active. reason: {}, try to reconnect", session, reason)
                 client.cancel()
-                Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId)
+                Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId, client.connection)
             }
         }
 
@@ -509,7 +556,14 @@ private class Receiving(
                     cause
                 )
                 client.cancel(sessionCause = cancelException)
-                return Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId)
+                return Reconnect(
+                    bot,
+                    botLogger,
+                    client.isCompress,
+                    client.sn.value,
+                    hello.d.sessionId,
+                    client.connection
+                )
             }
             frameCatching.onClosed { cause ->
                 eventLogger.error(
@@ -522,7 +576,14 @@ private class Receiving(
                     cause
                 )
                 client.cancel(sessionCause = cancelException)
-                return Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId)
+                return Reconnect(
+                    bot,
+                    botLogger,
+                    client.isCompress,
+                    client.sn.value,
+                    hello.d.sessionId,
+                    client.connection
+                )
             }
 
             val frame = frameCatching.getOrThrow()
@@ -538,11 +599,13 @@ private class Receiving(
                     }
                 }
             } catch (processException: Throwable) {
+                currentCoroutineContext().ensureActive()
                 eventLogger.error("An exception was thrown while processing the event frame", processException)
             }
 
             return this
         } catch (cancellation: KtxCancellationException) {
+            currentCoroutineContext().ensureActive()
             // 似乎不会到这儿来？
             client.cancel()
             return if (!bot.isActive) {
@@ -553,14 +616,14 @@ private class Receiving(
                 botLogger.warn("Session is cancelled: {}, try to reconnect", cancellation.message)
                 botLogger.debug("Session is cancelled: {}, try to reconnect", cancellation.message, cancellation)
                 // reconnect?
-                Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId)
+                Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId, client.connection)
             }
 
         } catch (e: Throwable) {
             botLogger.error("Session received frame failed: {}, cancel current session and try reconnect", e.message, e)
             client.cancel(sessionCause = KtxCancellationException("unexpected exception was received", e))
             // next: Reconnect
-            return Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId)
+            return Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId, client.connection)
         }
     }
 
@@ -589,7 +652,14 @@ private class Receiving(
             Signal.S_RECONNECT -> {
                 eventLogger.debug("Reconnect signal: {}", eventString)
                 client.cancel()
-                return Reconnect(bot, botLogger, client.isCompress, client.sn.value, hello.d.sessionId)
+                return Reconnect(
+                    bot,
+                    botLogger,
+                    client.isCompress,
+                    client.sn.value,
+                    hello.d.sessionId,
+                    client.connection
+                )
             }
 
             Signal.S_EVENT -> {
@@ -644,7 +714,7 @@ private class Receiving(
                             eventLogger.warn(
                                 "Cannot resolve event deserialization strategy " +
                                     "via json property 'd', use UnknownExtra instead. " +
-                                    "Enable `love.forte.simbot.kook.event.\${bot.clientId}`'s debug logger " +
+                                    $$"Enable `love.forte.simbot.kook.event.${bot.clientId}`'s debug logger " +
                                     "for more details and stacktrace."
                             )
 
@@ -693,6 +763,10 @@ private class Receiving(
                             sendEvent(eventData)
                         }
                     } catch (e: Throwable) {
+                        @Suppress("InstanceOfCheckForException")
+                        if (e is KtxCancellationException) {
+                            currentCoroutineContext().ensureActive()
+                        }
                         eventLogger.error("Event push on error: {}", e.message, e)
                     }
                 }
@@ -717,9 +791,10 @@ private data class Reconnect(
     val isCompress: Boolean,
     val sn: Long,
     val sessionId: String,
+    val connection: ConnectionResources,
 ) : State() {
     override suspend fun invoke(): State {
-        return Connect(bot, botLogger, isCompress, null, ReconnectInfo(sn, sessionId))
+        return Connect(bot, botLogger, isCompress, connection, null, ReconnectInfo(sn, sessionId))
     }
 }
 

@@ -145,23 +145,39 @@ internal class BotImpl(
         ignoreUnknownKeys = true
     }
 
-    private val wsClient: HttpClient? = configuration.let {
-        if (it.disableWs) return@let null
+    /**
+     * 将已创建的客户端交给 Bot 管理。后续客户端构造失败时一并释放。
+     */
+    private inline fun createClient(factory: (BotConfiguration) -> HttpClient): HttpClient {
+        val client = try {
+            factory(configuration)
+        } catch (failure: Throwable) {
+            job.cancel(CancellationException("Bot client initialization failed", failure))
+            throw failure
+        }
+        job.invokeOnCompletion { client.close() }
+        return client
+    }
 
-        val wsClientEngine = it.wsClientEngine
-        val wsClientEngineFactory = it.wsClientEngineFactory
+    private val wsClient: HttpClient? = if (configuration.disableWs) {
+        null
+    } else {
+        createClient {
+            val wsClientEngine = it.wsClientEngine
+            val wsClientEngineFactory = it.wsClientEngineFactory
 
-        when {
-            wsClientEngine != null -> HttpClient(wsClientEngine) {
-                configWsHttpClient()
-            }
+            when {
+                wsClientEngine != null -> HttpClient(wsClientEngine) {
+                    configWsHttpClient()
+                }
 
-            wsClientEngineFactory != null -> HttpClient(wsClientEngineFactory) {
-                configWsHttpClient()
-            }
+                wsClientEngineFactory != null -> HttpClient(wsClientEngineFactory) {
+                    configWsHttpClient()
+                }
 
-            else -> HttpClient {
-                configWsHttpClient()
+                else -> HttpClient {
+                    configWsHttpClient()
+                }
             }
         }
     }
@@ -171,7 +187,7 @@ internal class BotImpl(
         }
     }
 
-    override val apiClient: HttpClient = configuration.let {
+    override val apiClient: HttpClient = createClient {
         val apiClientEngine = it.apiClientEngine
         val apiClientEngineFactory = it.apiClientEngineFactory
 
@@ -297,9 +313,9 @@ internal class BotImpl(
     }
 
     /**
-     * 用于 [start] 或内部重新连接的锁。
+     * 串行化外部启动与连接换代的锁。
      */
-    internal val startLock = Mutex()
+    private val startLock = Mutex()
 
     @Volatile
     private var stageLoopJob: Job? = null
@@ -313,9 +329,16 @@ internal class BotImpl(
     private var _client: ClientImpl? = null
     override val client: Bot.Client? get() = _client
 
-    internal suspend inline fun updateClient(new: ClientImpl?) {
+    /**
+     * 记录本代最近发布的客户端。重连握手期间仍可按实例清理。
+     */
+    internal suspend fun publishClient(connection: GatewayConnection, new: ClientImpl) {
+        val context = currentCoroutineContext()
         clientLock.withLock {
+            context.ensureActive()
+            job.ensureActive()
             _client?.cancel()
+            connection.publishedClient = new
             _client = new
         }
     }
@@ -330,7 +353,9 @@ internal class BotImpl(
 
     private suspend fun start0(gatewayFactory: suspend () -> GatewayInfo) {
         startLock.withLock {
-            stageLoopJob?.cancel()
+            // 启动锁空闲时可直接获得锁，先检查调用方，避免误停现有连接。
+            currentCoroutineContext().ensureActive()
+            stageLoopJob?.cancelAndJoin()
             stageLoopJob = null
 
             job.ensureActive()
@@ -341,51 +366,71 @@ internal class BotImpl(
             }
 
             if (wsClient != null) {
-                val gateway = gatewayFactory()
-
-                logger.debug("Request gateway {} by shard {}", gateway, shard)
-
-                this.stageLoopJob = launchWsLoop(wsClient, gateway)
+                launchWsLoop(wsClient, gatewayFactory)
             } else {
                 logger.debug("WsClient is null, will not connect to ws server.")
             }
         }
     }
 
-    private suspend fun launchWsLoop(wsClient: HttpClient, gateway: GatewayInfo): Job {
-        val state = Connect(this, shard, gateway, wsClient)
-
-        logger.debug("Create state loop {}", state)
-
-        var st: State? = state
-        do {
-            logger.debug("Current state: {}", st)
-            st = st?.invoke()
-        } while (st != null && st !is ReceiveEvent)
-
-        if (st == null) {
-            // 当前状态为空且尚未进入事件接收状态
-            error("The current state is null and not yet in the event receiving state")
-        }
-
-        val stageLoopJob: Job = launch {
-            st.loop()
-        }
-
-        stageLoopJob.invokeOnCompletion { reason ->
-            reason?.also {
-                logger.debug("StageLoopJob is on completion: {}", it.message, it)
+    /**
+     * 将握手与后续重连放在同一代任务中，启动方等待首次就绪。
+     */
+    private suspend fun launchWsLoop(wsClient: HttpClient, gatewayFactory: suspend () -> GatewayInfo) {
+        val ready = CompletableDeferred<Unit>()
+        val connection = GatewayConnection(wsClient)
+        val loopJob = launch {
+            try {
+                val gateway = gatewayFactory()
+                logger.debug("Request gateway {} by shard {}", gateway, shard)
+                var state: State? = Connect(this@BotImpl, shard, gateway, connection)
+                while (state != null && state !is ReceiveEvent) {
+                    state = state.invoke()
+                }
+                checkNotNull(state) { "The current state is null and not yet in the event receiving state" }
+                ready.complete(Unit)
+                state.loop()
+            } catch (cancelled: CancellationException) {
+                ready.completeExceptionally(cancelled)
+                throw cancelled
+            } catch (failure: Throwable) {
+                if (!ready.completeExceptionally(failure)) {
+                    logger.error("Gateway state loop failed", failure)
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    // 关闭本代资源后才让下一次 start 获得执行机会。
+                    connection.close()
+                    clientLock.withLock {
+                        if (_client === connection.publishedClient) _client = null
+                    }
+                }
             }
         }
-
-        return stageLoopJob
+        stageLoopJob = loopJob
+        loopJob.invokeOnCompletion { reason ->
+            ready.completeExceptionally(reason ?: IllegalStateException("Gateway state loop completed before ready"))
+        }
+        try {
+            ready.await()
+            job.ensureActive()
+        } catch (failure: Throwable) {
+            withContext(NonCancellable) { loopJob.cancelAndJoin() }
+            throw failure
+        }
     }
 
     private suspend fun initFlushAccessTokenJob(): Job {
         val api = GetAppAccessTokenApi.create(ticket.appId, ticket.secret)
 
         // 首次获取失败时让 start 直接报告错误。
-        val initial = refreshAccessToken(api)
+        // 首次请求随 Bot 一起取消，启动方退出时也要等待请求清理完毕。
+        val request = async { refreshAccessToken(api) }
+        val initial = try {
+            request.await()
+        } finally {
+            withContext(NonCancellable) { request.cancelAndJoin() }
+        }
         return launch {
             var token = initial
             var backoff = 1.seconds
@@ -600,6 +645,38 @@ internal class BotImpl(
 
 }
 
+/**
+ * 持有一代状态循环的当前连接，覆盖尚未发布 Client 的握手阶段。
+ */
+internal class GatewayConnection(val wsClient: HttpClient) {
+    private var owner: Job? = null
+    private var session: DefaultClientWebSocketSession? = null
+
+    /**
+     * 最近发布的客户端。新会话完成握手后才更新。
+     */
+    var publishedClient: BotImpl.ClientImpl? = null
+
+    /**
+     * 记录本代新连接，并释放此前的连接。
+     */
+    suspend fun replace(session: DefaultClientWebSocketSession, owner: Job) {
+        val previous = this.owner
+        this.session = session
+        this.owner = owner
+        withContext(NonCancellable) { previous?.cancelAndJoin() }
+        currentCoroutineContext().ensureActive()
+    }
+
+    /**
+     * 等待本代连接及其心跳任务完全退出。
+     */
+    suspend fun close() {
+        owner?.cancelAndJoin()
+        session?.coroutineContext?.get(Job)?.cancelAndJoin()
+    }
+}
+
 
 internal class AtomicLongRef(initValue: Long = 0) {
     private val atomicValue: AtomicLong = atomic(initValue)
@@ -633,9 +710,11 @@ internal suspend fun BotImpl.emitEvent(dispatch: Signal.Dispatch, raw: String) {
     logger.debug("Emit event {} from raw {}", dispatch, raw)
     // 先顺序地使用 preProcessor 处理
     preProcessorQueue.forEach { processor ->
+        currentCoroutineContext().ensureActive()
         runCatching {
             processor.doInvoke(dispatch, raw)
         }.onFailure { e ->
+            currentCoroutineContext().ensureActive()
             if (logger.isDebugEnabled) {
                 logger.debug(
                     "Event pre-precess failure. raw: {}, event: {}",
@@ -647,11 +726,11 @@ internal suspend fun BotImpl.emitEvent(dispatch: Signal.Dispatch, raw: String) {
         }
     }
 
-    // 然后异步地正常处理
-    // TODO 同步异步 configurable?
-    // bot launch or session launch?
+    // 分发后任务由 Bot 持有，交接前确认当前连接仍在处理事件。
+    currentCoroutineContext().ensureActive()
     launch {
         processorQueue.forEach { processor ->
+            currentCoroutineContext().ensureActive()
             runCatchingCancellable {
                 processor.doInvoke(dispatch, raw)
             }.onFailure { e ->
