@@ -42,13 +42,14 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Verifies ownership of gateway connections across starts and failures.
+ * Real sockets progress independently of virtual time, so only runTest bounds the coroutine work.
  */
 class GatewayLifecycleTest {
     /**
      * Concurrent callers complete one startup at a time.
      */
     @Test
-    fun concurrentStartsAreSerialized() = runTest {
+    fun concurrentStartsAreSerialized() = runTest(timeout = 15.seconds) {
         val entered = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()
         val requests = AtomicInteger()
@@ -72,7 +73,7 @@ class GatewayLifecycleTest {
      * Cancelling the startup caller releases its generation and permits retry.
      */
     @Test
-    fun callerCancellationAllowsRetry() = runTest {
+    fun callerCancellationAllowsRetry() = runTest(timeout = 15.seconds) {
         val entered = CompletableDeferred<Unit>()
         withGateway(me = {
             if (entered.complete(Unit)) awaitCancellation()
@@ -92,7 +93,7 @@ class GatewayLifecycleTest {
      * A failed user lookup leaves no running connection and can be retried.
      */
     @Test
-    fun userLookupFailureCanBeRetried() = runTest {
+    fun userLookupFailureCanBeRetried() = runTest(timeout = 15.seconds) {
         val requests = AtomicInteger()
         withGateway(me = { if (requests.getAndIncrement() == 0) "{}" else ME }) { fixture ->
             assertFails { fixture.bot.start(cancelBotOnFailure = false) }
@@ -107,7 +108,7 @@ class GatewayLifecycleTest {
      * Cancellation closes the TCP connection even when the upgrade never receives a response.
      */
     @Test
-    fun cancelDuringUnresponsiveUpgrade() = runTest {
+    fun cancelDuringUnresponsiveUpgrade() = runTest(timeout = 15.seconds) {
         val serverSocket = withContext(Dispatchers.IO) {
             ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
         }
@@ -116,7 +117,7 @@ class GatewayLifecycleTest {
             server.soTimeout = 5_000
             val bot = testBot { server.localPort }
             try {
-                withTimeout(15.seconds) {
+                coroutineScope {
                     val starting = async { bot.start(cancelBotOnFailure = false) }
                     withContext(Dispatchers.IO) {
                         server.accept().use { peer ->
@@ -142,7 +143,7 @@ class GatewayLifecycleTest {
      * A cancelled caller leaves the old connection intact. A real replacement waits for cleanup.
      */
     @Test
-    fun replacementWaitsForOldEventCleanup() = runTest {
+    fun replacementWaitsForOldEventCleanup() = runTest(timeout = 15.seconds) {
         withGateway { fixture ->
             val entered = CompletableDeferred<Event<*>>()
             val cleaning = CompletableDeferred<Unit>()
@@ -195,7 +196,7 @@ class GatewayLifecycleTest {
      * Cancelling while HELLO is pending releases the newly opened session.
      */
     @Test
-    fun cancelDuringHandshakeClosesSession() = runTest {
+    fun cancelDuringHandshakeClosesSession() = runTest(timeout = 15.seconds) {
         withGateway(sendHello = false) { fixture ->
             val starting = async { fixture.bot.start(cancelBotOnFailure = false) }
             fixture.connected.await()
@@ -215,7 +216,7 @@ class GatewayLifecycleTest {
         val fixture = GatewayFixture(sendHello, me)
 
         try {
-            withTimeout(15.seconds) { block(fixture) }
+            coroutineScope { block(fixture) }
         } finally {
             fixture.bot.cancel()
             fixture.bot.join()
