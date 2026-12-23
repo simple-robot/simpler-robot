@@ -75,7 +75,7 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(libs.ktor.client.java)
+            implementation(libs.ktor.client.cio)
             implementation(project(":simbot-logger-slf4j2-impl"))
         }
 

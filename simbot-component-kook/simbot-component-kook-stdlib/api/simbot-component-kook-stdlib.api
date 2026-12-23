@@ -44,6 +44,7 @@ public final class love/forte/simbot/kook/stdlib/BotConfiguration {
 	public final fun getClientEngineFactory ()Lio/ktor/client/engine/HttpClientEngineFactory;
 	public final fun getConnectTimeoutMillis ()Ljava/lang/Long;
 	public final fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getGatewayFailurePolicy ()Llove/forte/simbot/kook/stdlib/GatewayFailurePolicy;
 	public final fun getRequestTimeoutMillis ()Ljava/lang/Long;
 	public final fun getSocketTimeoutMillis ()Ljava/lang/Long;
 	public final fun getTimeout ()Llove/forte/simbot/kook/stdlib/BotConfiguration$TimeoutConfiguration;
@@ -59,6 +60,7 @@ public final class love/forte/simbot/kook/stdlib/BotConfiguration {
 	public final fun setCompress (Z)V
 	public final fun setConnectTimeoutMillis (Ljava/lang/Long;)V
 	public final fun setCoroutineContext (Lkotlin/coroutines/CoroutineContext;)V
+	public final fun setGatewayFailurePolicy (Llove/forte/simbot/kook/stdlib/GatewayFailurePolicy;)V
 	public final fun setNormalEventProcessAsync (Z)V
 	public final fun setRequestTimeoutMillis (Ljava/lang/Long;)V
 	public final fun setSocketTimeoutMillis (Ljava/lang/Long;)V
@@ -203,6 +205,14 @@ public final class love/forte/simbot/kook/stdlib/EventProcessors {
 	public static final fun block (Ljava/lang/Class;Llove/forte/simbot/kook/stdlib/TypedJBlockEventProcessor;)Llove/forte/simbot/kook/stdlib/EventProcessor;
 	public static final fun block (Llove/forte/simbot/kook/event/Event$Type;Llove/forte/simbot/kook/stdlib/JBlockEventProcessor;)Llove/forte/simbot/kook/stdlib/EventProcessor;
 	public static final fun block (Llove/forte/simbot/kook/stdlib/JBlockEventProcessor;)Llove/forte/simbot/kook/stdlib/EventProcessor;
+}
+
+public final class love/forte/simbot/kook/stdlib/GatewayFailurePolicy : java/lang/Enum {
+	public static final field ALWAYS_RETRY Llove/forte/simbot/kook/stdlib/GatewayFailurePolicy;
+	public static final field RETRY_RECOVERABLE Llove/forte/simbot/kook/stdlib/GatewayFailurePolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/kook/stdlib/GatewayFailurePolicy;
+	public static fun values ()[Llove/forte/simbot/kook/stdlib/GatewayFailurePolicy;
 }
 
 public abstract interface class love/forte/simbot/kook/stdlib/JAsyncEventProcessor : love/forte/simbot/kook/stdlib/EventProcessor {

@@ -144,7 +144,7 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      * 如果 [apiHttpRequestTimeoutMillis]、[apiHttpRequestTimeoutMillis]、[apiHttpRequestTimeoutMillis] 都为null，则不会配置timeout。
      *
-     * @see HttpTimeout.HttpTimeoutCapabilityConfiguration.requestTimeoutMillis
+     * @see HttpTimeoutConfig.requestTimeoutMillis
      */
     override var apiHttpRequestTimeoutMillis: Long? = null
 
@@ -154,7 +154,7 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      * 如果 [apiHttpConnectTimeoutMillis]、[apiHttpConnectTimeoutMillis]、[apiHttpConnectTimeoutMillis] 都为null，则不会配置timeout。
      *
-     * @see HttpTimeout.HttpTimeoutCapabilityConfiguration.connectTimeoutMillis
+     * @see HttpTimeoutConfig.connectTimeoutMillis
      */
     override var apiHttpConnectTimeoutMillis: Long? = null
 
@@ -163,7 +163,7 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      * 如果 [apiHttpSocketTimeoutMillis]、[apiHttpSocketTimeoutMillis]、[apiHttpSocketTimeoutMillis] 都为null，则不会配置timeout。
      *
-     * @see HttpTimeout.HttpTimeoutCapabilityConfiguration.socketTimeoutMillis
+     * @see HttpTimeoutConfig.socketTimeoutMillis
      */
     override var apiHttpSocketTimeoutMillis: Long? = null
 
@@ -182,6 +182,27 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
      *
      */
     override var wsClientEngineFactory: HttpClientEngineFactory<*>? = null
+
+    /**
+     * Bot 启动成功后遇到连接故障时如何处理，默认采用 [GatewayFailurePolicy.RETRY_RECOVERABLE]。
+     * 主动关闭 Bot 或重新启动时，旧连接会停止重试。
+     *
+     * @since 5.0
+     */
+    override var gatewayFailurePolicy: GatewayFailurePolicy = GatewayFailurePolicy.RETRY_RECOVERABLE
+
+    /**
+     * 从发起 WebSocket 连接到可以接收事件的最长等待时间，单位为毫秒。默认 30 秒，设为 null 时不限制等待时间。
+     * 这段时间包括等待服务器的第一条通知（HELLO）。首次登录时还要等服务器确认登录成功（READY）。
+     * 获取访问令牌与网关地址的 HTTP 请求单独计时。
+     *
+     * @since 5.0
+     */
+    override var wsHandshakeTimeoutMillis: Long? = DEFAULT_HANDSHAKE_TIMEOUT_MILLIS
+        set(value) {
+            require(value == null || value > 0) { "wsHandshakeTimeoutMillis must be positive or null" }
+            field = value
+        }
 
     override var disableWs: Boolean = false
 
@@ -242,6 +263,8 @@ public class ConfigurableBotConfiguration : BotConfiguration, IntentsAppender {
         apiHttpSocketTimeoutMillis = apiHttpSocketTimeoutMillis,
         wsClientEngine = wsClientEngine,
         wsClientEngineFactory = wsClientEngineFactory,
+        gatewayFailurePolicy = gatewayFailurePolicy,
+        wsHandshakeTimeoutMillis = wsHandshakeTimeoutMillis,
         disableWs = disableWs,
         apiDecoder = apiDecoder,
         contentAsMarkdown = contentAsMarkdown.toMap(),
@@ -265,8 +288,29 @@ private class BotConfigurationImpl(
     override val apiHttpSocketTimeoutMillis: Long?,
     override val wsClientEngine: HttpClientEngine?,
     override val wsClientEngineFactory: HttpClientEngineFactory<*>?,
+    override val gatewayFailurePolicy: GatewayFailurePolicy,
+    override val wsHandshakeTimeoutMillis: Long?,
     override val disableWs: Boolean,
     override val apiDecoder: Json,
     override val contentAsMarkdown: Map<MessageDestination, Boolean>,
     override val apiClientAdditionalConfiguration: ConfigurerFunction<HttpClientConfig<*>>,
 ) : BotConfiguration
+
+private const val DEFAULT_HANDSHAKE_TIMEOUT_MILLIS = 30_000L
+
+/**
+ * Bot 启动成功后的网关故障处理策略。首次启动失败时，[Bot.start] 会直接抛出异常。
+ *
+ * @since 5.0
+ */
+public enum class GatewayFailurePolicy {
+    /**
+     * 遇到临时故障时逐步延长重试间隔。遇到无法恢复的故障时关闭 Bot。
+     */
+    RETRY_RECOVERABLE,
+
+    /**
+     * 即使发生无法恢复的故障也会继续重试，重试间隔逐步延长。配置错误或权限不足时，需要手动处理。
+     */
+    ALWAYS_RETRY
+}

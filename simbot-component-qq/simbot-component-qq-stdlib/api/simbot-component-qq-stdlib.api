@@ -84,12 +84,14 @@ public abstract interface class love/forte/simbot/qguild/stdlib/BotConfiguration
 	public abstract fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
 	public abstract fun getDisableWs ()Z
 	public abstract fun getExceptionHandler ()Llove/forte/simbot/qguild/stdlib/ExceptionProcessor;
+	public abstract fun getGatewayFailurePolicy ()Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;
 	public abstract synthetic fun getIntents-DNrqdk0 ()I
 	public fun getIntentsValue ()I
 	public abstract fun getServerUrl ()Lio/ktor/http/Url;
 	public abstract fun getShard ()Llove/forte/simbot/qguild/event/Shard;
 	public abstract fun getWsClientEngine ()Lio/ktor/client/engine/HttpClientEngine;
 	public abstract fun getWsClientEngineFactory ()Lio/ktor/client/engine/HttpClientEngineFactory;
+	public abstract fun getWsHandshakeTimeoutMillis ()Ljava/lang/Long;
 }
 
 public final class love/forte/simbot/qguild/stdlib/BotFactory {
@@ -161,12 +163,14 @@ public final class love/forte/simbot/qguild/stdlib/ConfigurableBotConfiguration 
 	public fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
 	public fun getDisableWs ()Z
 	public fun getExceptionHandler ()Llove/forte/simbot/qguild/stdlib/ExceptionProcessor;
+	public fun getGatewayFailurePolicy ()Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;
 	public synthetic fun getIntents-DNrqdk0 ()I
 	public fun getIntentsValue ()I
 	public fun getServerUrl ()Lio/ktor/http/Url;
 	public fun getShard ()Llove/forte/simbot/qguild/event/Shard;
 	public fun getWsClientEngine ()Lio/ktor/client/engine/HttpClientEngine;
 	public fun getWsClientEngineFactory ()Lio/ktor/client/engine/HttpClientEngineFactory;
+	public fun getWsHandshakeTimeoutMillis ()Ljava/lang/Long;
 	public fun setApiClientAdditionalConfiguration (Llove/forte/simbot/common/function/ConfigurerFunction;)V
 	public fun setApiClientEngine (Lio/ktor/client/engine/HttpClientEngine;)V
 	public fun setApiClientEngineFactory (Lio/ktor/client/engine/HttpClientEngineFactory;)V
@@ -178,12 +182,14 @@ public final class love/forte/simbot/qguild/stdlib/ConfigurableBotConfiguration 
 	public fun setCoroutineContext (Lkotlin/coroutines/CoroutineContext;)V
 	public fun setDisableWs (Z)V
 	public fun setExceptionHandler (Llove/forte/simbot/qguild/stdlib/ExceptionProcessor;)V
+	public fun setGatewayFailurePolicy (Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;)V
 	public synthetic fun setIntents-NLurJl8 (I)V
 	public fun setIntentsValue (I)V
 	public fun setServerUrl (Lio/ktor/http/Url;)V
 	public fun setShard (Llove/forte/simbot/qguild/event/Shard;)V
 	public fun setWsClientEngine (Lio/ktor/client/engine/HttpClientEngine;)V
 	public fun setWsClientEngineFactory (Lio/ktor/client/engine/HttpClientEngineFactory;)V
+	public fun setWsHandshakeTimeoutMillis (Ljava/lang/Long;)V
 	public final fun useSandboxServerUrl ()V
 }
 
@@ -258,6 +264,14 @@ public final class love/forte/simbot/qguild/stdlib/EventProcessors {
 
 public abstract interface class love/forte/simbot/qguild/stdlib/ExceptionProcessor {
 	public abstract synthetic fun process (Ljava/lang/Throwable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class love/forte/simbot/qguild/stdlib/GatewayFailurePolicy : java/lang/Enum {
+	public static final field ALWAYS_RETRY Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;
+	public static final field RETRY_RECOVERABLE Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;
+	public static fun values ()[Llove/forte/simbot/qguild/stdlib/GatewayFailurePolicy;
 }
 
 public abstract interface class love/forte/simbot/qguild/stdlib/JAsyncEventProcessor : love/forte/simbot/qguild/stdlib/EventProcessor {

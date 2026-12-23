@@ -24,13 +24,11 @@
 package love.forte.simbot.component.qguild.internal.bot
 
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import love.forte.simbot.bot.ConflictBotException
 import love.forte.simbot.bot.JobBasedBotManager
 import love.forte.simbot.bot.NoSuchBotException
-import love.forte.simbot.common.atomic.atomic
 import love.forte.simbot.common.collection.ExperimentalSimbotCollectionApi
 import love.forte.simbot.common.collection.createConcurrentQueue
 import love.forte.simbot.common.coroutines.linkTo
@@ -79,7 +77,7 @@ internal class QQGuildBotManagerImpl(
      * 允许重复的 id 的bot。
      *
      */
-    private var bots = createConcurrentQueue<QGBotImpl>()
+    private val bots = createConcurrentQueue<QGBotImpl>()
 
     init {
         job.invokeOnCompletion {
@@ -106,21 +104,9 @@ internal class QQGuildBotManagerImpl(
     override fun all(id: ID): Sequence<QGBot> =
         all().filter { it.isMe(id) }
 
-    private val onRegister = atomic(false)
-
     override fun register(ticket: Bot.Ticket, block: ConfigurerFunction<QGBotComponentConfiguration>?): QGBot {
-        while (true) {
-            check(isActive) { "This manager has been completed" }
-            if (onRegister.compareAndSet(expect = false, value = true)) {
-                break
-            }
-        }
-
-        try {
-            return doRegister(ticket, block)
-        } finally {
-            onRegister.value = false
-        }
+        check(isActive) { "This manager has been completed" }
+        return doRegister(ticket, block)
     }
 
     override fun register(
@@ -136,6 +122,7 @@ internal class QQGuildBotManagerImpl(
     ): QGBot {
         val configure = configuration.botConfigure
         val config = QGBotComponentConfiguration().invokeBy(block)
+        check(isActive) { "This manager has been completed" }
         val sourceBot = BotFactory.create(ticket) {
             // init context
             coroutineContext = if (coroutineContext == EmptyCoroutineContext) {
@@ -147,42 +134,55 @@ internal class QQGuildBotManagerImpl(
             configure(ticket.appId, ticket.secret, ticket.token)
             config.botConfigure?.invokeWith(this)
 
-            val customJob = coroutineContext[Job]
-            if (customJob == null) {
-                coroutineContext += SupervisorJob(job)
-            } else {
-                customJob.linkTo(job)
+            // 底层 Bot 自行创建子任务，额外的中间任务会一直存活到管理器关闭。
+            if (coroutineContext[Job] == null) {
+                coroutineContext += job
             }
         }
 
-        // check botInfo
-        logger.info("Registered bot appId: {}", sourceBot.ticket.appId)
-        val newBot = QGBotImpl(
-            source = sourceBot,
-            component = component,
-            eventDispatcher = eventDispatcher,
-            configuration = config,
-            interceptorContainer = interceptorContainer,
-        )
+        try {
+            val newBot = QGBotImpl(
+                source = sourceBot,
+                component = component,
+                eventDispatcher = eventDispatcher,
+                configuration = config,
+                interceptorContainer = interceptorContainer,
+            )
 
-        bots.add(newBot)
+            // 队列允许同账号多实例，用户配置和注册事件均无需独占访问。
+            bots.add(newBot)
+            newBot.onCompletion {
+                bots.remove(newBot)
+            }
 
-        newBot.onCompletion {
-            // remove self on completion
-            bots.remove(newBot)
+            // 创建 Bot 期间管理器可能被关闭。注册失败时由下方的异常处理代码关闭新 Bot。
+            check(isActive) { "This manager has been completed" }
+            check(newBot.isActive) { "This bot has been completed during registration" }
+
+            // 注册成功后才关联外部任务，避免管理器关闭时取消被拒绝的调用方任务。
+            val parent = sourceBot.configuration.coroutineContext[Job]
+            if (parent != null && parent !== job) {
+                // 外部任务可能先于管理器结束，及时解除管理器对它的引用。
+                val link = parent.linkTo(job)
+                parent.invokeOnCompletion { link.dispose() }
+            }
+
+            logger.info("Registered bot appId: {}", sourceBot.ticket.appId)
+            newBot.launch {
+                val event = QGBotRegisteredEventImpl(newBot)
+                eventDispatcher
+                    .push(event)
+                    .onEachError { e ->
+                        logger.error("Event {} process failed: {}", event, e, e.content)
+                    }
+                    .collect()
+            }
+
+            return newBot
+        } catch (e: Throwable) {
+            sourceBot.cancel(e)
+            throw e
         }
-
-        newBot.launch {
-            val event = QGBotRegisteredEventImpl(newBot)
-            eventDispatcher
-                .push(event)
-                .onEachError { e ->
-                    logger.error("Event {} process failed: {}", event, e, e.content)
-                }
-                .collect()
-        }
-
-        return newBot
     }
 
 }
