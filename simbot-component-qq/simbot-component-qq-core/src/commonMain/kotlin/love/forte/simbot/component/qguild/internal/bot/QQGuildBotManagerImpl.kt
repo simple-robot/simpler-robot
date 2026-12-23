@@ -155,14 +155,16 @@ internal class QQGuildBotManagerImpl(
                 bots.remove(newBot)
             }
 
-            // 配置与构造期间可能发生取消，失败的候选实例交由下方统一释放。
+            // 创建 Bot 期间管理器可能被关闭。注册失败时由下方的异常处理代码关闭新 Bot。
             check(isActive) { "This manager has been completed" }
             check(newBot.isActive) { "This bot has been completed during registration" }
 
             // 注册成功后才关联外部任务，避免管理器关闭时取消被拒绝的调用方任务。
             val parent = sourceBot.configuration.coroutineContext[Job]
             if (parent != null && parent !== job) {
-                parent.linkTo(job)
+                // 外部任务可能先于管理器结束，及时解除管理器对它的引用。
+                val link = parent.linkTo(job)
+                parent.invokeOnCompletion { link.dispose() }
             }
 
             logger.info("Registered bot appId: {}", sourceBot.ticket.appId)

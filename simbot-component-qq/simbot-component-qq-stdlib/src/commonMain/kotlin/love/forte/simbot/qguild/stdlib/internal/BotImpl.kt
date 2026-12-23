@@ -33,6 +33,7 @@ import io.ktor.utils.io.core.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -47,7 +48,6 @@ import love.forte.simbot.common.stageloop.loop
 import love.forte.simbot.common.utils.runCatchingCancellable
 import love.forte.simbot.common.weak.WeakRef
 import love.forte.simbot.common.weak.weakRef
-import love.forte.simbot.logger.Logger
 import love.forte.simbot.logger.LoggerFactory
 import love.forte.simbot.logger.isDebugEnabled
 import love.forte.simbot.qguild.QQGuildApiException
@@ -68,6 +68,7 @@ import kotlin.concurrent.Volatile
 import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -183,6 +184,12 @@ internal class BotImpl(
     }
 
     private fun HttpClientConfig<*>.configWsHttpClient() {
+        // 保留 HTTP 状态码，区分服务器拒绝登录和服务暂时不可用。
+        HttpResponseValidator {
+            validateResponse { response ->
+                if (response.status.value >= 400) throw ResponseException(response, "")
+            }
+        }
         WebSockets {
         }
     }
@@ -313,7 +320,7 @@ internal class BotImpl(
     }
 
     /**
-     * 串行化外部启动与连接换代的锁。
+     * 防止多个启动请求同时更换连接。
      */
     private val startLock = Mutex()
 
@@ -330,14 +337,13 @@ internal class BotImpl(
     override val client: Bot.Client? get() = _client
 
     /**
-     * 记录本代最近发布的客户端。重连握手期间仍可按实例清理。
+     * 记录当前连接使用的客户端，确保旧连接退出时只清理自己的客户端。
      */
     internal suspend fun publishClient(connection: GatewayConnection, new: ClientImpl) {
         val context = currentCoroutineContext()
         clientLock.withLock {
             context.ensureActive()
             job.ensureActive()
-            _client?.cancel()
             connection.publishedClient = new
             _client = new
         }
@@ -374,37 +380,28 @@ internal class BotImpl(
     }
 
     /**
-     * 将握手与后续重连放在同一代任务中，启动方等待首次就绪。
+     * 启动网关任务并等待连接成功。如果调用方中途取消，就关闭这次连接。
      */
     private suspend fun launchWsLoop(wsClient: HttpClient, gatewayFactory: suspend () -> GatewayInfo) {
         val ready = CompletableDeferred<Unit>()
-        val connection = GatewayConnection(wsClient)
         val loopJob = launch {
-            try {
-                val gateway = gatewayFactory()
-                logger.debug("Request gateway {} by shard {}", gateway, shard)
-                var state: State? = Connect(this@BotImpl, shard, gateway, connection)
-                while (state != null && state !is ReceiveEvent) {
-                    state = state.invoke()
-                }
-                checkNotNull(state) { "The current state is null and not yet in the event receiving state" }
-                ready.complete(Unit)
-                state.loop()
-            } catch (cancelled: CancellationException) {
-                ready.completeExceptionally(cancelled)
-                throw cancelled
-            } catch (failure: Throwable) {
-                if (!ready.completeExceptionally(failure)) {
+            fun fail(failure: Throwable) {
+                if (!ready.completeExceptionally(failure) && isActive) {
                     logger.error("Gateway state loop failed", failure)
+                    this@BotImpl.cancel(failure)
                 }
-            } finally {
-                withContext(NonCancellable) {
-                    // 关闭本代资源后才让下一次 start 获得执行机会。
-                    connection.close()
-                    clientLock.withLock {
-                        if (_client === connection.publishedClient) _client = null
-                    }
-                }
+            }
+
+            try {
+                runGateway(this, wsClient, gatewayFactory, ready)
+            } catch (cancelled: CancellationException) {
+                fail(cancelled)
+                throw cancelled
+            } catch (fatal: Error) {
+                fail(fatal)
+                throw fatal
+            } catch (failure: Throwable) {
+                fail(failure)
             }
         }
         stageLoopJob = loopJob
@@ -416,11 +413,105 @@ internal class BotImpl(
             job.ensureActive()
         } catch (failure: Throwable) {
             withContext(NonCancellable) { loopJob.cancelAndJoin() }
-            // Bot 取消时，握手可能先收到会话关闭异常。
+            // 关闭 Bot 时，连接可能先报错。此时应告诉调用方 Bot 已取消。
             job.ensureActive()
             throw failure
         }
     }
+
+    /**
+     * 连接网关，断线后按配置决定是否重试。
+     *
+     * @param gatewayScope 本次启动使用的协程作用域。连接成功后，WebSocket 请求仍需在这里运行。
+     */
+    private suspend fun runGateway(
+        gatewayScope: CoroutineScope,
+        wsClient: HttpClient,
+        gatewayFactory: suspend () -> GatewayInfo,
+        ready: CompletableDeferred<Unit>
+    ) {
+        var resume: SessionInfo? = null
+        var backoff = 1.seconds
+        while (gatewayScope.isActive) {
+            val connection = GatewayConnection(wsClient, gatewayScope)
+            try {
+                val gateway = if (ready.isCompleted) requestData(GatewayApis.Normal) else gatewayFactory()
+                val receiver = handshake(connection, gateway, resume)
+                gatewayScope.ensureActive()
+                ready.complete(Unit)
+                val started = TimeSource.Monotonic.markNow()
+                try {
+                    receiver.loop()
+                } finally {
+                    // 刚连上就断开时，继续延长重试间隔。
+                    if (started.elapsedNow() >= 60.seconds) backoff = 1.seconds
+                }
+                if (receiver.resumeRequested) {
+                    resume = connection.publishedClient?.sessionInfo
+                    continue
+                }
+                // 服务器拒绝当前会话后，等一段时间再重新登录，避免频繁请求。
+                resume = null
+            } catch (failure: Exception) {
+                // 单次请求或连接被取消后仍可重试。整个网关任务被取消时才需要退出。
+                gatewayScope.ensureActive()
+                if (!ready.isCompleted || !shouldRetryGateway(failure)) throw failure
+                val closed = failure as? GatewayClosed
+                resume = if (closed?.resumable == false) null else connection.publishedClient?.sessionInfo ?: resume
+                logger.warn("Gateway interrupted, retrying with backoff", failure)
+            } finally {
+                withContext(NonCancellable) {
+                    connection.close()
+                    clientLock.withLock {
+                        if (_client === connection.publishedClient) _client = null
+                    }
+                }
+            }
+            delay(backoff * Random.nextDouble(0.5, 1.0))
+            backoff = minOf(backoff * 2, 60.seconds)
+        }
+    }
+
+    /**
+     * 等待网关连接成功。开始接收事件后，连接不再受这段等待时间的限制。
+     */
+    private suspend fun handshake(
+        connection: GatewayConnection,
+        gateway: GatewayInfo,
+        resume: SessionInfo?
+    ): ReceiveEvent {
+        val initial = if (resume != null && resume.seq.value >= 0) {
+            Resume(this, resume, connection, gateway)
+        } else {
+            Connect(this, shard, gateway, connection)
+        }
+
+        suspend fun awaitClient(): ReceiveEvent {
+            val state = initial.loop(onEach = { it !is ReceiveEvent })
+            check(state is ReceiveEvent) { "Gateway handshake ended before client publication" }
+            return state
+        }
+
+        val timeout = configuration.wsHandshakeTimeoutMillis?.milliseconds ?: return awaitClient()
+        return withTimeoutOrNull(timeout) { awaitClient() }
+            ?: throw WebSocketException("Gateway handshake timed out after $timeout")
+    }
+
+    /**
+     * 调用前已确认网关任务仍在运行，因此单次请求被取消后仍可重试。
+     */
+    private fun shouldRetryGateway(failure: Exception): Boolean {
+        if (configuration.gatewayFailurePolicy == GatewayFailurePolicy.ALWAYS_RETRY) return true
+        return when (failure) {
+            is GatewayClosed -> !failure.forbidden
+            is QQGuildApiException -> failure.value.isTransientStatus()
+            is ResponseException -> failure.response.status.value.isTransientStatus()
+            is IOException, is WebSocketException, is CancellationException -> true
+            else -> false
+        }
+    }
+
+    private fun Int.isTransientStatus(): Boolean = this == 408 || this == 429 || this in 500..599
 
     private suspend fun initFlushAccessTokenJob(): Job {
         val api = GetAppAccessTokenApi.create(ticket.appId, ticket.secret)
@@ -453,7 +544,7 @@ internal class BotImpl(
                         return@launch
                     }
 
-                    // 到期前最晚在过期时重试，到期后继续退避以免空转。
+                    // 令牌仍有效时，最迟在过期时重试。过期后逐步延长重试间隔。
                     val remaining = token.remaining
                     val retry = backoff * Random.nextDouble(0.5, 1.0)
                     wait = if (remaining.isPositive()) minOf(remaining, retry) else retry
@@ -621,19 +712,6 @@ internal class BotImpl(
         override val seq: Long get() = sessionInfo.seq.value
         override val isActive: Boolean get() = wsSession.isActive
 
-        suspend fun cancelAndJoin(reason: Throwable? = null) {
-            val cancel = reason?.let { CancellationException(it.message, it) }
-            val sessionJob = wsSession.coroutineContext[Job]!!
-            sessionJob.cancel(cancel)
-            sessionJob.join()
-        }
-
-        fun cancel(reason: Throwable? = null) {
-            val cancel = reason?.let { CancellationException(it.message, it) }
-            val sessionJob = wsSession.coroutineContext[Job]!!
-            sessionJob.cancel(cancel)
-        }
-
         override fun toString(): String {
             return "ClientImpl(shard=$shard, session=$readyData, seq=$seq)"
         }
@@ -648,34 +726,18 @@ internal class BotImpl(
 }
 
 /**
- * 持有一代状态循环的当前连接，覆盖尚未发布 Client 的握手阶段。
+ * 管理本次 WebSocket 请求及连接成功后创建的客户端。
  */
-internal class GatewayConnection(val wsClient: HttpClient) {
-    private var owner: Job? = null
-    private var session: DefaultClientWebSocketSession? = null
-
-    /**
-     * 最近发布的客户端。新会话完成握手后才更新。
-     */
+internal class GatewayConnection(val wsClient: HttpClient, val scope: CoroutineScope) {
+    // 连接建立前还没有客户端，要保留请求任务才能中途取消。
+    var owner: Job? = null
     var publishedClient: BotImpl.ClientImpl? = null
 
     /**
-     * 记录本代新连接，并释放此前的连接。
-     */
-    suspend fun replace(session: DefaultClientWebSocketSession, owner: Job) {
-        val previous = this.owner
-        this.session = session
-        this.owner = owner
-        withContext(NonCancellable) { previous?.cancelAndJoin() }
-        currentCoroutineContext().ensureActive()
-    }
-
-    /**
-     * 等待本代连接及其心跳任务完全退出。
+     * 等当前请求结束、连接关闭后，再发起下一次连接。
      */
     suspend fun close() {
         owner?.cancelAndJoin()
-        session?.coroutineContext?.get(Job)?.cancelAndJoin()
     }
 }
 
@@ -699,11 +761,11 @@ internal class AtomicLongRef(initValue: Long = 0) {
     }
 }
 
+/**
+ * 恢复会话所需的数据。重试期间无需保留旧连接和心跳任务。
+ */
 internal data class SessionInfo(
-    val session: DefaultClientWebSocketSession,
     val seq: AtomicLongRef,
-    val heartbeatJob: Job,
-    val logger: Logger,
     val readyData: Ready.Data,
 )
 
@@ -728,7 +790,7 @@ internal suspend fun BotImpl.emitEvent(dispatch: Signal.Dispatch, raw: String) {
         }
     }
 
-    // 分发后任务由 Bot 持有，交接前确认当前连接仍在处理事件。
+    // 异步处理由 Bot 负责，提交前先确认当前连接没有被取消。
     currentCoroutineContext().ensureActive()
     launch {
         processorQueue.forEach { processor ->

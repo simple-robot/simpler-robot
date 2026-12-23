@@ -23,25 +23,259 @@
 
 import io.ktor.client.engine.cio.*
 import io.ktor.client.engine.mock.*
+import io.ktor.client.plugins.websocket.*
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
+import io.ktor.server.websocket.WebSockets
 import io.ktor.websocket.*
 import kotlinx.coroutines.*
-import love.forte.simbot.qguild.stdlib.Bot
-import love.forte.simbot.qguild.stdlib.BotFactory
-import love.forte.simbot.qguild.stdlib.SubscribeSequence
+import kotlinx.serialization.json.*
+import love.forte.simbot.qguild.stdlib.*
+import love.forte.simbot.qguild.stdlib.internal.BotImpl
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.*
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * 验证网关连接换代与握手失败后的资源释放。
+ * 检查重启和连接失败后是否正确关闭旧连接。
  */
 class GatewayGenerationTest {
+    /**
+     * 连接时服务器返回 HTTP 503，重试后应继续收到事件。
+     */
+    @Test
+    fun unavailableUpgradeRetries() {
+        val requests = AtomicInteger()
+        val received = CompletableDeferred<Unit>()
+        testGateway({ index ->
+            if (index == 0) {
+                identify()
+                send("""{"op":7,"d":null}""")
+            } else {
+                hello()
+                sendEvent(2)
+            }
+        }, gatewayPath = {
+            if (requests.incrementAndGet() == 2) "unavailable" else "gateway"
+        }) { bot ->
+            bot.subscribe(SubscribeSequence.PRE) { _ -> received.complete(Unit) }
+            bot.start()
+            received.await()
+            assertEquals(3, requests.get())
+        }
+    }
+
+    /**
+     * 重连时服务器返回 HTTP 403，默认应关闭 Bot。
+     */
+    @Test
+    fun forbiddenUpgradeStopsBot() {
+        val requests = AtomicInteger()
+        testGateway({
+            identify()
+            send("""{"op":7,"d":null}""")
+        }, gatewayPath = {
+            if (requests.incrementAndGet() == 1) "gateway" else "forbidden"
+        }) { bot ->
+            bot.start()
+            bot.join()
+            assertEquals(2, requests.get())
+        }
+    }
+
+    /**
+     * 获取重连地址时遇到一次 HTTP 503，重试后仍应携带断线前的会话和序号。
+     */
+    @Test
+    fun transientGatewayFailurePreservesResumeSequence() {
+        val requests = AtomicInteger()
+        val resume = CompletableDeferred<JsonObject>()
+        val received = CompletableDeferred<Unit>()
+        testGateway({ index ->
+            if (index == 0) {
+                identify()
+                sendEvent(41)
+                send("""{"op":7,"d":null}""")
+            } else {
+                resume.complete(Json.parseToJsonElement(hello()).jsonObject)
+                send("""{"op":0,"t":"RESUMED","s":42,"d":""}""")
+                sendEvent(43)
+            }
+        }, gatewayStatus = {
+            if (requests.incrementAndGet() == 2) HttpStatusCode.ServiceUnavailable else HttpStatusCode.OK
+        }) { bot ->
+            bot.subscribe(SubscribeSequence.PRE) { _ -> if (seq == 43L) received.complete(Unit) }
+            bot.start()
+            val request = resume.await()
+            assertEquals(6, request.getValue("op").jsonPrimitive.int)
+            val data = request.getValue("d").jsonObject
+            assertEquals("session", data.getValue("session_id").jsonPrimitive.content)
+            assertEquals(41L, data.getValue("seq").jsonPrimitive.long)
+            received.await()
+            assertEquals(3, requests.get())
+        }
+    }
+
+    /**
+     * 服务端拒绝继续连接时，默认终止 Bot。
+     */
+    @Test
+    fun permanentCloseStopsBot() {
+        val closeNow = CompletableDeferred<Unit>()
+        testGateway({
+            identify()
+            closeNow.await()
+            close(CloseReason(4914, "blocked"))
+        }) { bot ->
+            bot.start()
+            closeNow.complete(Unit)
+            bot.join()
+            assertFalse(bot.isActive)
+            assertNull(bot.client)
+        }
+    }
+
+    /**
+     * 开启持续重试后，即使服务器拒绝连接，Bot 也应重试并在登录成功后继续接收事件。
+     */
+    @Test
+    fun retryPermanentClose() {
+        val closeNow = CompletableDeferred<Unit>()
+        val received = CompletableDeferred<Long>()
+        testGateway({ index ->
+            identify()
+            if (index == 0) {
+                closeNow.await()
+                close(CloseReason(4915, "blocked"))
+            } else {
+                sendEvent(12)
+            }
+        }, configure = { gatewayFailurePolicy = GatewayFailurePolicy.ALWAYS_RETRY }) { bot ->
+            bot.subscribe(SubscribeSequence.PRE) { _ -> received.complete(seq) }
+            bot.start()
+            closeNow.complete(Unit)
+            assertEquals(12L, received.await())
+            assertTrue(bot.isActive)
+        }
+    }
+
+    /**
+     * 单个会话被取消后，网关仍应恢复事件接收。
+     */
+    @Test
+    fun sessionCancellationReconnects() {
+        val received = CompletableDeferred<Long>()
+        testGateway({ index ->
+            if (index == 0) {
+                identify()
+            } else {
+                val request = Json.parseToJsonElement(hello()).jsonObject
+                if (request.getValue("op").jsonPrimitive.int == 6) {
+                    send("""{"op":0,"t":"RESUMED","s":13,"d":""}""")
+                } else {
+                    ready()
+                }
+                sendEvent(14)
+            }
+        }) { bot ->
+            bot.subscribe(SubscribeSequence.PRE) { _ -> if (seq == 14L) received.complete(seq) }
+            bot.start()
+            (bot.client as BotImpl.ClientImpl).wsSession.cancel()
+            assertEquals(14L, received.await())
+            assertTrue(bot.isActive)
+        }
+    }
+
+    /**
+     * 重启时应取消仍在等待服务器发来 HELLO 的连接，新连接应能收到事件。
+     */
+    @Test
+    fun restartCancelsPendingReconnect() {
+        val waiting = CompletableDeferred<Unit>()
+        val disconnected = CompletableDeferred<Unit>()
+        val received = CompletableDeferred<Long>()
+        testGateway({ index ->
+            when (index) {
+                0 -> {
+                    identify()
+                    send("""{"op":7,"d":null}""")
+                }
+                1 -> {
+                    waiting.complete(Unit)
+                    awaitDisconnect(disconnected)
+                }
+                else -> {
+                    identify()
+                    sendEvent(15)
+                }
+            }
+        }, configure = { wsHandshakeTimeoutMillis = null }) { bot ->
+            bot.subscribe(SubscribeSequence.PRE) { _ -> received.complete(seq) }
+            bot.start()
+            waiting.await()
+            bot.start()
+            disconnected.await()
+            assertEquals(15L, received.await())
+        }
+    }
+
+    /**
+     * 重连时一直收不到服务器的 HELLO，超时后应关闭连接并再次尝试。
+     */
+    @Test
+    fun helloTimeoutDuringRecovery() {
+        val disconnected = CompletableDeferred<Unit>()
+        val received = CompletableDeferred<Unit>()
+        testGateway({ index ->
+            when (index) {
+                0 -> {
+                    identify()
+                    send("""{"op":7,"d":null}""")
+                }
+                1 -> awaitDisconnect(disconnected)
+                else -> {
+                    hello()
+                    send("""{"op":0,"t":"RESUMED","s":2,"d":""}""")
+                    sendEvent(3)
+                }
+            }
+        }, configure = { wsHandshakeTimeoutMillis = 2_000 }) { bot ->
+            bot.subscribe(SubscribeSequence.PRE) { _ -> if (seq == 3L) received.complete(Unit) }
+            bot.start()
+            disconnected.await()
+            received.await()
+            assertTrue(bot.isActive)
+        }
+    }
+
+    /**
+     * 服务器一直没有确认登录成功（READY）时，Bot 应在超时后关闭连接并允许重试。
+     */
+    @Test
+    fun readyTimeoutClosesSession() {
+        val disconnected = CompletableDeferred<Unit>()
+        testGateway({ index ->
+            if (index == 0) {
+                hello()
+                awaitDisconnect(disconnected)
+            } else {
+                identify()
+            }
+        }, configure = { wsHandshakeTimeoutMillis = 2_000 }) { bot ->
+            val failure = assertFailsWith<WebSocketException> { bot.start() }
+            assertContains(failure.message.orEmpty(), "handshake timed out")
+            disconnected.await()
+            assertNull(bot.client)
+            bot.start()
+            assertTrue(bot.client!!.isActive)
+        }
+    }
+
     /**
      * 已取消的启动方不能中断原连接上的事件接收。
      */
@@ -68,7 +302,7 @@ class GatewayGenerationTest {
     }
 
     /**
-     * 旧代回调退出后才允许新代开始握手，取消的事件不会继续分发。
+     * 等旧连接上的回调退出后才能建立新连接。已取消的事件不会再传给后续处理器。
      */
     @Test
     fun restartWaitsForPreviousGeneration() {
@@ -115,7 +349,7 @@ class GatewayGenerationTest {
     }
 
     /**
-     * Bot 在收到 HELLO 前取消，启动方和网关连接均应退出。
+     * 收到服务器的 HELLO 前关闭 Bot，应同时结束启动任务并关闭连接。
      */
     @Test
     fun botCancellationStopsHandshake() {
@@ -135,7 +369,7 @@ class GatewayGenerationTest {
     }
 
     /**
-     * 调用方在等待 READY 时取消启动，已交付的会话应关闭。
+     * 等待服务器确认登录成功（READY）时取消启动，应关闭已经建立的连接。
      */
     @Test
     fun callerCancellationStopsHandshake() {
@@ -203,7 +437,7 @@ class GatewayGenerationTest {
     }
 
     /**
-     * 握手解码失败会关闭本次连接，后续启动可以重试。
+     * 无法解析服务器的第一条消息时，应关闭连接并允许重新启动。
      */
     @Test
     fun failedHandshakeClosesSessionBeforeRetry() {
@@ -230,12 +464,17 @@ class GatewayGenerationTest {
  */
 internal fun testGateway(
     gateway: suspend WebSocketSession.(Int) -> Unit,
+    configure: ConfigurableBotConfiguration.() -> Unit = {},
+    gatewayStatus: () -> HttpStatusCode = { HttpStatusCode.OK },
+    gatewayPath: () -> String = { "gateway" },
     test: suspend CoroutineScope.(Bot) -> Unit
 ) = runBlocking {
     val connections = AtomicInteger()
     val server = embeddedServer(Netty, host = "127.0.0.1", port = 0) {
         install(WebSockets)
         routing {
+            get("/forbidden") { call.respond(HttpStatusCode.Forbidden) }
+            get("/unavailable") { call.respond(HttpStatusCode.ServiceUnavailable) }
             webSocket("/gateway") {
                 gateway(connections.getAndIncrement())
                 // 脚本结束后维持连接，直到客户端关闭或发起重连。
@@ -246,14 +485,21 @@ internal fun testGateway(
     try {
         val port = server.engine.resolvedConnectors().first().port
         val bot = BotFactory.create(Bot.Ticket("123", "", "secret")) {
+            configure()
             wsClientEngineFactory = CIO
             apiClientEngine = MockEngine { request ->
-                val response = if (request.url.encodedPath.contains("getAppAccessToken")) {
-                    """{"access_token":"test-token","expires_in":7200}"""
+                val headers = headersOf(HttpHeaders.ContentType, "application/json")
+                if (request.url.encodedPath.contains("getAppAccessToken")) {
+                    respond("""{"access_token":"test-token","expires_in":7200}""", headers = headers)
                 } else {
-                    """{"url":"ws://127.0.0.1:$port/gateway"}"""
+                    val status = gatewayStatus()
+                    val body = if (status.isSuccess()) {
+                        """{"url":"ws://127.0.0.1:$port/${gatewayPath()}"}"""
+                    } else {
+                        """{"code":50000,"message":"unavailable"}"""
+                    }
+                    respond(body, status, headers)
                 }
-                respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
             }
         }
         try {
@@ -268,7 +514,7 @@ internal fun testGateway(
 }
 
 /**
- * 发送 HELLO 并等待客户端的鉴权或恢复请求。
+ * 发送 HELLO，等待客户端登录或恢复之前的会话。
  */
 internal suspend fun WebSocketSession.hello(): String {
     send("""{"op":10,"d":{"heartbeat_interval":60000}}""")
@@ -276,7 +522,7 @@ internal suspend fun WebSocketSession.hello(): String {
 }
 
 /**
- * 完成首次鉴权。
+ * 模拟服务器确认首次登录成功。
  */
 internal suspend fun WebSocketSession.identify() {
     hello()

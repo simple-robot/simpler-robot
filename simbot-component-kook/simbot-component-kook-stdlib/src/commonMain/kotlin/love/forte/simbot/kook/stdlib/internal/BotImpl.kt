@@ -28,13 +28,16 @@ import io.ktor.client.engine.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import love.forte.simbot.common.collection.ConcurrentQueue
 import love.forte.simbot.common.collection.ExperimentalSimbotCollectionApi
 import love.forte.simbot.common.collection.createConcurrentQueue
-import love.forte.simbot.common.stageloop.loop
+import love.forte.simbot.kook.api.ApiRateLimitException
+import love.forte.simbot.kook.api.ApiResponseException
 import love.forte.simbot.kook.api.user.GetMeApi
 import love.forte.simbot.kook.api.user.Me
 import love.forte.simbot.kook.api.user.OfflineApi
@@ -43,7 +46,11 @@ import love.forte.simbot.kook.stdlib.*
 import love.forte.simbot.logger.LoggerFactory
 import kotlin.concurrent.Volatile
 import kotlin.coroutines.CoroutineContext
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  *
@@ -160,6 +167,13 @@ internal class BotImpl(
             maxRetries = 3
         }
 
+        // 保留 HTTP 状态码，方便判断服务器拒绝连接后是否值得重试。
+        HttpResponseValidator {
+            validateResponse { response ->
+                if (response.status.value >= 400) throw ResponseException(response, "")
+            }
+        }
+
         WebSockets {
             pingInterval = 30.seconds
             // TODO for JVM:
@@ -209,7 +223,7 @@ internal class BotImpl(
 
     override suspend fun start(cancelBotOnFailure: Boolean) {
         startLock.withLock {
-            // 已取消的调用方不能触发换代，也不能进入启动失败时的 Bot 取消逻辑。
+            // 如果调用方已经取消，就保留原连接，避免按启动失败处理而关闭 Bot。
             currentCoroutineContext().ensureActive()
             var candidate: Job? = null
             try {
@@ -220,42 +234,36 @@ internal class BotImpl(
 
                 val ready = CompletableDeferred<Unit>()
                 candidate = launch {
-                    val connection = ConnectionResources(this)
                     try {
-                        // User information is available before any event processor can run.
-                        val (id, username) = me()
-                        var state: State? = Connect(this@BotImpl, botLogger, configuration.isCompress, connection)
-                        while (state?.isReceiving == false) {
-                            ensureActive()
-                            state = state()
+                        // 事件处理器可能会读取 Bot 的用户信息，先把它加载好。
+                        me()
+                        runGateway(ready)
+                    } catch (failure: Error) {
+                        if (!ready.completeExceptionally(failure)) {
+                            this@BotImpl.cancel(failure)
                         }
-                        checkNotNull(state) { "Bot start failed." }
+                        throw failure
+                    } catch (failure: Exception) {
                         ensureActive()
-                        isStarted = true
-                        botLogger.info("Bot(id={}, name={}) started", id, username)
-                        ready.complete(Unit)
-                        state.loop()
-                    } catch (e: CancellationException) {
-                        ready.completeExceptionally(e)
-                    } catch (e: Throwable) {
-                        if (!ready.completeExceptionally(e)) {
-                            botLogger.error("Gateway connection failed", e)
+                        if (!ready.completeExceptionally(failure)) {
+                            botLogger.error("Gateway stopped after startup", failure)
+                            this@BotImpl.cancel(failure)
                         }
-                    } finally {
-                        coroutineContext.cancelChildren()
-                        withContext(NonCancellable) { connection.close() }
                     }
                 }
                 currentClientJob = candidate
-                // A cancelled bot may prevent the generation body from starting.
+                // Bot 可能在启动任务执行前就被关闭，此时也要通知等待启动结果的调用方。
                 candidate.invokeOnCompletion { cause ->
                     if (cause != null) ready.completeExceptionally(cause)
                 }
                 ready.await()
+                job.ensureActive()
             } catch (e: Throwable) {
                 withContext(NonCancellable) { candidate?.cancelAndJoin() }
-                if (currentClientJob === candidate) currentClientJob = null
-                // Bot 取消时，握手可能先收到会话关闭异常。
+                if (currentClientJob === candidate) {
+                    currentClientJob = null
+                }
+                // 关闭 Bot 时，连接可能先报错。此时应告诉调用方 Bot 已取消。
                 job.ensureActive()
                 if (cancelBotOnFailure) {
                     botLogger.error("Cancel bot on start failed", e)
@@ -266,6 +274,114 @@ internal class BotImpl(
         }
     }
 
+
+    /**
+     * 首次连接失败时通知调用方。启动成功后断线，由网关任务负责重连。
+     */
+    private suspend fun runGateway(ready: CompletableDeferred<Unit>) {
+        val recovery = GatewayRecovery()
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            try {
+                runGatewayStates(ready, recovery)
+                error("Gateway state loop ended unexpectedly")
+            } catch (failure: Exception) {
+                // 单次连接也可能被取消。先检查整个网关任务是否已停止，再决定要不要重试。
+                currentCoroutineContext().ensureActive()
+                if (!ready.isCompleted || !shouldRetryGateway(failure)) {
+                    throw failure
+                }
+                botLogger.warn("Gateway recovery failed, retrying", failure)
+            }
+        }
+    }
+
+    /**
+     * 重试前，等旧连接关闭并且事件处理结束。
+     */
+    private suspend fun runGatewayStates(ready: CompletableDeferred<Unit>, recovery: GatewayRecovery) = coroutineScope {
+        val connection = ConnectionResources(this)
+        var state: State = Connect(
+            this@BotImpl,
+            botLogger,
+            configuration.isCompress,
+            connection,
+            reconnect = recovery.pendingResume
+        )
+        try {
+            while (true) {
+                ensureActive()
+                if (state is Connect && ready.isCompleted) {
+                    connection.recovering = true
+                    recovery.awaitRetry(state.reconnect)
+                }
+                val next = state() ?: break
+                if (!state.isReceiving && next.isReceiving) {
+                    ensureActive()
+                    recovery.connected()
+                    if (!ready.isCompleted) {
+                        isStarted = true
+                        botLogger.info("Bot(id={}, name={}) started", botUserInfo.id, botUserInfo.username)
+                        ready.complete(Unit)
+                    }
+                }
+                state = next
+            }
+        } finally {
+            coroutineContext.cancelChildren()
+            withContext(NonCancellable) { connection.close() }
+        }
+    }
+
+    /**
+     * 网关任务还在运行时，可以通过重连从请求超时或断线中恢复。
+     */
+    private fun shouldRetryGateway(failure: Exception): Boolean {
+        if (configuration.gatewayFailurePolicy == GatewayFailurePolicy.ALWAYS_RETRY) return true
+        return when (failure) {
+            is ApiResponseException -> failure.response.status.value.isTemporaryStatus()
+            is ResponseException -> failure.response.status.value.isTemporaryStatus()
+            is IOException, is ApiRateLimitException, is CancellationException,
+            is ClosedReceiveChannelException, is KookBotClientCloseException -> true
+
+            else -> false
+        }
+    }
+
+    private fun Int.isTemporaryStatus(): Boolean = this == 408 || this == 429 || this in 500..599
+
+    /**
+     * 连接稳定后才缩短重试间隔，避免刚连上又断开时频繁请求网关。
+     */
+    private class GatewayRecovery {
+        // 重连成功前保留会话 ID 和事件序号，方便下次从断开的位置继续接收事件。
+        var pendingResume: ReconnectInfo? = null
+            private set
+
+        private var connectedAt: TimeMark? = null
+        private var ceiling = 1.seconds
+
+        fun connected() {
+            pendingResume = null
+            connectedAt = TimeSource.Monotonic.markNow()
+        }
+
+        suspend fun awaitRetry(reconnect: ReconnectInfo?) {
+            pendingResume = reconnect
+            val since = connectedAt
+            if (since != null && since.elapsedNow() >= 60.seconds) {
+                ceiling = 1.seconds
+            }
+            connectedAt = null
+            delay(
+                Random.nextLong(
+                    from = (ceiling / 2).inWholeMilliseconds,
+                    until = ceiling.inWholeMilliseconds
+                ).milliseconds
+            )
+            ceiling = (ceiling * 2).coerceAtMost(60.seconds)
+        }
+    }
 
     override suspend fun join() {
         job.join()
@@ -321,7 +437,7 @@ internal class BotImpl(
         }
 
         if (configuration.isNormalEventProcessAsync) {
-            // 分发后任务由 Bot 持有，交接前确认当前连接仍在处理事件。
+            // 异步处理由 Bot 负责，提交前先确认当前连接没有被取消。
             currentCoroutineContext().ensureActive()
             launch {
                 doNormalProcess()

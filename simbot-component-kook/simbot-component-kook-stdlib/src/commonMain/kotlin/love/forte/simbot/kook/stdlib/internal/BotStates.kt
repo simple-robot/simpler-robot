@@ -64,10 +64,13 @@ internal data class ReconnectInfo(val sn: Long, val sessionId: String)
 internal data class RetryInfo(val time: Int = 1, val exceptions: List<Throwable> = emptyList())
 
 /**
- * 拥有一个网关生成的会话任务和协程作用域的内部资源容器。
+ * 管理本轮连接的 WebSocket 请求及相关任务。
  */
 internal class ConnectionResources(val scope: CoroutineScope) {
     private var sessionJob: Job? = null
+
+    // 首次启动只重试有限次数。启动成功后断线，由外层循环决定是否重试以及等待多久。
+    var recovering: Boolean = false
 
     /**
      * 使用新的 Job 替换内部的会话任务
@@ -117,7 +120,7 @@ internal class Connect(
     /**
      * 重连信息，如果存在则为重连。
      */
-    private val reconnect: ReconnectInfo? = null,
+    val reconnect: ReconnectInfo? = null,
 ) : State() {
 
     /**
@@ -173,8 +176,9 @@ private class CreateWsSession(
             val session = connectWs()
             botLogger.debug("Ws session created: {}", session)
             session
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
+            if (gateway.connect.connection.recovering) throw e
             botLogger.error("Connect to gateway {} failed, msg: {}, retry.", gateway, e.message)
             botLogger.debug("Connect to gateway {} failed, msg: {}, retry.", gateway, e.message, e)
 
@@ -217,7 +221,9 @@ private class CreateWsSession(
         sessionJob.invokeOnCompletion { cause ->
             if (cause != null) ready.completeExceptionally(cause)
         }
-        return ready.await()
+        // 等待 HELLO 的计时从连接建立后才开始。重连时也要限制建立连接所花的时间。
+        if (!connection.recovering) return ready.await()
+        return withTimeout(bot.configuration.wsConnectTimeout.milliseconds) { ready.await() }
     }
 }
 
@@ -231,16 +237,18 @@ private class WaitingHello(
     val wsSession: DefaultClientWebSocketSession
 ) : State() {
     override suspend fun invoke(): State {
-        val wsConnectTimeout = bot.configuration.wsConnectTimeout
+        val wsConnectTimeout = bot.configuration.wsConnectTimeout.milliseconds
 
         val hello = try {
-            withTimeout(wsConnectTimeout.milliseconds) {
+            withTimeout(wsConnectTimeout) {
                 wsSession.waitHello()
             }
         } catch (timeout: TimeoutCancellationException) {
-            botLogger.error("Connect to gateway for waiting hello timeout in {}ms. retry.", wsConnectTimeout)
-            botLogger.debug("Connect to gateway for waiting hello timeout in {}ms. retry.", wsConnectTimeout, timeout)
-            wsSession.cancel("Connect to gateway for waiting hello timeout in ${wsConnectTimeout}ms.")
+            currentCoroutineContext().ensureActive()
+            if (gateway.connect.connection.recovering) throw timeout
+            botLogger.error("Connect to gateway for waiting hello timeout in {}. retry.", wsConnectTimeout)
+            botLogger.debug("Connect to gateway for waiting hello timeout in {}. retry.", wsConnectTimeout, timeout)
+            wsSession.cancel("Connect to gateway for waiting hello timeout in $wsConnectTimeout.")
             // 回退到第一步
             return Connect(
                 bot = bot,

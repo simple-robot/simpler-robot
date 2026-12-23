@@ -18,11 +18,11 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Tests gateway session recovery.
+ * 验证断线后如何恢复网关连接。
  */
 class GatewayResumeTest {
     /**
-     * A failed resume handshake releases the client published by the previous session.
+     * 恢复连接失败后，Bot 应清除旧连接的客户端。
      */
     @Test
     fun failedResumeClearsPreviousClient() {
@@ -45,7 +45,7 @@ class GatewayResumeTest {
     }
 
     /**
-     * Processes frames buffered before the connection closed.
+     * 断线前已收到的消息仍应处理完毕。
      */
     @Test
     fun bufferedEventsAreProcessedBeforeReconnect() {
@@ -57,7 +57,7 @@ class GatewayResumeTest {
             if (index == 0) {
                 identify()
                 sendEvent(11)
-                // Keep event 12 buffered while the client is processing event 11.
+                // 让客户端处理事件 11 时，事件 12 仍在队列里等待。
                 processing.await()
                 sendEvent(12)
                 close(CloseReason(4009, "reconnect"))
@@ -86,7 +86,7 @@ class GatewayResumeTest {
     }
 
     /**
-     * Starts a new session when READY has no sequence number.
+     * 服务器确认登录时没有提供事件序号，断线后应重新登录。
      */
     @Test
     fun missingReadySequenceRequiresIdentify() {
@@ -104,7 +104,7 @@ class GatewayResumeTest {
     }
 
     /**
-     * Keeps the last received sequence across repeated disconnects.
+     * 连续断线时，重连请求应带上最后收到的事件序号。
      */
     @Test
     fun sequenceSurvivesConsecutiveResumes() {

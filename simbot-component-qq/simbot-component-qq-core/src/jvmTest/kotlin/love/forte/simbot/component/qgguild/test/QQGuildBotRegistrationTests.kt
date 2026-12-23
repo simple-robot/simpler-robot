@@ -41,7 +41,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.*
 
 /**
- * 注册回调可重入，并遵循管理器的取消状态。
+ * 检查在注册过程中再次注册 Bot 或关闭管理器时的行为。
  */
 @OptIn(ExperimentalSimbotAPI::class)
 class QQGuildBotRegistrationTests {
@@ -67,7 +67,7 @@ class QQGuildBotRegistrationTests {
     }
 
     /**
-     * 组件、管理器和底层 Bot 的配置回调都可以重入同一管理器。
+     * 配置组件、管理器或底层 Bot 时，都可以通过同一个管理器注册其他 Bot。
      */
     @Test
     fun configurationCallbacksCanRegisterBots() {
@@ -145,7 +145,7 @@ class QQGuildBotRegistrationTests {
     }
 
     /**
-     * 构造失败和管理器取消都应释放候选 Bot，并保留调用方的父任务。
+     * 创建失败或管理器关闭时，应清理新 Bot，保留调用方的父任务。
      */
     @Test
     fun rejectedRegistrationsPreserveCustomParent() {

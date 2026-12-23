@@ -28,18 +28,14 @@ import io.ktor.client.request.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import love.forte.simbot.logger.Logger
 import love.forte.simbot.logger.isDebugEnabled
 import love.forte.simbot.logger.isTraceEnabled
-import love.forte.simbot.qguild.api.GatewayApis
 import love.forte.simbot.qguild.api.GatewayInfo
-import love.forte.simbot.qguild.err
 import love.forte.simbot.qguild.event.*
 import love.forte.simbot.qguild.stdlib.internal.BotImpl.ClientImpl
-import love.forte.simbot.qguild.stdlib.requestDataBy
 import kotlin.math.max
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -47,35 +43,49 @@ import kotlin.time.Duration.Companion.milliseconds
 
 
 /**
- * 是否可以重新连接
- *
- * [参考](https://bot.q.qq.com/wiki/develop/api/gateway/error/error.html)
+ * 记录网关关闭连接的原因，用来决定是否重连以及能否继续使用原会话。
  */
-private fun canBeResumed(code: Short): Boolean {
-    return when (code.toInt()) {
-        // 4008  发送 payload 过快，请重新连接，并遵守连接后返回的频控信息
-        // 4009  连接过期，请重连
-        4008, 4009 -> true
-        else -> false
-    }
-}
-
-private fun canBeIdentified(code: Short): Boolean {
-    return when (code.toInt()) {
-        // 4007 seq 错误
-        // 4006 无效的 session id，无法继续 resume，请 identify
-        // 4008 发送 payload 过快，请重新连接，并遵守连接后返回的频控信息
-        // 4009 连接过期，请重连并执行 resume 进行重新连接
-        4007, 4006 -> true
-        // 4900~4913 内部错误，请重连
-        else -> code in 4900..4913
-    }
-}
-
+internal class GatewayClosed(
+    message: String,
+    val resumable: Boolean,
+    val forbidden: Boolean = false,
+    cause: Throwable? = null
+) : IllegalStateException(message, cause)
 
 /**
- * 流转的状态
+ * 服务器要求重连或拒绝当前会话时，立即停止等待。
  */
+private fun checkHandshakeOpcode(opcode: Int?): Int? {
+    when (opcode) {
+        Opcodes.Reconnect -> throw GatewayClosed("Gateway requested reconnect during handshake", resumable = true)
+        Opcodes.InvalidSession -> throw GatewayClosed("Gateway rejected session during handshake", resumable = false)
+    }
+    return opcode
+}
+
+/**
+ * 如果只有当前连接被取消，按断线处理。整个接收任务被取消时直接退出。
+ */
+private suspend fun DefaultClientWebSocketSession.nextFrame(): Frame {
+    val result = incoming.receiveCatching()
+    if (result.isSuccess) return result.getOrThrow()
+    currentCoroutineContext().ensureActive()
+    val reason = try {
+        closeReason.await()
+    } catch (_: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        null
+    }
+    val code = reason?.code?.toInt()
+    // 4006 和 4007 表示需要重新登录。4914 和 4915 分别表示机器人已下架和被封禁。
+    throw GatewayClosed(
+        "Gateway closed: $reason",
+        resumable = code == null || code == 4008 || code == 4009,
+        forbidden = code == 4914 || code == 4915,
+        cause = result.exceptionOrNull()
+    )
+}
+
 internal abstract class State : love.forte.simbot.common.stageloop.State<State>() {
     internal abstract val bot: BotImpl
     internal val logger: Logger get() = bot.logger
@@ -129,28 +139,14 @@ internal class WaitingHello(
     val next: suspend WaitingHello.(Signal.Hello) -> State?
 ) : State() {
     override suspend fun invoke(): State? {
-        var hello: Signal.Hello? = null
-        while (session.isActive) {
-            val frame = session.incoming.receive() as? Frame.Text ?: continue
-            val text = frame.readText()
-            logger.debug("Waiting hello : received frame {}", text)
-            val json = bot.eventDecoder.parseToJsonElement(text)
-            if (json.jsonObject["op"]?.jsonPrimitive?.int == Opcodes.Hello) {
-                hello = bot.eventDecoder.decodeFromJsonElement(Signal.Hello.serializer(), json)
-                break
+        while (true) {
+            val frame = session.nextFrame() as? Frame.Text ?: continue
+            val json = bot.eventDecoder.parseToJsonElement(frame.readText())
+            if (checkHandshakeOpcode(json.getOpcode()) == Opcodes.Hello) {
+                val hello = bot.eventDecoder.decodeFromJsonElement(Signal.Hello.serializer(), json)
+                return next(this, hello)
             }
         }
-
-        val h = hello
-        if (h == null) {
-            logger.error("Received Hello failed, nothing received. Awaiting close reason and throw")
-            session.closeReason.await().err()
-        }
-
-        logger.debug("Received Hello: {}", h)
-
-        // 下一个阶段
-        return next(this, h)
     }
 }
 
@@ -169,51 +165,27 @@ internal class WaitingReadyEvent(
     override suspend fun invoke(): State {
         // 发送 identify
         val identifyJson = bot.eventDecoder.encodeToString(Signal.Identify.serializer(), identify)
-        logger.debug("Send identify {}, JSON: {}", identify, identifyJson)
         session.send(identifyJson)
         logger.debug("Send identify Successfully.")
 
         // 等待ready
-        var ready: Ready? = null
         logger.debug("Waiting for Signal ready...")
-        while (session.isActive) {
-            val frameResult = session.incoming.receiveCatching()
-            if (!frameResult.isSuccess) {
-                val reason = frameResult.exceptionOrNull()
-                if (reason is CancellationException) {
-                    throw reason
-                }
-                val closeReason = session.closeReason.await()
-                throw IllegalStateException("Session closed: $closeReason", reason)
-            }
-
-            val frame = frameResult.getOrThrow() as? Frame.Text ?: continue
+        while (true) {
+            val frame = session.nextFrame() as? Frame.Text ?: continue
             val text = frame.readText()
             logger.debug("Waiting ready event : received frame {}", text)
             val json = bot.eventDecoder.parseToJsonElement(text)
-            if (json.getOpcode() == Opcodes.Dispatch) {
+            if (checkHandshakeOpcode(json.getOpcode()) == Opcodes.Dispatch) {
                 val dispatchSerializer = resolveDispatchSerializer(json.jsonObject)
                     ?: continue
 
                 val dispatch = bot.eventDecoder.decodeFromJsonElement(dispatchSerializer, json)
 
                 if (dispatch is Ready) {
-                    ready = dispatch
-                    break
+                    return HeartbeatJob(bot, hello, dispatch.data, session, connection, AtomicLongRef(dispatch.seq))
                 }
             }
         }
-
-        val r = ready
-        if (r == null) {
-            logger.error("Received Ready event failed, nothing received. Awaiting close reason and throw")
-            session.closeReason.await().err()
-        }
-
-        logger.debug("Received Ready event: {}", r)
-
-        // next: session
-        return HeartbeatJob(bot, hello, r.data, session, connection, AtomicLongRef(r.seq))
     }
 }
 
@@ -227,10 +199,9 @@ internal class HeartbeatJob(
     private val seq: AtomicLongRef,
 ) : State() {
     override suspend fun invoke(): State {
-        // 创建心跳任务
-        val heartbeatJob = createHeartbeatJob(seq)
-
-        val sessionInfo = SessionInfo(session, seq, heartbeatJob, logger, readyData)
+        // 心跳随当前 WebSocket 会话退出，恢复时另行创建。
+        createHeartbeatJob(seq)
+        val sessionInfo = SessionInfo(seq, readyData)
 
         // next: process event
         return CreateClient(bot, sessionInfo, session, connection)
@@ -283,7 +254,7 @@ internal class CreateClient(
         bot.publishClient(connection, client)
 
         // next: receive events
-        return ReceiveEvent(bot, client, connection)
+        return ReceiveEvent(bot, client)
     }
 }
 
@@ -293,86 +264,16 @@ internal class CreateClient(
 internal class ReceiveEvent(
     override val bot: BotImpl,
     private val client: ClientImpl,
-    private val connection: GatewayConnection,
 ) : State() {
+    // 收到明确的重连指令时，由外层循环释放旧请求后再获取网关。
+    var resumeRequested = false
+        private set
+
     @Suppress("ReturnCount")
     override suspend fun invoke(): State? {
         val session = client.wsSession
         val seq = client.sessionInfo.seq
-        suspend fun doIdentify(): State {
-            client.cancelAndJoin()
-            val gatewayInfo = GatewayApis.Normal.requestDataBy(bot)
-            logger.debug("Reconnect gateway {} by shard {}", gatewayInfo, bot.shard)
-            return Connect(bot, bot.shard, gatewayInfo, connection)
-        }
-
-        @Suppress("ReturnCount")
-        suspend fun onCatchErr(e: Throwable?): State? {
-            if (e is CancellationException) {
-                throw e
-            }
-
-            val reason = session.closeReason.await()
-            if (reason == null) {
-                logger.debug("Session closed and reason is null, try to resume", e)
-                // try resume
-                return Resume(bot, client, connection)
-            }
-
-            val reasonCode = reason.code
-            when {
-                canBeResumed(reasonCode) -> {
-                    logger.debug("Session closed({}), try to resume", reason, e)
-                    // try resume
-                    return Resume(bot, client, connection)
-                }
-
-                canBeIdentified(reasonCode) -> {
-                    logger.debug("Session closed({}), try to reconnect", reason, e)
-                    // try resume
-                    return doIdentify()
-                }
-
-                else -> {
-                    // 4914，4915 不可以连接，请联系官方解封
-                    when (reasonCode.toInt()) {
-                        4914 -> logger.error(
-                            "机器人已下架,只允许连接沙箱环境,请断开连接,检验当前连接环境 (reason={})",
-                            reason,
-                            e
-                        )
-
-                        4915 -> logger.error(
-                            "机器人已封禁,不允许连接,请断开连接,申请解封后再连接 (reason={})",
-                            reason,
-                            e
-                        )
-
-                        else -> {
-                            logger.warn("Unknown reason({}), try to IDENTIFY", reason, e)
-                            return doIdentify()
-                        }
-                    }
-
-                    bot.cancel(e)
-                    if (session.isActive) {
-                        session.cancel(e?.message ?: e.toString(), e)
-                    }
-                }
-            }
-
-            // stop
-            return null
-        }
-
-        // 接收通道关闭后仍可能有缓冲帧，处理完后再根据关闭原因重连。
-        logger.trace("Receiving next frame ...")
-        val frameResult = session.incoming.receiveCatching()
-        if (!frameResult.isSuccess) {
-            return onCatchErr(frameResult.exceptionOrNull())
-        }
-
-        val frame = frameResult.getOrThrow()
+        val frame = session.nextFrame()
 
         try {
             logger.trace("Received next frame: {}", frame)
@@ -423,12 +324,13 @@ internal class ReceiveEvent(
                 Opcodes.Reconnect -> {
                     // 重新连接
                     logger.debug("Received reconnect signal. Do Resume.")
-                    return Resume(bot, client, connection)
+                    resumeRequested = true
+                    return null
                 }
 
                 Opcodes.InvalidSession -> {
                     logger.warn("Gateway rejected the session. Reconnecting with identify.")
-                    return doIdentify()
+                    return null
                 }
 
                 else -> {
@@ -459,36 +361,32 @@ internal class ReceiveEvent(
  */
 internal class Resume(
     override val bot: BotImpl,
-    private val client: ClientImpl,
+    private val previous: SessionInfo,
     private val connection: GatewayConnection,
+    private val gateway: GatewayInfo,
 ) : State() {
     override suspend fun invoke(): State {
-        // 外部启动会等待本代退出，内部重连无需获取启动锁。
-        client.cancelAndJoin()
-        val gateway = GatewayApis.Normal.requestDataBy(bot)
-        if (client.seq < 0) return Connect(bot, bot.shard, gateway, connection)
         val newSession = connection.ws(gateway)
 
         return WaitingHello(bot, newSession) { hello ->
-            val resumeSignal = Signal.Resume(Signal.Resume.Data(bot.qqBotToken, client.readyData.sessionId, client.seq))
+            val data = Signal.Resume.Data(bot.qqBotToken, previous.readyData.sessionId, previous.seq.value)
+            val resumeSignal = Signal.Resume(data)
             session.send(bot.eventDecoder.encodeToString(Signal.Resume.serializer(), resumeSignal))
-            HeartbeatJob(bot, hello.data, client.readyData, session, connection, client.sessionInfo.seq)
+            HeartbeatJob(bot, hello.data, previous.readyData, session, connection, previous.seq)
         }
     }
 }
 
 private suspend fun GatewayConnection.ws(gateway: GatewayInfo): DefaultClientWebSocketSession {
     val ready = CompletableDeferred<DefaultClientWebSocketSession>()
-    // 使用当前代的子任务持有请求，确保升级完成与会话交接之间的取消也会释放连接。
-    val owner = CoroutineScope(currentCoroutineContext()).launch {
-        val ownerJob = currentCoroutineContext()[Job]!!
+    // 请求跟随网关任务运行，等待连接超时或 Bot 停止时都能清理它。
+    val request = scope.launch {
         try {
             wsClient.webSocket({ url(gateway.url) }) {
                 val sessionJob = this.coroutineContext[Job]!!
                 try {
-                    this@ws.replace(this, ownerJob)
                     ready.complete(this)
-                    // 连接断开后保留缓冲帧，状态循环消费完毕才释放请求。
+                    // 断线后先处理已收到的消息，再结束请求。
                     awaitCancellation()
                 } finally {
                     withContext(NonCancellable) { sessionJob.cancelAndJoin() }
@@ -498,7 +396,8 @@ private suspend fun GatewayConnection.ws(gateway: GatewayInfo): DefaultClientWeb
             ready.completeExceptionally(failure)
         }
     }
-    owner.invokeOnCompletion { failure ->
+    owner = request
+    request.invokeOnCompletion { failure ->
         ready.completeExceptionally(failure ?: IllegalStateException("Gateway closed before session publication"))
     }
     return ready.await()

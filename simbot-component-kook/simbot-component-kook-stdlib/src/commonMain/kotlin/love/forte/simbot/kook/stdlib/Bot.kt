@@ -140,7 +140,7 @@ public interface Bot : CoroutineScope {
     }
 
     /**
-     * 订阅事件并使用事件处理器 [processor] 进行处理。
+     * 订阅事件，收到事件后调用 [processor]。
      * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
      * 所有事件处理器会在每次触发的时候按照添加顺序依次进行处理。
      *
