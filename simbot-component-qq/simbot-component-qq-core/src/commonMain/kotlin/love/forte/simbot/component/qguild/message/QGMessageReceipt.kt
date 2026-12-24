@@ -112,7 +112,7 @@ public abstract class QGAggregatedMessageReceipt : AggregatedMessageReceipt(), Q
 }
 
 /**
- * 仅有ID信息的 [QGMessageReceipt]. 通常来自发送群消息或好友消息。
+ * 带有消息 ID 的单条群聊或单聊消息回执。
  */
 public abstract class QGSingleIdMessageReceipt : SingleMessageReceipt(), QGMessageReceipt {
     /**

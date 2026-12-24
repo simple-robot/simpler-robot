@@ -211,44 +211,52 @@ public class SimpleChannel @ApiModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = guildId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = name
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("type"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("type"), level = DeprecationLevel.ERROR)
     public operator fun component4(): ChannelType = type
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("subType"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("subType"), level = DeprecationLevel.ERROR)
     public operator fun component5(): ChannelSubType = subType
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("position"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("position"), level = DeprecationLevel.ERROR)
     public operator fun component6(): Int = position
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("parentId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("parentId"), level = DeprecationLevel.ERROR)
     public operator fun component7(): String = parentId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ownerId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ownerId"), level = DeprecationLevel.ERROR)
     public operator fun component8(): String = ownerId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("privateType"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("privateType"), level = DeprecationLevel.ERROR)
     public operator fun component9(): PrivateType? = privateType
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("speakPermission"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("speakPermission"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component10(): SpeakPermission? = speakPermission
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("applicationId"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("applicationId"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component11(): String? = applicationId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("permissions"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("permissions"), level = DeprecationLevel.ERROR)
     public operator fun component12(): Permissions? = permissions
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         guildId: String = this.guildId,
@@ -542,5 +550,4 @@ internal object SpeakPermissionSerializer : KSerializer<SpeakPermission> {
         encoder.encodeInt(value.value)
     }
 }
-
 

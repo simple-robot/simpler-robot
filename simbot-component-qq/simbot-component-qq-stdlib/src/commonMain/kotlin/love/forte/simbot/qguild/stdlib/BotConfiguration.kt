@@ -147,6 +147,20 @@ public interface BotConfiguration {
     public val wsClientEngineFactory: HttpClientEngineFactory<*>?
 
     /**
+     * Bot 启动成功后遇到连接故障时如何处理。
+     *
+     * @since 5.0
+     */
+    public val gatewayFailurePolicy: GatewayFailurePolicy
+
+    /**
+     * 从发起 WebSocket 连接到可以接收事件的最长等待时间，单位为毫秒。设为 null 时不限制等待时间。
+     *
+     * @since 5.0
+     */
+    public val wsHandshakeTimeoutMillis: Long?
+
+    /**
      * 是否禁用 ws 连接。如果你打算使用 webhook，则设置为 `true`,
      * 届时在启动 bot 时不会再连接 ws 服务。
      *

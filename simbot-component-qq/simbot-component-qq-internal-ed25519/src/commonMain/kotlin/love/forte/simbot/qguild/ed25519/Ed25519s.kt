@@ -114,6 +114,7 @@ public interface Ed25519PublicKey {
     public fun verify(signature: Signature, data: ByteArray): Boolean
 }
 
+@Suppress("ArrayInDataClass")
 @JvmInline
 @InternalEd25519Api
 public value class Signature(public val data: ByteArray)

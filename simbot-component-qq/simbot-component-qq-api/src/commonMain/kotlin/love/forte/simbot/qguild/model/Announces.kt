@@ -81,9 +81,7 @@ public value class AnnouncesType private constructor(public val value: Int) {
  * @property guildId 频道 ID。
  * @property channelId 子频道 ID。
  * @property messageId 消息 ID。
- * @property typeOfAnnounces 公告类别，`0` 为成员公告，`1` 为欢迎公告，默认成员公告。实际是 `announces_type` 的序列化目标。
- * @property announcesType 同 [typeOfAnnounces]，早期定义的类型，已经由 [AnnouncesType] 替代，但因为名称已被占用，
- * 因此使用 [typeOfAnnounces] 作为替代。实际上的序列化属性 `announces_type` 是 [typeOfAnnounces]。
+ * @property announcesType 公告类别，对应 `announces_type`。
  * @property recommendChannels 推荐子频道对象数组。
  */
 @ApiModel
@@ -123,23 +121,31 @@ public class Announces internal constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = guildId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = channelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = messageId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("announcesType.value.toUInt()"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("announcesType.value.toUInt()"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component4(): UInt = announcesType.value.toUInt()
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("recommendChannels"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("recommendChannels"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component5(): List<RecommendChannel> = recommendChannels
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         guildId: String = this.guildId,
         channelId: String = this.channelId,
@@ -210,14 +216,14 @@ public class RecommendChannel @ApiModelConstructor constructor(
     override fun toString(): String = "RecommendChannel(channelId='$channelId', introduce='$introduce')"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = channelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("introduce"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("introduce"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = introduce
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         channelId: String = this.channelId,
         introduce: String = this.introduce,

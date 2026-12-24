@@ -30,6 +30,7 @@ import love.forte.simbot.common.id.literal
 import love.forte.simbot.message.Message
 import love.forte.simbot.message.Messages
 import love.forte.simbot.qguild.api.message.MessageSendApi
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import kotlin.jvm.JvmOverloads
 
 /**
@@ -48,9 +49,42 @@ import kotlin.jvm.JvmOverloads
 @SerialName("qg.replyTo")
 @Serializable
 @QGSendOnly
-public data class QGReplyTo
-@JvmOverloads constructor(val id: ID, val seq: Int? = null) :
-    QGMessageElement
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGReplyTo @JvmOverloads constructor(
+    public val id: ID,
+    public val seq: Int? = null
+) : QGMessageElement {
+    override fun equals(other: Any?): Boolean =
+        other is QGReplyTo && id == other.id && seq == other.seq
+
+    override fun hashCode(): Int = 31 * id.hashCode() + seq.hashCode()
+
+    override fun toString(): String = "QGReplyTo(id=$id, seq=$seq)"
+
+    /**
+     * 兼容旧版解构，返回 [id]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), DeprecationLevel.ERROR)
+    public operator fun component1(): ID = id
+
+    /**
+     * 兼容旧版解构，返回 [seq]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("seq"), DeprecationLevel.ERROR)
+    public operator fun component2(): Int? = seq
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGReplyTo(id, seq)", "love.forte.simbot.component.qguild.message.QGReplyTo"),
+        level = DeprecationLevel.ERROR
+    )
+    public fun copy(id: ID = this.id, seq: Int? = this.seq): QGReplyTo =
+        QGReplyTo(id, seq)
+}
 
 internal object ReplyToParser : SendingMessageParser {
     override suspend fun invoke(

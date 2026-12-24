@@ -27,10 +27,12 @@ import js.date.Date
 
 
 /**
- * 基于 [kotlin.js.Date] 的 [Timestamp] 实现。
+ * 基于 [js.date.Date] 的 [Timestamp] 实现。
  *
  * @author ForteScarlet
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Suppress("MemberVisibilityCanBePrivate")
 public class DateTimestamp(public val date: Date) : Timestamp {
     override val milliseconds: Long

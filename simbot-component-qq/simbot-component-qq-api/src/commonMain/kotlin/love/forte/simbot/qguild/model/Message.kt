@@ -23,13 +23,10 @@
 
 package love.forte.simbot.qguild.model
 
-import kotlinx.serialization.*
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.buildClassSerialDescriptor
-import kotlinx.serialization.descriptors.element
-import kotlinx.serialization.encoding.CompositeDecoder
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import love.forte.simbot.qguild.common.*
 import love.forte.simbot.qguild.message.EmbedBuilder
 import kotlin.jvm.JvmOverloads
@@ -160,56 +157,72 @@ public class Message @ApiModelConstructor constructor(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = channelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = guildId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
     public operator fun component4(): String = content
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"), level = DeprecationLevel.ERROR)
     public operator fun component5(): String = timestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("editedTimestamp"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("editedTimestamp"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component6(): String? = editedTimestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("mentionEveryone"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("mentionEveryone"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component7(): Boolean = mentionEveryone
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("author"), level = DeprecationLevel.ERROR)
     public operator fun component8(): User = author
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("attachments"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("attachments"), level = DeprecationLevel.ERROR)
     public operator fun component9(): List<Attachment> = attachments
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("embeds"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("embeds"), level = DeprecationLevel.ERROR)
     public operator fun component10(): List<Embed> = embeds
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("mentions"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("mentions"), level = DeprecationLevel.ERROR)
     public operator fun component11(): List<User> = mentions
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("member"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("member"), level = DeprecationLevel.ERROR)
     public operator fun component12(): MessageMember? = member
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ark"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ark"), level = DeprecationLevel.ERROR)
     public operator fun component13(): Ark? = ark
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("seqInChannel"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("seqInChannel"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component14(): String = seqInChannel
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageReference"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("messageReference"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component15(): Reference? = messageReference
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("srcGuildId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("srcGuildId"), level = DeprecationLevel.ERROR)
     public operator fun component16(): String? = srcGuildId
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         channelId: String = this.channelId,
@@ -276,20 +289,24 @@ public class Message @ApiModelConstructor constructor(
         }
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("title"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("title"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = title
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("prompt"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("prompt"), level = DeprecationLevel.ERROR)
         public operator fun component2(): String = prompt
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("thumbnail"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("thumbnail"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component3(): Thumbnail? = thumbnail
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fields"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("fields"), level = DeprecationLevel.ERROR)
         public operator fun component4(): List<Field> = fields
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             title: String = this.title,
             prompt: String = this.prompt,
@@ -318,11 +335,11 @@ public class Message @ApiModelConstructor constructor(
             override fun toString(): String = "Thumbnail(url='$url')"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"))
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
             public operator fun component1(): String = url
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(url: String = this.url): Thumbnail = Thumbnail(url)
             //endregion
         }
@@ -357,14 +374,22 @@ public class Message @ApiModelConstructor constructor(
             override fun toString(): String = "Field(name='$name', value=$value)"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("name"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component1(): String = name
 
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("value"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("value"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component2(): String? = value
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(
                 name: String = this.name,
                 value: String? = this.value,
@@ -480,15 +505,19 @@ public class Message @ApiModelConstructor constructor(
             "size=$size, contentType=$contentType, voiceWavUrl=$voiceWavUrl, asrReferText=$asrReferText, id=$id)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("url"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String = url
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("properties"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("properties"),
+            level = DeprecationLevel.ERROR
+        )
         @Suppress("DEPRECATION")
         public operator fun component2(): Map<String, String> = properties
 
         @Suppress("DeprecatedCallableAddReplaceWith", "DEPRECATION")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             url: String = this.url,
             properties: Map<String, String> = this.properties,
@@ -528,14 +557,18 @@ public class Message @ApiModelConstructor constructor(
         override fun toString(): String = "Ark(templateId='$templateId', kv=$kv)"
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("templateId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("templateId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): String = templateId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("kv"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("kv"), level = DeprecationLevel.ERROR)
         public operator fun component2(): List<Kv> = kv
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             templateId: String = this.templateId,
             kv: List<Kv> = this.kv,
@@ -576,17 +609,21 @@ public class Message @ApiModelConstructor constructor(
             override fun toString(): String = "Kv(key='$key', value=$value, obj=$obj)"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"))
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"), level = DeprecationLevel.ERROR)
             public operator fun component1(): String = key
 
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("value"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("value"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component2(): String? = value
 
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("obj"))
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("obj"), level = DeprecationLevel.ERROR)
             public operator fun component3(): List<Obj> = obj
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(
                 key: String = this.key,
                 value: String? = this.value,
@@ -616,11 +653,15 @@ public class Message @ApiModelConstructor constructor(
             override fun toString(): String = "Obj(objKv=$objKv)"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("objKv"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("objKv"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component1(): List<Kv> = objKv
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(objKv: List<Kv> = this.objKv): Obj = Obj(objKv)
             //endregion
 
@@ -651,14 +692,22 @@ public class Message @ApiModelConstructor constructor(
                 override fun toString(): String = "Kv(key='$key', value='$value')"
 
                 //region data-class 兼容
-                @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"))
+                @Deprecated(
+                    DataClassCompatibilities.DEPRECATED_MESSAGE,
+                    ReplaceWith("key"),
+                    level = DeprecationLevel.ERROR
+                )
                 public operator fun component1(): String = key
 
-                @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("value"))
+                @Deprecated(
+                    DataClassCompatibilities.DEPRECATED_MESSAGE,
+                    ReplaceWith("value"),
+                    level = DeprecationLevel.ERROR
+                )
                 public operator fun component2(): String = value
 
                 @Suppress("DeprecatedCallableAddReplaceWith")
-                @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+                @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
                 public fun copy(
                     key: String = this.key,
                     value: String = this.value,
@@ -703,14 +752,22 @@ public class Message @ApiModelConstructor constructor(
         }
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("messageId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): String = messageId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ignoreGetMessageError"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("ignoreGetMessageError"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): Boolean = ignoreGetMessageError
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             messageId: String = this.messageId,
             ignoreGetMessageError: Boolean = this.ignoreGetMessageError,
@@ -764,20 +821,28 @@ public class Message @ApiModelConstructor constructor(
         }
 
         //region data-class 兼容
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("templateId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("templateId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component1(): Int? = templateId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("customTemplateId"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("customTemplateId"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component2(): String? = customTemplateId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("params"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("params"), level = DeprecationLevel.ERROR)
         public operator fun component3(): List<Param>? = params
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
         public operator fun component4(): String? = content
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             templateId: Int? = this.templateId,
             customTemplateId: String? = this.customTemplateId,
@@ -829,14 +894,18 @@ public class Message @ApiModelConstructor constructor(
             override fun toString(): String = "Params(key='$key', values=$values)"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"))
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"), level = DeprecationLevel.ERROR)
             public operator fun component1(): String = key
 
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("values"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("values"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component2(): List<String> = values
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(
                 key: String = this.key,
                 values: List<String> = this.values,
@@ -874,14 +943,18 @@ public class Message @ApiModelConstructor constructor(
             override fun toString(): String = "Param(key='$key', values=$values)"
 
             //region data-class 兼容
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"))
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("key"), level = DeprecationLevel.ERROR)
             public operator fun component1(): String = key
 
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("values"))
+            @Deprecated(
+                DataClassCompatibilities.DEPRECATED_MESSAGE,
+                ReplaceWith("values"),
+                level = DeprecationLevel.ERROR
+            )
             public operator fun component2(): List<String> = values
 
             @Suppress("DeprecatedCallableAddReplaceWith")
-            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+            @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
             public fun copy(
                 key: String = this.key,
                 values: List<String> = this.values,
@@ -994,17 +1067,17 @@ public class MessageMember @ApiModelConstructor constructor(
     override fun toString(): String = "MessageMember(nick='$nick', roles=$roles, joinedAt='$joinedAt')"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("nick"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("nick"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = nick
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("roles"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("roles"), level = DeprecationLevel.ERROR)
     public operator fun component2(): List<String> = roles
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("joinedAt"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("joinedAt"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = joinedAt
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         nick: String = this.nick,
         roles: List<String> = this.roles,
@@ -1021,34 +1094,5 @@ public class MessageMember @ApiModelConstructor constructor(
         @JvmStatic
         public fun Member.asMessageMember(): MessageMember =
             this as? MessageMember ?: MessageMember(nick, roles, joinedAt).also { it.user = user }
-    }
-}
-
-
-@OptIn(ExperimentalSerializationApi::class)
-@Deprecated("unused")
-internal object MessageEmbedFieldSerializer : KSerializer<Message.Embed.Field> {
-    override val descriptor: SerialDescriptor = buildClassSerialDescriptor("MessageEmbedField") {
-        element<String>("name")
-    }
-
-    override fun deserialize(decoder: Decoder): Message.Embed.Field {
-        val input = decoder.beginStructure(descriptor)
-        var name: String? = null
-        while (true) {
-            when (val index = input.decodeElementIndex(descriptor)) {
-                0 -> name = input.decodeStringElement(descriptor, 0)
-                CompositeDecoder.DECODE_DONE -> break
-                else -> throw SerializationException("Unknown index $index")
-            }
-        }
-        input.endStructure(descriptor)
-        return Message.Embed.Field(name ?: throw MissingFieldException("name", "Message.Embed.Field"))
-    }
-
-    override fun serialize(encoder: Encoder, value: Message.Embed.Field) {
-        val output = encoder.beginStructure(descriptor)
-        output.encodeStringElement(descriptor, 0, value.name)
-        output.endStructure(descriptor)
     }
 }

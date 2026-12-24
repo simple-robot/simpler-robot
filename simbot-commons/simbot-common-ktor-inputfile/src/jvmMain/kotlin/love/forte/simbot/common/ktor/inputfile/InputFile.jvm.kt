@@ -37,11 +37,8 @@ import java.nio.file.Path
 import kotlin.io.path.fileSize
 
 /**
- * Create an instance of [InputFile] from [File].
- *
- * This [InputFile] Will use [File.length] in [InputFile.includeTo], [InputFile.toFormPart],
- * and use [File.readChannel] in [ChannelProvider].
- *
+ * 使用 [file] 创建可重复发送的文件。构建表单时记录文件大小，每次发送时重新打开通道流式读取。
+ * 文件大小变化后需重新构建表单。
  */
 @JvmName("of")
 @JvmOverloads
@@ -60,10 +57,8 @@ private class FileInputFile(private val file: File, private val defaultHeaders: 
 }
 
 /**
- * Create an instance of [InputFile] from [Path].
- *
- * This [InputFile] will use [Path.fileSize] in [InputFile.includeTo], [InputFile.toFormPart],
- * and use [Path.readChannel], [ByteReadChannel.asSource] in [InputProvider].
+ * 使用 [path] 创建可重复发送的文件。构建表单时记录文件大小，每次发送时重新打开通道流式读取。
+ * 文件大小变化后需重新构建表单。
  */
 @JvmName("of")
 @JvmOverloads

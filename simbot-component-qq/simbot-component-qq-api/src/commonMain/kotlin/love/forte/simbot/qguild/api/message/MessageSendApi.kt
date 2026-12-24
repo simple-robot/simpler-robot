@@ -238,32 +238,40 @@ public class MessageSendApi private constructor(
             "Body(content=$content, embed=$embed, ark=$ark, messageReference=$messageReference, " +
                 "image=$image, msgId=$msgId, eventId=$eventId, markdown=$markdown)"
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), level = DeprecationLevel.ERROR)
         public operator fun component1(): String? = content
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("embed"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("embed"), level = DeprecationLevel.ERROR)
         public operator fun component2(): Message.Embed? = embed
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ark"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("ark"), level = DeprecationLevel.ERROR)
         public operator fun component3(): Message.Ark? = ark
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageReference"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("messageReference"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component4(): Message.Reference? = messageReference
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("image"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("image"), level = DeprecationLevel.ERROR)
         public operator fun component5(): String? = image
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("msgId"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("msgId"), level = DeprecationLevel.ERROR)
         public operator fun component6(): String? = msgId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("eventId"))
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("eventId"), level = DeprecationLevel.ERROR)
         public operator fun component7(): String? = eventId
 
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("markdown"))
+        @Deprecated(
+            DataClassCompatibilities.DEPRECATED_MESSAGE,
+            ReplaceWith("markdown"),
+            level = DeprecationLevel.ERROR
+        )
         public operator fun component8(): Message.Markdown? = markdown
 
         @Suppress("DeprecatedCallableAddReplaceWith")
-        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
         public fun copy(
             content: String? = this.content,
             embed: Message.Embed? = this.embed,

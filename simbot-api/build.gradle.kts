@@ -21,15 +21,11 @@
  *
  */
 
-@file:OptIn(ExperimentalAbiValidation::class)
-
 import com.github.gmazzo.buildconfig.generators.BuildConfigKotlinGenerator
 import com.google.devtools.ksp.gradle.KspAATask
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.TypeSpec
 import love.forte.plugin.suspendtrans.gradle.SuspendTransPluginConstants
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     id("simbot.kotlin-multiplatform")
@@ -44,7 +40,6 @@ plugins {
 
 configJavaCompileWithModule("simbot.api")
 
-@OptIn(ExperimentalKotlinGradlePluginApi::class)
 kotlin {
     configKotlinJvm(JVMConstants.KT_JVM_TARGET_VALUE)
 
@@ -55,10 +50,9 @@ kotlin {
 //    wasmWasi()
 
     compilerOptions {
-        freeCompilerArgs.addAll(
-            "-Xexpect-actual-classes",
-            "-Xcompanion-blocks-and-extensions"
-        )
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+        // TODO 伴生扩展会使产物带有预发布标记。待该限制解除且需要扩展语法时恢复以下配置。
+        // freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
         optIn.addAll(
             "love.forte.simbot.resource.ResourceImplementation",
             "love.forte.simbot.message.OfflineImageImplementation",

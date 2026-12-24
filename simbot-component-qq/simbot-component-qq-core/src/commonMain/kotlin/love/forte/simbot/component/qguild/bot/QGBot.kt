@@ -28,7 +28,6 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import love.forte.simbot.ability.EventMentionAware
 import love.forte.simbot.bot.Bot
-import love.forte.simbot.bot.ContactRelation
 import love.forte.simbot.bot.InheritanceBotApi
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
@@ -38,6 +37,7 @@ import love.forte.simbot.component.qguild.QQGuildComponent
 import love.forte.simbot.component.qguild.channel.QGTextChannel
 import love.forte.simbot.component.qguild.event.QGAtMessageCreateEvent
 import love.forte.simbot.component.qguild.event.QGGroupAtMessageCreateEvent
+import love.forte.simbot.component.qguild.friend.QGContactRelation
 import love.forte.simbot.component.qguild.friend.QGFriend
 import love.forte.simbot.component.qguild.group.QGGroup
 import love.forte.simbot.component.qguild.group.QGGroupJoinApprovalStrategyManager
@@ -174,11 +174,9 @@ public interface QGBot : Bot, EventMentionAware {
     override val groupRelation: QGGroupRelation
 
     /**
-     * QQ好友、单聊相关内容没有能支持获取它们的API，
-     * 始终得到 `null`。
+     * QQ 联系人/好友的相关操作。
      */
-    override val contactRelation: ContactRelation?
-        get() = null
+    override val contactRelation: QGContactRelation
 
     /**
      * 对频道服务器、以及频道、分组等相关内容的操作。

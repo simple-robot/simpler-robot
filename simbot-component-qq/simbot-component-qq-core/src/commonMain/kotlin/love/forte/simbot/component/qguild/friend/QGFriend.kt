@@ -30,15 +30,19 @@ import love.forte.simbot.component.qguild.message.QGMessageReceipt
 import love.forte.simbot.component.qguild.message.QGStreamMessage
 import love.forte.simbot.definition.Contact
 import love.forte.simbot.qguild.ExperimentalQGMediaApi
+import love.forte.simbot.qguild.event.C2CMessageCreate
+import love.forte.simbot.qguild.model.UserInfo
 import love.forte.simbot.resource.Resource
 import love.forte.simbot.suspendrunner.ST
 import kotlin.coroutines.CoroutineContext
 
 
 /**
- * 一个QQ的C2C单聊用户目标。
- * 比较类似QQ好友的概念，但实际上并不太一样，
- * [QGFriend] 通常来自消息事件，且只能得知其 openid 信息。
+ * QQ 单聊的用户目标。
+ *
+ * 通过消息事件取得时，[sourceAuthor] 提供该事件附带的资料快照。
+ * 通过联系人查找取得时，[userInfo] 提供本次查询得到的资料快照。
+ * 可通过 [QGContactRelation.userInfo] 查询当前资料。
  *
  * @author ForteScarlet
  */
@@ -47,16 +51,36 @@ public interface QGFriend : Contact {
     override val id: ID
 
     /**
-     * QQ单聊场景下无法获取用户名，始终得到空字符串。
+     * 通过消息事件取得时返回发送者资料，其他来源返回 `null`。
+     *
+     * @since 5.0
      */
-    override val name: String
-        get() = ""
+    public val sourceAuthor: C2CMessageCreate.Author?
+        get() = null
 
     /**
-     * QQ单聊场景下无法获取用户头像，始终得到 `null`。
+     * 创建该联系人时已取得的用户资料。没有查询快照时返回 `null`。
+     *
+     * 读取属性只访问已有资料。可通过 [QGContactRelation.userInfo] 重新查询。
+     *
+     * @since 5.0
+     */
+    public val userInfo: UserInfo?
+        get() = null
+
+    /**
+     * 事件或资料查询提供的昵称，缺省或空白时为空字符串。
+     */
+    override val name: String
+        get() = userInfo?.username?.takeIf { it.isNotBlank() }
+            ?: sourceAuthor?.username?.takeIf { it.isNotBlank() }.orEmpty()
+
+    /**
+     * 事件或资料查询提供的头像 URL，缺省或空白时为 `null`。
      */
     override val avatar: String?
-        get() = null
+        get() = userInfo?.avatar?.takeIf { it.isNotBlank() }
+            ?: sourceAuthor?.avatar?.takeIf { it.isNotBlank() }
 
     /**
      * 向此用户发送流式消息。发送使用当前好友绑定的被动回复凭据，结束分片成功后返回回执。

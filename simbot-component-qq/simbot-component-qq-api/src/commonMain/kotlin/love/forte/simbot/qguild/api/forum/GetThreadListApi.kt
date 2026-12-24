@@ -94,14 +94,14 @@ public class ThreadListResult @ApiModelConstructor public constructor(
 
     override fun toString(): String = "ThreadListResult(threads=$threads, isFinish=$isFinish)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("threads"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("threads"), level = DeprecationLevel.ERROR)
     public operator fun component1(): List<Thread> = threads
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("isFinish"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("isFinish"), level = DeprecationLevel.ERROR)
     public operator fun component2(): Boolean = isFinish
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         threads: List<Thread> = this.threads,
         isFinish: Boolean = this.isFinish,

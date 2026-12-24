@@ -30,6 +30,7 @@ import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.component.onebot.v11.message.OneBotMessageElement
 import love.forte.simbot.component.onebot.v11.message.resolveToMessageElement
 import love.forte.simbot.message.*
@@ -92,6 +93,8 @@ public fun OneBotMessageSegment.toElement(): OneBotMessageSegmentElement =
  * 因此需要使用 [OneBotMessageSegmentElement] 作为其包装。
  * 可以使用 [OneBotMessageSegment.toElement] 或此类的构造函数构建它。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public abstract class OneBotMessageSegmentElement : OneBotMessageElement {
     public abstract val segment: OneBotMessageSegment
 }
@@ -101,9 +104,33 @@ public abstract class OneBotMessageSegmentElement : OneBotMessageElement {
  */
 @Serializable
 @SerialName("ob11.segment.default")
-public data class DefaultOneBotMessageSegmentElement(
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class DefaultOneBotMessageSegmentElement(
     override val segment: OneBotMessageSegment
-) : OneBotMessageSegmentElement()
+) : OneBotMessageSegmentElement() {
+    override fun equals(other: Any?): Boolean =
+        other is DefaultOneBotMessageSegmentElement && segment == other.segment
+
+    override fun hashCode(): Int = segment.hashCode()
+
+    override fun toString(): String = "DefaultOneBotMessageSegmentElement(segment=$segment)"
+
+    /**
+     * 解构得到 [segment]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("segment"), DeprecationLevel.ERROR)
+    public operator fun component1(): OneBotMessageSegment = segment
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(
+        segment: OneBotMessageSegment = this.segment
+    ): DefaultOneBotMessageSegmentElement = DefaultOneBotMessageSegmentElement(segment)
+}
 
 
 /**

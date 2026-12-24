@@ -86,7 +86,7 @@ public interface Bot : CoroutineScope {
     public val isActive: Boolean
 
     /**
-     * Bot 是否至少启动过一次。
+     * Bot 是否至少成功建立过一次网关连接并完成用户信息初始化。
      */
     public val isStarted: Boolean
 
@@ -140,7 +140,8 @@ public interface Bot : CoroutineScope {
     }
 
     /**
-     * 订阅事件并使用事件处理器 [processor] 进行处理。。
+     * 订阅事件，收到事件后调用 [processor]。
+     * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
      * 所有事件处理器会在每次触发的时候按照添加顺序依次进行处理。
      *
      * @param subscribeSequence 事件订阅的序列类型。默认为 [SubscribeSequence.NORMAL]。
@@ -153,6 +154,7 @@ public interface Bot : CoroutineScope {
 
     /**
      * 添加一个 [SubscribeSequence.NORMAL] 类型的事件处理器。
+     * 请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
      * 所有事件处理器会在每次触发的时候按照添加顺序依次进行处理。
      *
      * @param processor 事件处理器。
@@ -186,6 +188,8 @@ public interface Bot : CoroutineScope {
      *
      * 如果启动过程中出现任何异常则会关闭当前 Bot。
      *
+     * 重启会等待旧连接退出。请勿在同步网关事件处理器中直接调用本 Bot 的 [start]，也不要等待重启完成。
+     *
      * @throws kotlinx.coroutines.CancellationException Bot 已经被关闭时 ([isActive] == false)
      * @throws IllegalStateException bot 启动失败
      *
@@ -203,6 +207,11 @@ public interface Bot : CoroutineScope {
      * [start] 会由 [Mutex] 进行同步，同一时间只会有一个启动流程在执行。
      *
      * 当 [cancelBotOnFailure] 为 true 时，如果启动过程中出现任何异常则会终止当前 Bot。
+     * 为 false 时会释放本次连接资源，保留 Bot 以便重试。
+     * 用户信息初始化成功后才开始接收事件。
+     *
+     * 重启会等待旧连接退出。请勿在 PREPARE 处理器或同步 NORMAL 处理器中直接调用本 Bot 的 [start]，
+     * 也不要等待重启完成，否则处理器可能随旧连接一起被取消，或与旧连接相互等待。
      *
      * @see start
      * @param cancelBotOnFailure 为 true 时，如果启动过程中出现任何异常则会终止当前 Bot。

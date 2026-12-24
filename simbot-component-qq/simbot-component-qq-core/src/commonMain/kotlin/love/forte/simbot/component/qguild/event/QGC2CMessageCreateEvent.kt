@@ -83,6 +83,39 @@ public abstract class QGC2CMessageCreateEvent : QGBaseMessageEvent<C2CMessageCre
     public val messageScene: C2CMessageCreate.MessageScene?
         get() = sourceEventEntity.data.messageScene
 
+    /**
+     * 消息携带的结构化卡片。
+     *
+     * @since 5.0
+     */
+    public val arkData: C2CMessageCreate.ArkData?
+        get() = sourceEventEntity.data.arkData
+
+    /**
+     * 随消息收到的结构化元素，按上游顺序排列。
+     *
+     * @since 5.0
+     */
+    public val messageElements: List<C2CMessageCreate.MsgElement>
+        get() = sourceEventEntity.data.messageElements
+
+    /**
+     * 随引用消息收到的原文快照。
+     *
+     * 仅在顶层元素中有唯一匹配的引用索引时返回。
+     *
+     * @since 5.0
+     */
+    public val referencedMessage: C2CMessageCreate.MsgElement?
+        get() {
+            if (messageType != C2CMessageType.ReferenceMessage) {
+                return null
+            }
+
+            val index = messageScene?.referencedMessageIndex ?: return null
+            return messageElements.singleOrNull { it.messageIndex == index }
+        }
+
     abstract override val messageContent: QGGroupAndC2CMessageContent
 
     /**

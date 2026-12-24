@@ -212,9 +212,18 @@ public class BotConfiguration {
     // endregion
 
     /**
-     * ws连接超时时间，单位 ms 。默认为 [DEFAULT_WS_CONNECT_TIMEOUT].
+     * 连接后等待服务器发来第一条通知（HELLO）的最长时间，单位为毫秒，默认为 [DEFAULT_WS_CONNECT_TIMEOUT]。
+     * 自动重连时，建立连接和等待这条通知分别计时，各自最多等待这么久。
      */
     public var wsConnectTimeout: Long = DEFAULT_WS_CONNECT_TIMEOUT
+
+    /**
+     * Bot 启动成功后遇到连接故障时如何处理，默认采用 [GatewayFailurePolicy.RETRY_RECOVERABLE]。
+     * 主动关闭 Bot 或重新启动时，旧连接会停止重试。
+     *
+     * @since 5.0
+     */
+    public var gatewayFailurePolicy: GatewayFailurePolicy = GatewayFailurePolicy.RETRY_RECOVERABLE
 
 
     /**
@@ -284,4 +293,21 @@ public inline fun BotConfiguration.engine(
     } else {
         engineConfig?.block()
     }
+}
+
+/**
+ * Bot 启动成功后的网关故障处理策略。首次启动失败时，[Bot.start] 会直接抛出异常。
+ *
+ * @since 5.0
+ */
+public enum class GatewayFailurePolicy {
+    /**
+     * 遇到临时故障时逐步延长重试间隔。遇到无法恢复的故障时关闭 Bot。
+     */
+    RETRY_RECOVERABLE,
+
+    /**
+     * 即使发生无法恢复的故障也会继续重试，重试间隔逐步延长。配置错误或权限不足时，需要手动处理。
+     */
+    ALWAYS_RETRY
 }

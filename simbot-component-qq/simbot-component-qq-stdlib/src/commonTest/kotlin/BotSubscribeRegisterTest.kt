@@ -27,19 +27,38 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.test.runTest
 import love.forte.simbot.qguild.event.GuildCreate
-import love.forte.simbot.qguild.stdlib.Bot
-import love.forte.simbot.qguild.stdlib.BotFactory
-import love.forte.simbot.qguild.stdlib.ConfigurableBotConfiguration
+import love.forte.simbot.qguild.stdlib.*
 import love.forte.simbot.qguild.stdlib.internal.BotImpl
-import love.forte.simbot.qguild.stdlib.subscribe
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 /**
  *
  * @author ForteScarlet
  */
 class BotSubscribeRegisterTest {
+
+    /**
+     * 创建 Bot 后再修改配置，不会改变已有 Bot 的连接超时和故障处理策略。
+     */
+    @Test
+    fun gatewayConfigurationSnapshot() {
+        val config = ConfigurableBotConfiguration()
+        val defaults = config.release()
+        assertFailsWith<IllegalArgumentException> { config.wsHandshakeTimeoutMillis = 0 }
+        assertFailsWith<IllegalArgumentException> { config.wsHandshakeTimeoutMillis = -1 }
+
+        config.wsHandshakeTimeoutMillis = null
+        config.gatewayFailurePolicy = GatewayFailurePolicy.ALWAYS_RETRY
+        val custom = config.release()
+
+        assertEquals(30_000L, defaults.wsHandshakeTimeoutMillis)
+        assertEquals(GatewayFailurePolicy.RETRY_RECOVERABLE, defaults.gatewayFailurePolicy)
+        assertNull(custom.wsHandshakeTimeoutMillis)
+        assertEquals(GatewayFailurePolicy.ALWAYS_RETRY, custom.gatewayFailurePolicy)
+    }
 
     /**
      * 确保普通的 subscribe 和同名扩展函数

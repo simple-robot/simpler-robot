@@ -104,36 +104,52 @@ internal constructor(
             "endTimestamp=$endTimestamp, " +
             "creator=$creator, " +
             "jumpChannelId='$jumpChannelId', " +
-            "remindType=$scheduleRemindType)"
+            "scheduleRemindType=$scheduleRemindType)"
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("name"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = name
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("description"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("description"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String = description
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("startTimestamp"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("startTimestamp"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component4(): Long = startTimestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("endTimestamp"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("endTimestamp"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component5(): Long = endTimestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("creator"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("creator"), level = DeprecationLevel.ERROR)
     public operator fun component6(): SimpleMember = creator
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("jumpChannelId"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("jumpChannelId"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component7(): String = jumpChannelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("scheduleRemindType.value"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("scheduleRemindType.value"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component8(): String = scheduleRemindType.value
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         name: String = this.name,

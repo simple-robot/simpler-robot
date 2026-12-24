@@ -108,6 +108,4 @@ internal fun Iterable<UserMessageSendResult>.asUserReceipt(
     bot: QGBot,
     userOpenid: String,
 ): QGAggregatedIdMessageReceipt =
-    QGAggregatedIdMessageReceiptImpl(
-        map { QGUserMessageReceiptImpl(bot, userOpenid, it.id.ID) }
-    )
+    QGAggregatedIdMessageReceiptImpl(map { it.asReceipt(bot, userOpenid) })

@@ -33,7 +33,9 @@ kotlin {
     explicitApi()
     applyDefaultHierarchyTemplate()
     compilerOptions {
-        // TODO -Xcompanion-blocks
-        freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+        freeCompilerArgs.add("-Xcompanion-blocks")
+
+        // TODO Full Value Classes 会使产物带有预发布标记，限制下游编译。待该限制解除后恢复以下配置。
+        // freeCompilerArgs.add("-Xfull-value-classes")
     }
 }

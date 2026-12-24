@@ -23,6 +23,7 @@
 
 @file:JvmName("Identifies")
 @file:JvmMultifileClass
+@file:OptIn(ExperimentalValueClassesApi::class)
 
 package love.forte.simbot.common.id
 
@@ -204,20 +205,7 @@ import kotlin.uuid.Uuid
  * 如果你希望严格匹配两个 [ID] 类型，而不是将它们视为统一的"唯一标识"，那么使用 [ID.equalsExact]
  * 来进行。[equalsExact] 会像传统数据类型的 `equals` 一样，同时判断类型与值。
  *
- * 由于 [ID] 类型之间通过 [equals] 会仅比较字面值，且对外应仅暴露 [ID] 本身，
- * 但是不同类型但字面值相同的 [ID] 的 [hashCode] 值可能并不相同，
- * 因此 [ID] 这个抽象类型本身 **不适合** 作为一种 hash Key, 例如作为 HashMap 的 Key:
- *
- * ```kotlin
- * // ❌Bad!
- * val map1 = hashMapOf<ID, String>("1".ID to "value 1", 1.ID to "also value 1")
- * // size: 2, values: {1=value 1, 1=also value 1}
- * // ❌Bad!
- * val uuid = UUID.random()
- * val strId = uuid.toString().ID
- * val map2 = hashMapOf<ID, String>(uuid to "UUID value", strId to "string ID value")
- * // size: 2, values: {2afb3d3e-d3f4-4c15-89ed-eec0e258d533=UUID value, 2afb3d3e-d3f4-4c15-89ed-eec0e258d533=string ID value}
- * ```
+ * [hashCode] 会通过 [ID] 的*字面量*计算，因此 `"1".ID.hashCode() == 1.ID.hashCode()`。
  *
  * 如果有必要，你应该使用一个**具体的**最终ID类型作为某种 hash key, 例如：
  *
@@ -227,8 +215,14 @@ import kotlin.uuid.Uuid
  * // size: 1, values: {1=also value 1}
  * ```
  *
+ * ## Value Class
+ *
+ * Kotlin 2.5 之后，Kotlin 提供了 Full Value Class 的特性。
+ * [ID] 本身符合其特征与语义：一个表示值、类型本身无身份特征的类型。并会在未来变更为 value class。
+ *
  * @author ForteScarlet
  */
+@WillBecomeValue
 @Serializable(with = AsStringIDSerializer::class)
 public sealed class ID : Comparable<ID> {
 
@@ -240,10 +234,7 @@ public sealed class ID : Comparable<ID> {
     abstract override fun toString(): String
 
     /**
-     * ID 的源值 hashcode，等于对应的源值的 hashcode。
-     *
-     * 不同类型但字面值相同的ID可能会有不同的 hashCode，例如字符串ID `"1"` 和数字ID `1`。
-     *
+     * ID 的 hashcode，等于对应的字面值的 hashcode。
      */
     abstract override fun hashCode(): Int
 
@@ -300,6 +291,7 @@ public object AsStringIDSerializer : KSerializer<ID> {
  *
  * @property value 字符串ID的源值
  */
+@WillBecomeValue
 @Serializable(with = StringID.Serializer::class)
 public class StringID private constructor(public val value: String) : ID() {
     override fun toString(): String = value
@@ -390,8 +382,9 @@ public class StringID private constructor(public val value: String) : ID() {
  *
  * see also: [RFC 4122: A Universally Unique IDentifier (UUID) URN Namespace](https://www.ietf.org/rfc/rfc4122.txt)
  *
- * @see java.util.UUID
+ * see Java UUID
  */
+@WillBecomeValue
 @Suppress("KDocUnresolvedReference")
 @Serializable(with = UUID.Serializer::class)
 public class UUID private constructor(
@@ -452,8 +445,7 @@ public class UUID private constructor(
     override fun toString(): String = stringValue
 
     override fun hashCode(): Int {
-        val hilo: Long = mostSignificantBits xor leastSignificantBits
-        return (hilo shr 32).toInt() xor hilo.toInt()
+        return stringValue.hashCode()
     }
 
     /**
@@ -625,8 +617,8 @@ public class UUID private constructor(
  * - [LongID] 64位有符号整型
  * - [ULongID] 64位无符号整型
  *
- * 如果想要作为ID的数字已经超过64位无符号 ([ULongID]) 锁能表示的最大数字，
- * 那么建议使用其他类型来表示，例如字符串ID [StringID] 或 UUID ([UUID]，也可以算是一个128位数字的ID)
+ * 如果想要作为ID的数字已经超过64位无符号 ([ULongID]) 所能表示的最大数字，
+ * 那么建议使用字符串ID [StringID] 或 [UUID] (UUID在某些意义上来讲也可以算是一个128位数字的ID) 来表示。
  *
  * ## 序列化
  *
@@ -641,6 +633,7 @@ public class UUID private constructor(
  * @see LongID
  * @see ULongID
  */
+@WillBecomeValue
 @Serializable(with = NumericalID.DefaultSerializer::class)
 public sealed class NumericalID : ID() {
 
@@ -737,6 +730,7 @@ public sealed class NumericalID : ID() {
  * @see IntID
  * @see LongID
  */
+@WillBecomeValue
 @Serializable(with = SignedNumericID.DefaultSerializer::class)
 public sealed class SignedNumericID : NumericalID() {
     /**
@@ -779,6 +773,7 @@ public sealed class SignedNumericID : NumericalID() {
  * @see UIntID
  * @see ULongID
  */
+@WillBecomeValue
 @Serializable(with = UnsignedNumericID.DefaultSerializer::class)
 public sealed class UnsignedNumericID : NumericalID() {
     /**
@@ -806,6 +801,7 @@ public sealed class UnsignedNumericID : NumericalID() {
  *
  * @property value 源值
  */
+@WillBecomeValue
 @Serializable(with = IntID.Serializer::class)
 public class IntID private constructor(public val value: Int) : SignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -815,7 +811,7 @@ public class IntID private constructor(public val value: Int) : SignedNumericID(
     override fun toShort(): Short = value.toShort()
     override fun toByte(): Byte = value.toByte()
     override fun toString(): String = value.toString()
-    override fun hashCode(): Int = value.hashCode()
+    override fun hashCode(): Int = toString().hashCode()
 
     override fun equals(other: Any?): Boolean = idCommonEq(other) {
         when (it) {
@@ -876,6 +872,7 @@ public class IntID private constructor(public val value: Int) : SignedNumericID(
  * 例如 Java 中，需要借助 `java.lang.Integer` 中与无符号相关的API进行操作，
  * 比如 `java.lang.Integer.toUnsignedString`。
  */
+@WillBecomeValue
 @Serializable(with = UIntID.Serializer::class)
 public class UIntID private constructor(@get:JvmName("getValue") public val value: UInt) : UnsignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -886,7 +883,7 @@ public class UIntID private constructor(@get:JvmName("getValue") public val valu
     override fun toShort(): Short = value.toShort()
     override fun toByte(): Byte = value.toByte()
     override fun toString(): String = value.toString()
-    override fun hashCode(): Int = value.hashCode()
+    override fun hashCode(): Int = toString().hashCode()
 
     override fun equals(other: Any?): Boolean = idCommonEq(other) {
         when (it) {
@@ -942,6 +939,7 @@ public class UIntID private constructor(@get:JvmName("getValue") public val valu
  *
  *  @property value 源值。
  */
+@WillBecomeValue
 @Serializable(with = LongID.Serializer::class)
 public class LongID private constructor(public val value: Long) : SignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -951,7 +949,7 @@ public class LongID private constructor(public val value: Long) : SignedNumericI
     override fun toShort(): Short = value.toShort()
     override fun toByte(): Byte = value.toByte()
     override fun toString(): String = value.toString()
-    override fun hashCode(): Int = value.hashCode()
+    override fun hashCode(): Int = toString().hashCode()
 
     override fun equals(other: Any?): Boolean = idCommonEq(other) {
         when (it) {
@@ -1011,6 +1009,7 @@ public class LongID private constructor(public val value: Long) : SignedNumericI
  * 例如 Java 中，需要借助 `java.lang.Long` 中与无符号相关的API进行操作，
  * 比如 `java.lang.Long.toUnsignedString`。
  */
+@WillBecomeValue
 @Serializable(with = ULongID.Serializer::class)
 public class ULongID private constructor(@get:JvmName("getValue") public val value: ULong) : UnsignedNumericID() {
     override fun toDouble(): Double = value.toDouble()
@@ -1021,7 +1020,7 @@ public class ULongID private constructor(@get:JvmName("getValue") public val val
     override fun toShort(): Short = value.toShort()
     override fun toByte(): Byte = value.toByte()
     override fun toString(): String = value.toString()
-    override fun hashCode(): Int = value.hashCode()
+    override fun hashCode(): Int = toString().hashCode()
 
     override fun equals(other: Any?): Boolean = idCommonEq(other) {
         when (it) {

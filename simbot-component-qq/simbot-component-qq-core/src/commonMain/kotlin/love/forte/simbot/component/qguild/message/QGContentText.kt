@@ -27,6 +27,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import love.forte.simbot.message.PlainText
 import love.forte.simbot.message.Text
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.message.ContentTextDecoder
 import love.forte.simbot.qguild.message.ContentTextEncoder
 
@@ -61,7 +62,9 @@ import love.forte.simbot.qguild.message.ContentTextEncoder
  */
 @SerialName("qg.contentText")
 @Serializable
-public data class QGContentText(public val content: String) : PlainText, QGMessageElement {
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGContentText(public val content: String) : PlainText, QGMessageElement {
     /**
      * 同 [content]。
      */
@@ -85,4 +88,28 @@ public data class QGContentText(public val content: String) : PlainText, QGMessa
      */
     @Suppress("MemberVisibilityCanBePrivate")
     public fun decode(): String = ContentTextDecoder.decode(content)
+
+    override fun equals(other: Any?): Boolean =
+        other is QGContentText && content == other.content
+
+    override fun hashCode(): Int = content.hashCode()
+
+    override fun toString(): String = "QGContentText(content=$content)"
+
+    /**
+     * 兼容旧版解构，返回 [content]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("content"), DeprecationLevel.ERROR)
+    public operator fun component1(): String = content
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGContentText(content)", "love.forte.simbot.component.qguild.message.QGContentText"),
+        level = DeprecationLevel.ERROR
+    )
+    public fun copy(content: String = this.content): QGContentText =
+        QGContentText(content)
 }

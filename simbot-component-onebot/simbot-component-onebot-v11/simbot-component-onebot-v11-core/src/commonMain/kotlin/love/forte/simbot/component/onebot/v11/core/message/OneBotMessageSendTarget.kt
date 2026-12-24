@@ -39,8 +39,10 @@ public sealed interface OneBotMessageSendTarget {
     /**
      * 群聊目标。
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     public class Group(override val id: ID) : OneBotMessageSendTarget {
-        override fun equals(other: Any?): Boolean = this === other || other is Group && id == other.id
+        override fun equals(other: Any?): Boolean = other is Group && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
@@ -50,15 +52,17 @@ public sealed interface OneBotMessageSendTarget {
     /**
      * 私聊目标。
      */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     public class Private(override val id: ID) : OneBotMessageSendTarget {
-        override fun equals(other: Any?): Boolean = this === other || other is Private && id == other.id
+        override fun equals(other: Any?): Boolean = other is Private && id == other.id
 
         override fun hashCode(): Int = id.hashCode()
 
         override fun toString(): String = "Private(id=$id)"
     }
 
-    public companion object {
+    companion {
         /**
          * 创建群聊目标。
          */

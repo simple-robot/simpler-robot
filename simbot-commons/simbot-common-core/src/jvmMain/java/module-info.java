@@ -8,6 +8,7 @@ module simbot.common.core {
     requires static kotlinx.coroutines.reactive;
     requires static kotlinx.coroutines.reactor;
     requires transitive kotlinx.serialization.core;
+    requires kotlinx.serialization.json;
     requires static reactor.core;
     requires static org.reactivestreams;
 

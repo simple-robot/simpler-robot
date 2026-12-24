@@ -6,6 +6,17 @@
 // - Show declarations: true
 
 // Library unique name: <love.forte.simbot.component:simbot-component-qq-stdlib>
+final enum class love.forte.simbot.qguild.stdlib/GatewayFailurePolicy : kotlin/Enum<love.forte.simbot.qguild.stdlib/GatewayFailurePolicy> { // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy|null[0]
+    enum entry ALWAYS_RETRY // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy.ALWAYS_RETRY|null[0]
+    enum entry RETRY_RECOVERABLE // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy.RETRY_RECOVERABLE|null[0]
+
+    final val entries // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<love.forte.simbot.qguild.stdlib/GatewayFailurePolicy> // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): love.forte.simbot.qguild.stdlib/GatewayFailurePolicy // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<love.forte.simbot.qguild.stdlib/GatewayFailurePolicy> // love.forte.simbot.qguild.stdlib/GatewayFailurePolicy.values|values#static(){}[0]
+}
+
 final enum class love.forte.simbot.qguild.stdlib/MessageDestination : kotlin/Enum<love.forte.simbot.qguild.stdlib/MessageDestination> { // love.forte.simbot.qguild.stdlib/MessageDestination|null[0]
     enum entry CHANNEL // love.forte.simbot.qguild.stdlib/MessageDestination.CHANNEL|null[0]
     enum entry DMS // love.forte.simbot.qguild.stdlib/MessageDestination.DMS|null[0]
@@ -124,6 +135,8 @@ abstract interface love.forte.simbot.qguild.stdlib/BotConfiguration { // love.fo
         abstract fun <get-disableWs>(): kotlin/Boolean // love.forte.simbot.qguild.stdlib/BotConfiguration.disableWs.<get-disableWs>|<get-disableWs>(){}[0]
     abstract val exceptionHandler // love.forte.simbot.qguild.stdlib/BotConfiguration.exceptionHandler|{}exceptionHandler[0]
         abstract fun <get-exceptionHandler>(): love.forte.simbot.qguild.stdlib/ExceptionProcessor? // love.forte.simbot.qguild.stdlib/BotConfiguration.exceptionHandler.<get-exceptionHandler>|<get-exceptionHandler>(){}[0]
+    abstract val gatewayFailurePolicy // love.forte.simbot.qguild.stdlib/BotConfiguration.gatewayFailurePolicy|{}gatewayFailurePolicy[0]
+        abstract fun <get-gatewayFailurePolicy>(): love.forte.simbot.qguild.stdlib/GatewayFailurePolicy // love.forte.simbot.qguild.stdlib/BotConfiguration.gatewayFailurePolicy.<get-gatewayFailurePolicy>|<get-gatewayFailurePolicy>(){}[0]
     abstract val intents // love.forte.simbot.qguild.stdlib/BotConfiguration.intents|{}intents[0]
         abstract fun <get-intents>(): love.forte.simbot.qguild.event/Intents // love.forte.simbot.qguild.stdlib/BotConfiguration.intents.<get-intents>|<get-intents>(){}[0]
     abstract val serverUrl // love.forte.simbot.qguild.stdlib/BotConfiguration.serverUrl|{}serverUrl[0]
@@ -134,6 +147,8 @@ abstract interface love.forte.simbot.qguild.stdlib/BotConfiguration { // love.fo
         abstract fun <get-wsClientEngine>(): io.ktor.client.engine/HttpClientEngine? // love.forte.simbot.qguild.stdlib/BotConfiguration.wsClientEngine.<get-wsClientEngine>|<get-wsClientEngine>(){}[0]
     abstract val wsClientEngineFactory // love.forte.simbot.qguild.stdlib/BotConfiguration.wsClientEngineFactory|{}wsClientEngineFactory[0]
         abstract fun <get-wsClientEngineFactory>(): io.ktor.client.engine/HttpClientEngineFactory<*>? // love.forte.simbot.qguild.stdlib/BotConfiguration.wsClientEngineFactory.<get-wsClientEngineFactory>|<get-wsClientEngineFactory>(){}[0]
+    abstract val wsHandshakeTimeoutMillis // love.forte.simbot.qguild.stdlib/BotConfiguration.wsHandshakeTimeoutMillis|{}wsHandshakeTimeoutMillis[0]
+        abstract fun <get-wsHandshakeTimeoutMillis>(): kotlin/Long? // love.forte.simbot.qguild.stdlib/BotConfiguration.wsHandshakeTimeoutMillis.<get-wsHandshakeTimeoutMillis>|<get-wsHandshakeTimeoutMillis>(){}[0]
     open val intentsValue // love.forte.simbot.qguild.stdlib/BotConfiguration.intentsValue|{}intentsValue[0]
         open fun <get-intentsValue>(): kotlin/Int // love.forte.simbot.qguild.stdlib/BotConfiguration.intentsValue.<get-intentsValue>|<get-intentsValue>(){}[0]
 }
@@ -185,6 +200,9 @@ final class love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration : love.
     final var exceptionHandler // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.exceptionHandler|{}exceptionHandler[0]
         final fun <get-exceptionHandler>(): love.forte.simbot.qguild.stdlib/ExceptionProcessor? // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.exceptionHandler.<get-exceptionHandler>|<get-exceptionHandler>(){}[0]
         final fun <set-exceptionHandler>(love.forte.simbot.qguild.stdlib/ExceptionProcessor?) // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.exceptionHandler.<set-exceptionHandler>|<set-exceptionHandler>(love.forte.simbot.qguild.stdlib.ExceptionProcessor?){}[0]
+    final var gatewayFailurePolicy // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.gatewayFailurePolicy|{}gatewayFailurePolicy[0]
+        final fun <get-gatewayFailurePolicy>(): love.forte.simbot.qguild.stdlib/GatewayFailurePolicy // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.gatewayFailurePolicy.<get-gatewayFailurePolicy>|<get-gatewayFailurePolicy>(){}[0]
+        final fun <set-gatewayFailurePolicy>(love.forte.simbot.qguild.stdlib/GatewayFailurePolicy) // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.gatewayFailurePolicy.<set-gatewayFailurePolicy>|<set-gatewayFailurePolicy>(love.forte.simbot.qguild.stdlib.GatewayFailurePolicy){}[0]
     final var intents // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.intents|{}intents[0]
         final fun <get-intents>(): love.forte.simbot.qguild.event/Intents // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.intents.<get-intents>|<get-intents>(){}[0]
         final fun <set-intents>(love.forte.simbot.qguild.event/Intents) // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.intents.<set-intents>|<set-intents>(love.forte.simbot.qguild.event.Intents){}[0]
@@ -203,6 +221,9 @@ final class love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration : love.
     final var wsClientEngineFactory // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.wsClientEngineFactory|{}wsClientEngineFactory[0]
         final fun <get-wsClientEngineFactory>(): io.ktor.client.engine/HttpClientEngineFactory<*>? // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.wsClientEngineFactory.<get-wsClientEngineFactory>|<get-wsClientEngineFactory>(){}[0]
         final fun <set-wsClientEngineFactory>(io.ktor.client.engine/HttpClientEngineFactory<*>?) // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.wsClientEngineFactory.<set-wsClientEngineFactory>|<set-wsClientEngineFactory>(io.ktor.client.engine.HttpClientEngineFactory<*>?){}[0]
+    final var wsHandshakeTimeoutMillis // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.wsHandshakeTimeoutMillis|{}wsHandshakeTimeoutMillis[0]
+        final fun <get-wsHandshakeTimeoutMillis>(): kotlin/Long? // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.wsHandshakeTimeoutMillis.<get-wsHandshakeTimeoutMillis>|<get-wsHandshakeTimeoutMillis>(){}[0]
+        final fun <set-wsHandshakeTimeoutMillis>(kotlin/Long?) // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.wsHandshakeTimeoutMillis.<set-wsHandshakeTimeoutMillis>|<set-wsHandshakeTimeoutMillis>(kotlin.Long?){}[0]
 
     final fun addIntents(love.forte.simbot.qguild.event/Intents): love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.addIntents|addIntents(love.forte.simbot.qguild.event.Intents){}[0]
     final fun apiClientAdditionalConfiguration(love.forte.simbot.common.function/ConfigurerFunction<io.ktor.client/HttpClientConfig<*>>) // love.forte.simbot.qguild.stdlib/ConfigurableBotConfiguration.apiClientAdditionalConfiguration|apiClientAdditionalConfiguration(love.forte.simbot.common.function.ConfigurerFunction<io.ktor.client.HttpClientConfig<*>>){}[0]

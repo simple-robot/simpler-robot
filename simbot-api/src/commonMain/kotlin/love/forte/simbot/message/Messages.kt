@@ -86,6 +86,18 @@ public sealed interface Messages : Message, Iterable<Message.Element> {
      */
     public operator fun plus(messages: Iterable<Message.Element>): Messages
 
+    /**
+     * 比较当前对象与 [other] 是否相同。
+     * 依照约定：当 [other] 也是 [Messages]，且两条消息链长度相同、对应位置的元素均相等时，
+     * 即视为两条消息链相等，而无关具体实现类型。
+     */
+    override fun equals(other: Any?): Boolean
+
+    /**
+     * 按元素的迭代顺序计算哈希值，计算规则类似 [List.hashCode]。
+     */
+    override fun hashCode(): Int
+
     public companion object {
         /**
          * 由标准API默认提供的消息类型的序列化信息。
@@ -116,7 +128,9 @@ public sealed interface Messages : Message, Iterable<Message.Element> {
             override val descriptor: SerialDescriptor get() = delegate.descriptor
             override fun deserialize(decoder: Decoder): Messages = delegate.deserialize(decoder).toMessages()
             override fun serialize(encoder: Encoder, value: Messages) {
-                delegate.serialize(encoder, value.toList())
+                // 列表序列化器只读取元素，可以直接复用消息链持有的列表。
+                val elements = if (value is ListMessages) value.list else value.toList()
+                delegate.serialize(encoder, elements)
             }
         }
 
@@ -177,8 +191,11 @@ public fun Messages.isNotEmpty(): Boolean = !isEmpty()
  */
 internal expect fun PolymorphicModuleBuilder<Message.Element>.resolvePlatformStandardSerializers()
 
-
 private object EmptyMessages : Messages {
+    override fun equals(other: Any?): Boolean = other is Messages && other.isEmpty()
+    override fun hashCode(): Int = 1
+    override fun toString(): String = "EmptyMessages"
+
     override fun iterator(): Iterator<Message.Element> = toList().iterator()
     override val size: Int get() = 0
     override fun isEmpty(): Boolean = true
@@ -191,21 +208,14 @@ private object EmptyMessages : Messages {
 
     override fun plus(messages: Iterable<Message.Element>): Messages {
         return when (messages) {
-            is EmptyMessages -> EmptyMessages
             is Messages -> messages
             else -> messages.toMessages()
         }
     }
-
-    override fun toString(): String = "EmptyMessages"
-
-    override fun equals(other: Any?): Boolean {
-        return other === EmptyMessages
-    }
-
-    override fun hashCode(): Int = 0
 }
 
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private class SingleElementMessages(val element: Message.Element) : Messages {
     override fun iterator(): Iterator<Message.Element> = toList().iterator()
 
@@ -223,36 +233,29 @@ private class SingleElementMessages(val element: Message.Element) : Messages {
     }
 
     override fun plus(messages: Iterable<Message.Element>): Messages {
-        if (messages is EmptyMessages) return this
-        if (messages is Collection) {
-            if (messages.isEmpty()) {
-                return this
-            }
-
-            return ListMessages(
-                buildList(messages.size + 1) {
-                    add(this@SingleElementMessages.element)
-                    addAll(messages)
-                }
-            )
+        // 非集合的 Iterable 可能只能遍历一次，空输入应保持单元素表示。
+        val iterator = messages.iterator()
+        if (!iterator.hasNext()) return this
+        val capacity = when (messages) {
+            is Collection -> messages.size + 1
+            is Messages -> messages.size + 1
+            else -> 2
         }
-
         return ListMessages(
-            buildList {
+            buildList(capacity) {
                 add(this@SingleElementMessages.element)
-                addAll(messages)
+                for (next in iterator) add(next)
             }
         )
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (other === this) return true
-        if (other !is SingleElementMessages) return false
-
-        return element == other.element
+    override fun equals(other: Any?): Boolean = when (other) {
+        is SingleElementMessages -> element == other.element
+        is Messages -> other.size == 1 && element == other.first()
+        else -> false
     }
 
-    override fun hashCode(): Int = element.hashCode()
+    override fun hashCode(): Int = 31 + element.hashCode()
 
     override fun toString(): String = "Messages([$element])"
 }
@@ -261,13 +264,16 @@ private class SingleElementMessages(val element: Message.Element) : Messages {
  * 基于 [List] 的 [Messages] 实现。[list] 中至少存在2个元素，不会为空。
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 private class ListMessages(val list: List<Message.Element>) : Messages {
-    override fun iterator(): Iterator<Message.Element> = list.iterator()
+    // JVM 上底层列表的迭代器可能支持 remove，但是消息链只能暴露只读操作。
+    override fun iterator(): Iterator<Message.Element> = object : Iterator<Message.Element> by list.iterator() {}
 
     override val size: Int
         get() = list.size
 
-    override fun isEmpty(): Boolean = list.isEmpty() // always true
+    override fun isEmpty(): Boolean = list.isEmpty()
 
     override fun contains(element: Message.Element): Boolean = list.contains(element)
 
@@ -278,17 +284,18 @@ private class ListMessages(val list: List<Message.Element>) : Messages {
     }
 
     override fun plus(messages: Iterable<Message.Element>): Messages {
-        if (messages is EmptyMessages) return this
+        if (messages is Messages && messages.isEmpty()) return this
         if (messages is Collection && messages.isEmpty()) return this
 
         return ListMessages(list + messages)
     }
 
     override fun equals(other: Any?): Boolean {
-        if (other === this) return true
-        if (other !is ListMessages) return false
+        if (other is ListMessages) return list == other.list
+        if (other !is Messages || size != other.size) return false
 
-        return list == other.list
+        val iterator = other.iterator()
+        return list.all { it == iterator.next() }
     }
 
     override fun hashCode(): Int = list.hashCode()
@@ -302,30 +309,14 @@ private class ListMessages(val list: List<Message.Element>) : Messages {
  *
  */
 public operator fun Message.plus(other: Message): Messages {
-    if (this is EmptyMessages || other is EmptyMessages) {
-        val valid = if (this is EmptyMessages) other else this
-        return when (valid) {
-            is Messages -> valid
-            is Message.Element -> messagesOf(valid)
-        }
+    val left: Messages = when (this) {
+        is Messages -> this
+        is Message.Element -> messagesOf(this)
     }
 
-    // all valid
-
-    return when {
-        this is Message.Element && other is Message.Element -> messagesOf(this, other)
-        this is Messages -> when (other) {
-            is Messages -> this.plus(other)
-            is Message.Element -> this.plus(other)
-        }
-
-        else -> {
-            other as Messages
-            when (this) {
-                is Messages -> other.plus(this)
-                is Message.Element -> other.plus(this)
-            }
-        }
+    return when (other) {
+        is Messages -> left.plus(other)
+        is Message.Element -> left.plus(other)
     }
 }
 
@@ -365,6 +356,7 @@ public fun messagesOf(vararg elements: Message.Element): Messages {
  */
 public fun Iterable<Message.Element>.toMessages(): Messages {
     return when (this) {
+        is Messages -> this
         is Collection -> when {
             isEmpty() -> emptyMessages()
             size == 1 -> messagesOf(first())

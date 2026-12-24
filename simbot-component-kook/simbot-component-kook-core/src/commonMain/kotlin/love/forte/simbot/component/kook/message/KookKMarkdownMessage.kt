@@ -25,9 +25,9 @@ package love.forte.simbot.component.kook.message
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.annotations.ExperimentalSimbotAPI
 import love.forte.simbot.component.kook.message.KookKMarkdownMessage.Companion.asMessage
-import love.forte.simbot.kook.ExperimentalKookApi
 import love.forte.simbot.kook.objects.kmd.KMarkdown
 import love.forte.simbot.kook.objects.kmd.KMarkdownBuilder
 import love.forte.simbot.kook.objects.kmd.buildKMarkdown
@@ -38,11 +38,33 @@ import kotlin.jvm.JvmStatic
  * 将 [KMarkdown] 作为消息使用。
  * @author ForteScarlet
  */
-@OptIn(ExperimentalKookApi::class)
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @SerialName("kook.kmd")
 @Serializable
 @ExperimentalSimbotAPI
-public data class KookKMarkdownMessage(public val kMarkdown: KMarkdown) : KookMessageElement {
+public class KookKMarkdownMessage(public val kMarkdown: KMarkdown) : KookMessageElement {
+    override fun equals(other: Any?): Boolean =
+        other is KookKMarkdownMessage && kMarkdown == other.kMarkdown
+
+    override fun hashCode(): Int = kMarkdown.hashCode()
+
+    override fun toString(): String = "KookKMarkdownMessage(kMarkdown=$kMarkdown)"
+
+    /**
+     * 解构得到 [kMarkdown]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("kMarkdown"), DeprecationLevel.ERROR)
+    public operator fun component1(): KMarkdown = kMarkdown
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(
+        kMarkdown: KMarkdown = this.kMarkdown
+    ): KookKMarkdownMessage = KookKMarkdownMessage(kMarkdown)
 
     public companion object {
 
@@ -60,7 +82,6 @@ public data class KookKMarkdownMessage(public val kMarkdown: KMarkdown) : KookMe
  * @see buildKMarkdown
  * @see KookKMarkdownMessage
  */
-@OptIn(ExperimentalKookApi::class)
 @ExperimentalSimbotAPI
 public inline fun kookKMarkdown(block: KMarkdownBuilder.() -> Unit): KookKMarkdownMessage {
     return buildKMarkdown(block).asMessage()

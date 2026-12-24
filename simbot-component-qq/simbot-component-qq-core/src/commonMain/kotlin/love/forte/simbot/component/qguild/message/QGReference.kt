@@ -25,7 +25,6 @@ package love.forte.simbot.component.qguild.message
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.StringID.Companion.ID
 import love.forte.simbot.common.id.literal
@@ -50,6 +49,8 @@ import kotlin.jvm.JvmStatic
  */
 @SerialName("qg.reference")
 @Serializable
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public class QGReference private constructor(
     public val messageId: ID,
     public val ignoreGetMessageError: Boolean,
@@ -58,21 +59,11 @@ public class QGReference private constructor(
     override val id: ID
         get() = messageId
 
-    @Transient
-    private lateinit var _source: Message.Reference
-
     /**
-     * 得到当前 [QGReference] 对应的原始类型 [Message.Reference]。
+     * 根据消息 ID 和错误处理选项构造 [Message.Reference]。
      */
     public val source: Message.Reference
-        get() = if (::_source.isInitialized) {
-            _source
-        } else {
-            Message.Reference(messageId.literal, ignoreGetMessageError).also {
-                _source = it
-            }
-        }
-
+        get() = Message.Reference(messageId.literal, ignoreGetMessageError)
 
     public companion object {
         /**
@@ -82,9 +73,7 @@ public class QGReference private constructor(
         @JvmName("of")
         @JvmOverloads
         public fun Message.Reference.toMessage(channelId: ID? = null): QGReference =
-            QGReference(messageId.ID, ignoreGetMessageError, channelId).also {
-                it._source = this
-            }
+            QGReference(messageId.ID, ignoreGetMessageError, channelId)
 
         /**
          * 通过属性构造 [QGReference]。
@@ -100,18 +89,17 @@ public class QGReference private constructor(
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) return true
         if (other !is QGReference) return false
 
         if (messageId != other.messageId) return false
         if (ignoreGetMessageError != other.ignoreGetMessageError) return false
-
-        return true
+        return channelId == other.channelId
     }
 
     override fun hashCode(): Int {
         var result = messageId.hashCode()
         result = 31 * result + ignoreGetMessageError.hashCode()
+        result = 31 * result + channelId.hashCode()
         return result
     }
 
@@ -124,21 +112,18 @@ public class QGReference private constructor(
 
 
 internal object ReferenceParser : SendingMessageParser {
+    private fun MessageReference.toReference(): Message.Reference =
+        if (this is QGReference) source else Message.Reference(messageId = id.literal)
+
     override suspend fun invoke(
         index: Int,
         element: love.forte.simbot.message.Message.Element,
         messages: Messages?,
         builderContext: SendingMessageParser.BuilderContext
     ) {
-        if (element is QGReference) {
-            builderContext.builders.forEach {
-                it.messageReference = element.source
-            }
-        } else if (element is MessageReference) {
-            builderContext.builders.forEach {
-                it.messageReference = Message.Reference(messageId = element.id.literal)
-            }
-        }
+        if (element !is MessageReference) return
+        val reference = element.toReference()
+        builderContext.builders.forEach { it.messageReference = reference }
     }
 
     override suspend fun invoke(
@@ -147,14 +132,8 @@ internal object ReferenceParser : SendingMessageParser {
         messages: Messages?,
         builderContext: SendingMessageParser.GroupAndC2CBuilderContext
     ) {
-        if (element is QGReference) {
-            builderContext.builders.forEach {
-                it.messageReference = element.source
-            }
-        } else if (element is MessageReference) {
-            builderContext.builders.forEach {
-                it.messageReference = Message.Reference(messageId = element.id.literal)
-            }
-        }
+        if (element !is MessageReference) return
+        val reference = element.toReference()
+        builderContext.builders.forEach { it.messageReference = reference }
     }
 }

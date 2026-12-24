@@ -31,7 +31,6 @@ import love.forte.simbot.qguild.api.SimplePostApiDescription
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
 import love.forte.simbot.qguild.api.message.IgnoreWhenUseFormData
 import love.forte.simbot.qguild.common.ApiModel
-import love.forte.simbot.qguild.common.ApiModelConstructor
 import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.model.Message
 import love.forte.simbot.qguild.model.MessageKeyboard
@@ -192,39 +191,61 @@ public class UserMessageSendApi private constructor(
 
 
 /**
- * The result of [UserMessageSendApi]
+ * [UserMessageSendApi] 的单聊发送结果。
+ *
+ * @property id 消息 ID。
+ * @property timestamp 消息发送时间。
+ * @property extInfo 消息的扩展信息。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue // TODO 待 Full Value Classes 不再触发预发布标记后改回 value class。
 @Serializable
-public class UserMessageSendResult @ApiModelConstructor public constructor(
+public class UserMessageSendResult internal constructor(
     public val id: String,
     public val timestamp: String,
+    @SerialName("ext_info")
+    public val extInfo: ExtInfo? = null,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is UserMessageSendResult) return false
+    /**
+     * 单聊发送结果的扩展信息。
+     *
+     * @property refIdx 引用此消息时使用的索引。
+     * @since 5.0
+     */
+    @ApiModel
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    @Serializable
+    public class ExtInfo private constructor(
+        @SerialName("ref_idx")
+        public val refIdx: String? = null,
+    ) {
+        override fun equals(other: Any?): Boolean = other is ExtInfo && refIdx == other.refIdx
 
-        if (id != other.id) return false
-        if (timestamp != other.timestamp) return false
+        override fun hashCode(): Int = refIdx.hashCode()
 
-        return true
+        override fun toString(): String = "ExtInfo(refIdx=$refIdx)"
     }
 
-    override fun hashCode(): Int = 31 * id.hashCode() + timestamp.hashCode()
+    override fun equals(other: Any?): Boolean =
+        other is UserMessageSendResult && id == other.id && timestamp == other.timestamp && extInfo == other.extInfo
 
-    override fun toString(): String = "UserMessageSendResult(id=$id, timestamp=$timestamp)"
+    override fun hashCode(): Int = 31 * (31 * id.hashCode() + timestamp.hashCode()) + extInfo.hashCode()
+
+    override fun toString(): String = "UserMessageSendResult(id=$id, timestamp=$timestamp, extInfo=$extInfo)"
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = timestamp
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         id: String = this.id,
         timestamp: String = this.timestamp,
-    ): UserMessageSendResult = UserMessageSendResult(id, timestamp)
+    ): UserMessageSendResult = UserMessageSendResult(id, timestamp, extInfo = extInfo)
     //endregion
 }

@@ -23,12 +23,11 @@
 
 package love.forte.simbot.component.onebot.v11.message.segment
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.component.onebot.v11.message.Base64Encoder
-import love.forte.simbot.component.onebot.v11.message.segment.OneBotImage.Factory.create
 import love.forte.simbot.component.onebot.v11.message.standardEncoderByName
 import love.forte.simbot.component.onebot.v11.message.standardName
 import love.forte.simbot.message.Image
@@ -51,7 +50,6 @@ import kotlin.jvm.JvmSynthetic
  *
  * @author ForteScarlet
  */
-@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 @SerialName(OneBotImage.TYPE)
 public class OneBotImage private constructor(
@@ -173,13 +171,35 @@ public class OneBotImage private constructor(
 
     @Serializable
     @SerialName("ob11.segment.image")
-    public data class Element(override val segment: OneBotImage) : OneBotMessageSegmentElement(), Image, UrlAwareImage {
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    public class Element(override val segment: OneBotImage) : OneBotMessageSegmentElement(), Image, UrlAwareImage {
         public val resource: Resource
             get() = segment.resource
 
         @JvmSynthetic
         override suspend fun url(): String =
             segment.data.url ?: error("segment.data.url is null")
+
+        override fun equals(other: Any?): Boolean =
+            other is Element && segment == other.segment
+
+        override fun hashCode(): Int = segment.hashCode()
+
+        override fun toString(): String = "Element(segment=$segment)"
+
+        /**
+         * 解构得到 [segment]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("segment"), DeprecationLevel.ERROR)
+        public operator fun component1(): OneBotImage = segment
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(segment: OneBotImage = this.segment): Element = Element(segment)
     }
 
     /**
@@ -214,7 +234,7 @@ public class OneBotImage private constructor(
 
     override fun hashCode(): Int {
         var result = data.hashCode()
-        result = 31 * result + (resource0?.hashCode() ?: 0)
+        result = 31 * result + resource0.hashCode()
         return result
     }
 

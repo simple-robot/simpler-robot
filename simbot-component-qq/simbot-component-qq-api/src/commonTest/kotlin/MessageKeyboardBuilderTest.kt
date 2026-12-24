@@ -27,6 +27,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class MessageKeyboardBuilderTest {
+    @Test
+    fun permissionKeepsIdsWhenBuilderIsReused() {
+        val builder = MessageKeyboardActionPermissionBuilder()
+            .addSpecifyUserId("u1")
+            .addSpecifyRoleId("r1")
+        val permission = builder.build()
+        builder.addSpecifyUserId("u2").addSpecifyRoleId("r2")
+        assertEquals(listOf("u1"), permission.specifyUserIds)
+        assertEquals(listOf("r1"), permission.specifyRoleIds)
+    }
+
 
     @Test
     fun dslBuildTest() {

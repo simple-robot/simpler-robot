@@ -77,8 +77,16 @@ import kotlin.time.Instant
  * @see MillisecondTimestamp
  * @see StandardInstantTimestamp
  *
+ * ## Value Class
+ * Kotlin 2.5 之后，Kotlin 提供了 Full Value Class 的特性。
+ * 大多数（甚至可以说全部）[Timestamp] 都符合值类型的概念与语义。
+ * 因此它的绝大多数实现会在未来变更为 value class。
+ *
+ *
  * @author ForteScarlet
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public interface Timestamp : Comparable<Timestamp> {
     /**
      * 毫秒级时间戳，代表从 `UTC 1970.01.01T00:00:00Z` 直至现在所经过的时间。

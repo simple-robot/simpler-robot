@@ -27,8 +27,10 @@ package love.forte.simbot.common.ktor.inputfile
 
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
-import io.ktor.utils.io.core.*
+import kotlinx.io.Buffer
 import kotlinx.io.Source
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
@@ -36,7 +38,10 @@ import kotlin.jvm.JvmOverloads
 /**
  * 一个可以向 Ktor 表单请求中输入的文件信息。
  *
- * Tip: Create [InputFile] via static methods in `InputFiles` on JVM.
+ * 重复发送或重试时，可复用字节数组，或通过 [InputProvider]、[ChannelProvider] 每次打开新的数据源。
+ * 大文件宜通过 Provider 流式读取。直接传入的 [Source] 只能发送一次。
+ *
+ * JVM 上可通过 `InputFiles` 的静态方法创建 [InputFile]。
  *
  * @author ForteScarlet
  */
@@ -55,7 +60,7 @@ public interface InputFile {
 }
 
 /**
- * Create an instance of [InputFile] from [ByteArray].
+ * 使用 [bytes] 创建可重复发送的文件。发送期间请保持数组内容不变。
  */
 @JvmName("of")
 @JvmOverloads
@@ -72,7 +77,7 @@ private class ByteArrayInputFile(private val bytes: ByteArray, private val defau
 }
 
 /**
- * Create an instance of [InputFile] from [InputProvider].
+ * 使用 [input] 流式发送文件。每次发送时，提供者都应返回新的 [Source]。
  */
 @JvmName("of")
 @JvmOverloads
@@ -90,7 +95,7 @@ private class InputProviderInputFile(private val input: InputProvider, private v
 }
 
 /**
- * Create an instance of [InputFile] from [ChannelProvider].
+ * 使用 [channel] 流式发送文件。每次发送时，提供者都应返回新的读取通道。
  */
 @JvmName("of")
 @JvmOverloads
@@ -108,21 +113,19 @@ private class ChannelProviderInputFile(private val channel: ChannelProvider, pri
 }
 
 /**
- * Create an instance of [InputFile] from [ByteReadPacket].
+ * 使用 [source] 创建一次性文件。Ktor 在写入请求体时读取并关闭数据源。
+ * 再次获取数据源时，提供者会抛出 [IllegalStateException]。如需重试，请使用 [InputProvider]。
  */
 @JvmName("of")
 @JvmOverloads
-public fun InputFile(source: Source, defaultHeaders: Headers = Headers.Empty): InputFile =
-    SourceInputFile(source, defaultHeaders)
-
-private class SourceInputFile(private val source: Source, private val defaultHeaders: Headers) :
-    InputFile {
-    override fun includeTo(key: String, headers: Headers, formBuilder: FormBuilder) {
-        formBuilder.append(key, source, defaultHeaders + headers)
+@OptIn(ExperimentalAtomicApi::class)
+public fun InputFile(source: Source, defaultHeaders: Headers = Headers.Empty): InputFile {
+    // 构建表单时保留数据源，直到首次写入请求体才交给 Ktor。
+    val remaining = AtomicReference<Source?>(source)
+    val provider = InputProvider((source as? Buffer)?.size) {
+        checkNotNull(remaining.exchange(null)) { "Source already consumed. Use InputProvider for retries." }
     }
-
-    override fun toFormPart(key: String, headers: Headers): FormPart<*> =
-        FormPart(key, source, defaultHeaders + headers)
+    return InputFile(provider, defaultHeaders)
 }
 
 internal operator fun Headers.plus(other: Headers): Headers {

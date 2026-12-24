@@ -27,6 +27,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import love.forte.simbot.message.Messages
 import love.forte.simbot.qguild.api.message.MessageSendApi
+import love.forte.simbot.qguild.common.DataClassCompatibilities
 import love.forte.simbot.qguild.message.EmbedBuilder
 import love.forte.simbot.qguild.model.Message
 import kotlin.jvm.JvmStatic
@@ -52,7 +53,33 @@ import kotlin.jvm.JvmStatic
  */
 @SerialName("qg.embed")
 @Serializable
-public data class QGEmbed internal constructor(public val embed: Message.Embed) : QGMessageElement {
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class QGEmbed internal constructor(public val embed: Message.Embed) : QGMessageElement {
+
+    override fun equals(other: Any?): Boolean =
+        other is QGEmbed && embed == other.embed
+
+    override fun hashCode(): Int = embed.hashCode()
+
+    override fun toString(): String = "QGEmbed(embed=$embed)"
+
+    /**
+     * 兼容旧版解构，返回 [embed]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("embed"), DeprecationLevel.ERROR)
+    public operator fun component1(): Message.Embed = embed
+
+    /**
+     * 创建副本。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("QGEmbed(embed)", "love.forte.simbot.component.qguild.message.QGEmbed"),
+        level = DeprecationLevel.ERROR
+    )
+    internal fun copy(embed: Message.Embed = this.embed): QGEmbed =
+        QGEmbed(embed)
 
     public companion object {
         /**

@@ -64,6 +64,9 @@ public fun Collection<SingleMessageReceipt>.aggregation(): AggregatedMessageRece
 /**
  * 将多个 [SingleMessageReceipt] 聚合为 [AggregatedMessageReceipt].
  *
+ * 对于 [Collection] 以外的有限序列，首次访问时按迭代顺序保存所有回执，并在后续使用保存的新快照。
+ * 但是我们仍建议优先使用 [Collection] 类型来提供明确的有限序列。在未来此函数可能会拒绝不明确的序列类型。
+ *
  * @see SingleMessageReceipt
  * @see AggregatedMessageReceipt
  */
@@ -168,11 +171,14 @@ private class CollectionAggregatedMessageReceipt(
     override val size: Int
         get() = collection.size
 
+    @Suppress("DestructingShortFormNameMismatch")
     override fun get(index: Int): SingleMessageReceipt {
         val size = collection.size
         if (index !in 0..<size) {
             throw IndexOutOfBoundsException("Index $index of size $size")
         }
+        // TODO detekt 暂时不支持 [] 解构或者 (val, val) 解构，
+        //  现在使用名称或索引解构会导致 detekt 产生错误，因此暂时使用旧的解构语法，等待 detekt 升级更新。
         for ((currentIndex, receipt) in collection.withIndex()) {
             if (currentIndex == index) {
                 return receipt
@@ -185,27 +191,17 @@ private class CollectionAggregatedMessageReceipt(
 
 
 /**
- * 使用 [Iterable] 作为 [SingleMessageReceipt] 集的载体。
+ * 首次访问时保存有限回执序列，支持重复访问。
  */
 private class IterableAggregatedMessageReceipt(
-    private val iterable: Iterable<SingleMessageReceipt>,
+    iterable: Iterable<SingleMessageReceipt>,
 ) : AggregatedMessageReceipt() {
-    override fun iterator(): Iterator<SingleMessageReceipt> = iterable.iterator()
+    private val receipts by lazy { iterable.toList() }
+
+    override fun iterator(): Iterator<SingleMessageReceipt> = receipts.iterator()
 
     override val size: Int
-        get() = iterable.count()
+        get() = receipts.size
 
-    override fun get(index: Int): SingleMessageReceipt {
-        if (index < 0) {
-            throw IndexOutOfBoundsException("Index $index of size $size")
-        }
-        for ((currentIndex, receipt) in iterable.withIndex()) {
-            if (currentIndex == index) {
-                return receipt
-            }
-        }
-
-        throw IndexOutOfBoundsException("Index $index of size $size")
-    }
+    override fun get(index: Int): SingleMessageReceipt = receipts[index]
 }
-

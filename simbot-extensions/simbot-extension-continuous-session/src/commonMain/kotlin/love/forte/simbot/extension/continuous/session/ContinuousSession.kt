@@ -30,6 +30,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import love.forte.simbot.ability.CompletionAware
 import love.forte.simbot.ability.OnCompletion
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.extension.continuous.session.ContinuousSessionReceiver.Received
 import love.forte.simbot.suspendrunner.ST
 import kotlin.coroutines.Continuation
@@ -275,11 +276,62 @@ public suspend inline fun <C, T, R> ContinuousSessionReceiver<C, T, R>.awaitWith
  * @since 4.14.0
  */
 @ExperimentalContinuousSessionAPI
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public sealed class MultipleAwaitResult<T> {
     public abstract val value: T
 
-    public data class Valid<T>(override val value: T) : MultipleAwaitResult<T>()
-    public data class Invalid<T>(override val value: T) : MultipleAwaitResult<T>()
+    /**
+     * 结束等待并返回 [value]。
+     */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    public class Valid<T>(override val value: T) : MultipleAwaitResult<T>() {
+        override fun equals(other: Any?): Boolean = other is Valid<*> && value == other.value
+
+        override fun hashCode(): Int = value.hashCode()
+
+        override fun toString(): String = "Valid(value=$value)"
+
+        /**
+         * 解构得到 [value]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("value"), level = DeprecationLevel.ERROR)
+        public operator fun component1(): T = value
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(value: T = this.value): Valid<T> = Valid(value)
+    }
+
+    /**
+     * 继续等待下一次输入。
+     */
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
+    public class Invalid<T>(override val value: T) : MultipleAwaitResult<T>() {
+        override fun equals(other: Any?): Boolean = other is Invalid<*> && value == other.value
+
+        override fun hashCode(): Int = value.hashCode()
+
+        override fun toString(): String = "Invalid(value=$value)"
+
+        /**
+         * 解构得到 [value]。
+         */
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("value"), level = DeprecationLevel.ERROR)
+        public operator fun component1(): T = value
+
+        /**
+         * 创建副本。
+         */
+        @Suppress("DeprecatedCallableAddReplaceWith")
+        @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+        public fun copy(value: T = this.value): Invalid<T> = Invalid(value)
+    }
 
     public companion object Factory {
         @JvmStatic
@@ -336,7 +388,7 @@ public suspend fun <C, T, R> ContinuousSessionReceiver<C, T, R>.awaitValue(resul
  * 并应当尽可能保证能够调用 [resume] 或 [resumeWithException] 一次。
  */
 @ExperimentalContinuousSessionAPI
-public interface SessionContinuation<C, out T, in R> : ContinuousSessionReceiver.Received<C, T> {
+public interface SessionContinuation<C, out T, in R> : Received<C, T> {
     override val context: C
 
     /**

@@ -6,6 +6,17 @@
 // - Show declarations: true
 
 // Library unique name: <love.forte.simbot.component:simbot-component-kook-stdlib>
+final enum class love.forte.simbot.kook.stdlib/GatewayFailurePolicy : kotlin/Enum<love.forte.simbot.kook.stdlib/GatewayFailurePolicy> { // love.forte.simbot.kook.stdlib/GatewayFailurePolicy|null[0]
+    enum entry ALWAYS_RETRY // love.forte.simbot.kook.stdlib/GatewayFailurePolicy.ALWAYS_RETRY|null[0]
+    enum entry RETRY_RECOVERABLE // love.forte.simbot.kook.stdlib/GatewayFailurePolicy.RETRY_RECOVERABLE|null[0]
+
+    final val entries // love.forte.simbot.kook.stdlib/GatewayFailurePolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<love.forte.simbot.kook.stdlib/GatewayFailurePolicy> // love.forte.simbot.kook.stdlib/GatewayFailurePolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): love.forte.simbot.kook.stdlib/GatewayFailurePolicy // love.forte.simbot.kook.stdlib/GatewayFailurePolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<love.forte.simbot.kook.stdlib/GatewayFailurePolicy> // love.forte.simbot.kook.stdlib/GatewayFailurePolicy.values|values#static(){}[0]
+}
+
 final enum class love.forte.simbot.kook.stdlib/ProcessorType : kotlin/Enum<love.forte.simbot.kook.stdlib/ProcessorType> { // love.forte.simbot.kook.stdlib/ProcessorType|null[0]
     enum entry NORMAL // love.forte.simbot.kook.stdlib/ProcessorType.NORMAL|null[0]
     enum entry PREPARE // love.forte.simbot.kook.stdlib/ProcessorType.PREPARE|null[0]
@@ -92,6 +103,9 @@ final class love.forte.simbot.kook.stdlib/BotConfiguration { // love.forte.simbo
     final var coroutineContext // love.forte.simbot.kook.stdlib/BotConfiguration.coroutineContext|{}coroutineContext[0]
         final fun <get-coroutineContext>(): kotlin.coroutines/CoroutineContext // love.forte.simbot.kook.stdlib/BotConfiguration.coroutineContext.<get-coroutineContext>|<get-coroutineContext>(){}[0]
         final fun <set-coroutineContext>(kotlin.coroutines/CoroutineContext) // love.forte.simbot.kook.stdlib/BotConfiguration.coroutineContext.<set-coroutineContext>|<set-coroutineContext>(kotlin.coroutines.CoroutineContext){}[0]
+    final var gatewayFailurePolicy // love.forte.simbot.kook.stdlib/BotConfiguration.gatewayFailurePolicy|{}gatewayFailurePolicy[0]
+        final fun <get-gatewayFailurePolicy>(): love.forte.simbot.kook.stdlib/GatewayFailurePolicy // love.forte.simbot.kook.stdlib/BotConfiguration.gatewayFailurePolicy.<get-gatewayFailurePolicy>|<get-gatewayFailurePolicy>(){}[0]
+        final fun <set-gatewayFailurePolicy>(love.forte.simbot.kook.stdlib/GatewayFailurePolicy) // love.forte.simbot.kook.stdlib/BotConfiguration.gatewayFailurePolicy.<set-gatewayFailurePolicy>|<set-gatewayFailurePolicy>(love.forte.simbot.kook.stdlib.GatewayFailurePolicy){}[0]
     final var isCompress // love.forte.simbot.kook.stdlib/BotConfiguration.isCompress|{}isCompress[0]
         final fun <get-isCompress>(): kotlin/Boolean // love.forte.simbot.kook.stdlib/BotConfiguration.isCompress.<get-isCompress>|<get-isCompress>(){}[0]
         final fun <set-isCompress>(kotlin/Boolean) // love.forte.simbot.kook.stdlib/BotConfiguration.isCompress.<set-isCompress>|<set-isCompress>(kotlin.Boolean){}[0]

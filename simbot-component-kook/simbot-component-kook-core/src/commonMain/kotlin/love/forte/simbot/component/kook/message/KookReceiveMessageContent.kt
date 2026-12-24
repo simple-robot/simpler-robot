@@ -507,11 +507,11 @@ internal fun toMessages(
         }
 
         for (mentionId in mention) {
-            add(At(mentionId.ID, type = AT_TYPE_USER))
+            add(KookMessages.atUser(mentionId.ID))
         }
 
         for (mentionRoleId in mentionRoles) {
-            add(At(mentionRoleId.ID, type = AT_TYPE_ROLE))
+            add(KookMessages.atRole(mentionRoleId.ID))
         }
     }
 
@@ -613,7 +613,7 @@ internal fun toMessagesByKMarkdown(
                                         metMap.remove(id)
                                     }
                                     // mention user
-                                    addElement(At(met.id.ID, type = AT_TYPE_USER))
+                                    addElement(At(met.id.ID, type = AT_TYPE_USER, originContent = result.value))
                                     skipText = true
                                 }
                             }
@@ -642,7 +642,7 @@ internal fun toMessagesByKMarkdown(
                                 metRoleMap.remove(id)
                             }
                             // mention role
-                            addElement(At(met.id.ID, type = AT_TYPE_ROLE))
+                            addElement(At(met.id.ID, type = AT_TYPE_ROLE, originContent = result.value))
                             skipText = true
                         }
                     }
@@ -660,6 +660,4 @@ internal fun toMessagesByKMarkdown(
         clearBuffer()
     }
 }
-
-
 

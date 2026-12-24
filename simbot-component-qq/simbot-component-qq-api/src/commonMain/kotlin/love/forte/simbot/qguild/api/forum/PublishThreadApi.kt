@@ -202,14 +202,14 @@ public class ThreadPublishResult @ApiModelConstructor public constructor(
     override fun toString(): String =
         "ThreadPublishResult(taskId=$taskId, createTime=$createTime)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("taskId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("taskId"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String = taskId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("createTime"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("createTime"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = createTime
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         taskId: String = this.taskId,
         createTime: String = this.createTime,

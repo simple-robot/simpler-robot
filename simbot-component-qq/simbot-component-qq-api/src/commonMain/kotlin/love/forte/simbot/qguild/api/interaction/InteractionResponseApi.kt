@@ -94,11 +94,11 @@ public class InteractionResponseBody @ApiModelConstructor public constructor(pub
 
     override fun toString(): String = "InteractionResponseBody(code=$code)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("code"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("code"), level = DeprecationLevel.ERROR)
     public operator fun component1(): Int = code
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(code: Int = this.code): InteractionResponseBody = InteractionResponseBody(code)
 
     public companion object {

@@ -42,6 +42,7 @@ import love.forte.simbot.message.MessageReceipt
 import love.forte.simbot.qguild.ExperimentalQGMediaApi
 import love.forte.simbot.qguild.api.message.GroupAndC2CSendBody
 import love.forte.simbot.qguild.event.C2CMessageCreate
+import love.forte.simbot.qguild.model.UserInfo
 import love.forte.simbot.resource.Resource
 import kotlin.coroutines.CoroutineContext
 
@@ -56,7 +57,11 @@ internal class QGFriendImpl(
     private val eventId: String? = null,
     private val sourceEvent: C2CMessageCreate.Data? = null,
     private val msgSeq: AtomicInt? = null,
+    override val userInfo: UserInfo? = null,
 ) : QGFriend {
+    override val sourceAuthor: C2CMessageCreate.Author?
+        get() = sourceEvent?.author
+
     override val coroutineContext: CoroutineContext =
         bot.newSupervisorCoroutineContext()
 
@@ -203,11 +208,13 @@ internal fun idFriend(
     id: ID,
     eventId: String? = null,
     seq: AtomicInt? = null,
+    userInfo: UserInfo? = null,
 ): QGFriendImpl =
     QGFriendImpl(
         bot = bot,
         id = id,
         eventId = eventId,
         sourceEvent = null,
-        msgSeq = seq
+        msgSeq = seq,
+        userInfo = userInfo,
     )

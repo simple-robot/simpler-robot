@@ -140,14 +140,14 @@ public class GuildRoleMemberList @ApiModelConstructor public constructor(
 
     override fun toString(): String = "GuildRoleMemberList(data=$data, next=$next)"
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("data"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("data"), level = DeprecationLevel.ERROR)
     public operator fun component1(): List<SimpleMember> = data
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("next"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("next"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String = next
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         data: List<SimpleMember> = this.data,
         next: String = this.next,

@@ -48,7 +48,6 @@ import love.forte.simbot.bot.JobBasedBot
 import love.forte.simbot.common.atomic.atomic
 import love.forte.simbot.common.collectable.Collectable
 import love.forte.simbot.common.collectable.flowCollectable
-import love.forte.simbot.common.coroutines.IOOrDefault
 import love.forte.simbot.common.function.invokeWith
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.LongID.Companion.ID
@@ -106,6 +105,42 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import love.forte.simbot.component.onebot.v11.event.RawEvent as OBRawEvent
+
+/**
+ * 可重试的连接。
+ * 首次连接不占用重试次数。[maxRetries] 非正数表示无限重试。
+ */
+internal suspend inline fun <T : Any> connectWithRetry(
+    maxRetries: Int,
+    retryDelay: Duration,
+    onRetry: (Exception) -> Unit,
+    connect: suspend () -> T
+): T {
+    var remaining = maxRetries
+    while (true) {
+        currentCoroutineContext().ensureActive()
+        try {
+            return connect()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            if (maxRetries > 0) {
+                if (remaining == 0) {
+                    throw IllegalStateException("WebSocket connection failed after $maxRetries retries", e)
+                }
+                remaining--
+            }
+            onRetry(e)
+            // 同步失败且没有等待时间时，通过 yield 提供让其他协程有机会取消连接的行为。
+            if (retryDelay > Duration.ZERO) {
+                delay(retryDelay)
+            } else {
+                yield()
+            }
+        }
+    }
+}
 
 
 /**
@@ -338,7 +373,7 @@ internal class OneBotBotImpl(
      * 需要在 [startLock] 中进行修改
      */
     @Volatile
-    private var wsSession: WsEventSession? = null
+    private var wsSession: Job? = null
     private val startLock = Mutex()
 
 
@@ -354,13 +389,9 @@ internal class OneBotBotImpl(
             val wsHost = eventServerHost!!
             val client = wsClient!!
             logger.debug("WebSocket connection is enabled to {} via client {}", wsHost, client)
-            val wsSession = createEventSession(client, wsHost).also { s ->
-                // init it first
-                val initialSession = s.createSessionWithRetry()
-                launch { s.launch(initialSession) }
-            }
-            logger.debug("WebSocket session connected: {}", wsSession)
-            this.wsSession = wsSession
+            wsSession?.cancelAndJoin()
+            wsSession = null
+            wsSession = WsEventSession(client, wsHost).start()
         } else {
             logger.debug("WebSocket connection is disabled because of the `eventServerHost` is null")
         }
@@ -376,25 +407,39 @@ internal class OneBotBotImpl(
         }
     }
 
-    private fun createEventSession(wsClient: HttpClient, host: Url): WsEventSession {
-        // Cancel current session if exists
-        val currentSession = wsSession
-        wsSession = null
-        currentSession?.cancel()
-
-        // OB11 似乎没有什么心跳之类乱七八糟的，似乎可以直接省略状态机
-        // 直接连接、断线重连
-        return WsEventSession(wsClient, host)
-    }
-
     private inner class WsEventSession(
         val wsClient: HttpClient,
         val wsHost: Url
     ) {
-        private val sessionJob = Job(this@OneBotBotImpl.job)
-        private var session: DefaultWebSocketSession? = null
+        /**
+         * 首次连接和重连由同一个 Bot 子任务负责，启动方等待首次连接成功。
+         */
+        suspend fun start(): Job {
+            val connected = CompletableDeferred<Unit>()
+            val worker = this@OneBotBotImpl.async {
+                while (isActive) {
+                    val session = createSessionWithRetry()
+                    connected.complete(Unit)
+                    receiveAndClose(session)
+                }
+            }
+            worker.invokeOnCompletion { cause ->
+                // 首连失败由 start 抛出。后台重连耗尽后，显式终止由 SupervisorJob 管理的 Bot。
+                if (cause != null && !connected.completeExceptionally(cause) && cause !is CancellationException) {
+                    logger.error("WebSocket event connection to {} terminated", wsHost, cause)
+                    job.cancel("WebSocket event connection terminated", cause)
+                }
+            }
+            try {
+                connected.await()
+                return worker
+            } catch (e: Exception) {
+                worker.cancel()
+                throw e
+            }
+        }
 
-        suspend fun createSession(): DefaultWebSocketSession {
+        private suspend fun createSession(): DefaultWebSocketSession {
             return wsClient.webSocketSession {
                 url {
                     takeFrom(wsHost)
@@ -403,136 +448,63 @@ internal class OneBotBotImpl(
             }
         }
 
-        suspend fun createSessionWithRetry(): DefaultWebSocketSession? {
-            var session: DefaultWebSocketSession? = null
-            var retryTimes = 0
-
-            while (session == null && retryTimes <= connectMaxRetryTimes) {
-                try {
-                    logger.debug("Connect to ws server {}", wsHost)
-                    session = createSession()
-                } catch (e: Exception) {
-                    retryTimes++
-
-                    @Suppress("ConvertTwoComparisonsToRangeCheck")
-                    if (connectMaxRetryTimes > 0 && retryTimes > connectMaxRetryTimes) {
-                        "Connect to ws server $wsHost failed in $retryTimes times.".also { msg ->
-                            val ex = IllegalStateException(msg)
-                            sessionJob.completeExceptionally(ex)
-
-                            throw ex
-                        }
-                    }
-
-                    if (logger.isWarnEnabled()) {
-                        logger.warn(
-                            "Connect to ws server {} failed: {}, retry in {}...",
-                            wsHost,
-                            e.message,
-                            connectRetryDelay.toString(),
-                            e,
-                        )
-                    }
-
-                    delay(connectRetryDelay)
-                    continue
-                }
+        private suspend fun createSessionWithRetry(): DefaultWebSocketSession =
+            connectWithRetry(connectMaxRetryTimes, connectRetryDelay, ::logRetry) {
+                logger.debug("Connect to ws server {}", wsHost)
+                createSession().also { check(it.isActive) { "WebSocket session is already closed" } }
             }
 
-            if (session == null || retryTimes >= connectMaxRetryTimes) {
-                sessionJob.completeExceptionally(
-                    IllegalStateException("Connect to ws server failed in $retryTimes times.")
+        private fun logRetry(e: Exception) {
+            if (logger.isWarnEnabled()) {
+                logger.warn(
+                    "Connect to ws server {} failed: {}, retry in {}...",
+                    wsHost,
+                    e.message,
+                    connectRetryDelay.toString(),
+                    e,
                 )
-
-                return null
             }
-
-            return session
         }
 
         /**
-         * 开始创建连接并持续地接收事件。
-         * 在接收过程中，只要 [sessionJob] 未被关闭，
-         * 如果会话被断开（通常是被远端服务器断开）
-         * 则会尝试重连（并顺便修改 [session] 的值）。
-         *
-         * 如果因为重试失败而被终结，
-         * 也会连带着 [OneBotBotImpl.job] 一起结束。
-         *
+         * 每次断线后先释放当前连接，再尝试重连。
          */
-        @OptIn(DelicateCoroutinesApi::class)
-        suspend fun launch(initialSession: DefaultWebSocketSession? = null) {
-            var session: DefaultWebSocketSession? = initialSession
-            while (sessionJob.isActive && this@OneBotBotImpl.isActive) {
-                if (session?.isActive != true) {
-                    session = null
-                }
-
-                val currentSession = session ?: createSessionWithRetry().also {
-                    session = it
-                }
-
-                if (currentSession == null) return
-
-                logger.debug("Connected to ws server {}, session: {}", wsHost, currentSession)
-
-                this@WsEventSession.session = currentSession
-
-                val completionHandle = sessionJob.invokeOnCompletion {
-                    if (currentSession.isActive) {
-                        currentSession.cancel("Job is completed: ${it?.message}", it)
-                    }
-                }
-
-                kotlin.runCatching {
-                    receiveEvent(currentSession)
-                }.onFailure { ex ->
-                    logger.error("Event reception is interrupted: {}", ex.message, ex)
-                }
-
-                // The Session is done or dead,
-                // or the job is done.
-
-                // 如果会话仍然处于活跃状态，
-                // 尝试关闭它，并首先尝试在异步中通过发送 close 数据包的形式进行关闭
-                // 如果 5s 内无法完成此行为，则直接使用 cancel
-                if (currentSession.isActive) {
-                    GlobalScope.launch(Dispatchers.IOOrDefault) {
-                        try {
-                            withTimeout(5.seconds) {
-                                currentSession.close()
-                            }
-                        } catch (timeout: TimeoutCancellationException) {
-                            currentSession.cancel("Session close timeout: $timeout", timeout)
-                        }
-                    }
-                } else {
-                    // 否则，取消回调即可
-                    // 不活跃的会话可能是被回调关闭的，也可能不是，但无所谓
-                    completionHandle.dispose()
-                }
-
-                // 等待关闭完成
-                val reason = kotlin.runCatching {
-                    currentSession.closeReason.await()
-                }.onFailure {
-                    if (it is CancellationException) {
-                        currentCoroutineContext().ensureActive()
-                    }
-                }.getOrElse { e ->
-                    logger.debug("Failed to get close reason for session: {}", e.message, e)
-                    null
-                }
-                logger.debug("Session {} done. The reason: {}", currentSession, reason)
+        private suspend fun receiveAndClose(currentSession: DefaultWebSocketSession) {
+            logger.debug("Connected to ws server {}, session: {}", wsHost, currentSession)
+            try {
+                receiveEvent(currentSession)
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.error("Event reception is interrupted: {}", e.message, e)
+            } finally {
+                closeSession(currentSession)
             }
+        }
 
-            logger.debug("The EventSession is done.")
+        private suspend fun closeSession(currentSession: DefaultWebSocketSession) {
+            try {
+                // 关闭握手、等待关闭原因
+                withTimeout(5.seconds) {
+                    if (currentSession.isActive) {
+                        currentSession.close()
+                    }
+                    val reason = currentSession.closeReason.await()
+                    logger.debug("Session {} done. The reason: {}", currentSession, reason)
+                }
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.debug("Failed to close session: {}", e.message, e)
+            } finally {
+                if (currentSession.isActive) {
+                    currentSession.cancel()
+                }
+            }
         }
 
         @Suppress("LoopWithTooManyJumpStatements")
         private suspend fun receiveEvent(session: DefaultWebSocketSession) {
             with(session) {
-                while (isActive && sessionJob.isActive) {
+                while (isActive && currentCoroutineContext().isActive) {
                     val frameResult = incoming.receiveCatching()
 
                     if (!frameResult.isSuccess) {
@@ -598,10 +570,6 @@ internal class OneBotBotImpl(
                         .launchIn(this@OneBotBotImpl)
                 }
             }
-        }
-
-        fun cancel() {
-            sessionJob.cancel()
         }
     }
 

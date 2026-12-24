@@ -2873,7 +2873,9 @@ public abstract interface class love/forte/simbot/message/Messages : java/lang/I
 	public static fun builder (Ljava/util/List;)Llove/forte/simbot/message/MessagesBuilder;
 	public abstract fun contains (Llove/forte/simbot/message/Message$Element;)Z
 	public static fun empty ()Llove/forte/simbot/message/Messages;
+	public abstract fun equals (Ljava/lang/Object;)Z
 	public abstract fun getSize ()I
+	public abstract fun hashCode ()I
 	public abstract fun isEmpty ()Z
 	public abstract fun iterator ()Ljava/util/Iterator;
 	public static fun of (Ljava/lang/Iterable;)Llove/forte/simbot/message/Messages;

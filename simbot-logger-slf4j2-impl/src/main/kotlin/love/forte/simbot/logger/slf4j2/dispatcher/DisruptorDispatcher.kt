@@ -26,8 +26,11 @@ package love.forte.simbot.logger.slf4j2.dispatcher
 import com.lmax.disruptor.*
 import com.lmax.disruptor.dsl.Disruptor
 import com.lmax.disruptor.dsl.ProducerType
-import love.forte.simbot.logger.slf4j2.*
 import love.forte.simbot.logger.slf4j2.DEBUG.debug
+import love.forte.simbot.logger.slf4j2.LogInfo
+import love.forte.simbot.logger.slf4j2.SimbotLoggerConfiguration
+import love.forte.simbot.logger.slf4j2.SimbotLoggerProcessor
+import love.forte.simbot.logger.slf4j2.doHandleIfLevelEnabled
 import java.io.IOException
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.TimeUnit
@@ -69,7 +72,8 @@ public class DisruptorDispatcher internal constructor(
                     t.isDaemon = true
                 }
             },
-            ProducerType.SINGLE,
+            // 各个 logger 的调用线程直接向同一个环形缓冲区发布事件。
+            ProducerType.MULTI,
             SleepingWaitStrategy()
         )
         disruptor.handleEventsWith(LogInfoDataEventHandler(processors))
@@ -136,7 +140,7 @@ public class DisruptorDispatcher internal constructor(
 
 
 private class LogInfoEvent {
-    lateinit var info: LogInfo
+    var info: LogInfo? = null
 }
 
 private class LogInfoDataFactory : EventFactory<LogInfoEvent> {
@@ -151,9 +155,12 @@ private class LogInfoDataEventHandler(
     }
 
     override fun onEvent(event: LogInfoEvent) {
-        processors.forEach { processor ->
-            val info = event.info
-            processor.doHandleIfLevelEnabled(info)
+        val info = checkNotNull(event.info)
+        try {
+            processors.forEach { it.doHandleIfLevelEnabled(info) }
+        } finally {
+            // 槽位会重复使用，消费后及时释放参数、异常和线程引用。
+            event.info = null
         }
     }
 }

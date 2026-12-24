@@ -24,60 +24,58 @@
 package love.forte.simbot.common.collection
 
 /**
- * 可以并发安全地操作元素地并发队列类型。
+ * 可在遍历期间增删元素的并发队列。元素按入队顺序遍历。
  *
- * 注意：非 JVM 平台的实现仍处于试验阶段。
+ * 迭代器不保证能看到创建后的变更。元素的相等性判断应快速返回，且不得修改当前队列。
+ * 非 JVM 平台的实现仍处于试验阶段。
  *
  * @author ForteScarlet
  */
 @ExperimentalSimbotCollectionApi
 public interface ConcurrentQueue<T> : Iterable<T> {
     /**
-     * 获取元素数量
+     * 当前元素数量。
      */
     public val size: Int
 
     /**
-     * 当前队列是否为空
+     * 队列是否为空。
      */
     public fun isEmpty(): Boolean
 
     /**
-     * 添加指定元素
+     * 将 [value] 添加到队尾。
      */
     public fun add(value: T)
 
     /**
-     * 移除指定元素
+     * 移除第一个与 [value] 相等的元素。
      */
     public fun remove(value: T)
 
-    // pop? take?
-
     /**
-     * 根据条件从列表中删除元素。
+     * 移除满足 [predicate] 的元素。
      *
-     * @param predicate 用于确定是否应删除元素的条件。只有满足条件的元素才会被删除。
+     * [predicate] 应快速返回，且不得修改当前队列。并发更新时，同一元素可能被多次判断。
      */
     public fun removeIf(predicate: (T) -> Boolean)
 
     /**
-     * 返回用于遍历此对象元素的迭代器。
-     * 此迭代器应当可以安全的在遍历途中对队列本体内元素进行修改，
-     * 但是不确保此迭代器可以看见这些变更（例如迭代器实际上为一个副本）。
-     *
-     * @return 允许遍历此对象元素的迭代器对象。
+     * 返回允许在遍历期间修改队列的迭代器。
      */
     override fun iterator(): Iterator<T>
 
     /**
-     * 清除其中的所有元素。
+     * 移除全部元素。
      */
     public fun clear()
 }
 
 /**
- * 表示一个基于优先级的并发队列，可以根据元素的优先级添加和删除元素。
+ * 按优先级数值从小到大遍历的并发队列。同一优先级的元素按入队顺序遍历。
+ *
+ * 遍历期间可以增删元素，但迭代器不保证能看到其创建后产生的变更。
+ * 元素的相等性判断应快速返回，且不得修改当前队列。
  *
  * 注意：非 JVM 平台的实现仍处于试验阶段。
  *
@@ -86,69 +84,73 @@ public interface ConcurrentQueue<T> : Iterable<T> {
 @ExperimentalSimbotCollectionApi
 public interface PriorityConcurrentQueue<T> : Iterable<T> {
     /**
-     * 获取元素数量
+     * 所有优先级的元素总数。
      */
     public val size: Int
 
     /**
-     * 指定优先级下的队列是否为空
+     * 优先级 [priority] 下是否没有元素。
      */
     public fun isEmpty(priority: Int): Boolean
 
     /**
-     * 整个队列是否为空
+     * 整个队列是否为空。
      */
     public fun isEmpty(): Boolean
 
     /**
-     * 将具有指定优先级的元素添加到集合中。
-     *
-     * @param priority 元素的优先级
-     * @param value 要添加的元素的值
+     * 将 [value] 添加到优先级 [priority] 的队尾。
      */
     public fun add(priority: Int, value: T)
 
     /**
-     * 根据给定的优先级和目标对象，从列表中删除指定的项。
-     *
-     * @param priority 要删除的项目的优先级。
-     * @param target 从列表中删除的目标对象。
+     * 在优先级 [priority] 下移除第一个与 [target] 相等的元素。
      */
     public fun remove(priority: Int, target: T)
 
     /**
-     * 根据优先级和条件从列表中删除元素。
+     * 仅移除优先级为 [priority] 且满足 [predicate] 的元素。
      *
-     * @param priority 要删除的元素的优先级。只有优先级高于或等于给定优先级的元素才会被删除。
-     * @param predicate 用于确定是否应删除元素的条件。只有满足条件的元素才会被删除。
+     * [predicate] 应快速返回，且不得修改当前队列。并发更新时，同一元素可能被多次判断。
      */
     public fun removeIf(priority: Int, predicate: (T) -> Boolean)
 
     /**
-     * 根据给定的目标对象，从列表中删除指定的项。
-     *
-     * @param target 从列表中删除的目标对象。
+     * 按遍历顺序移除第一个与 [target] 相等的元素。
      */
     public fun remove(target: T)
 
     /**
-     * 根据条件从列表中删除元素。
+     * 移除所有优先级下满足 [predicate] 的元素。
      *
-     * @param predicate 用于确定是否应删除元素的条件。只有满足条件的元素才会被删除。
+     * [predicate] 应快速返回，且不得修改当前队列。并发更新时，同一元素可能被多次判断。
      */
     public fun removeIf(predicate: (T) -> Boolean)
 
     /**
-     * 返回用于遍历此对象元素的迭代器。
-     * 此迭代器应当可以安全的在遍历途中对队列本体内元素进行修改，
-     * 但是不确保此迭代器可以看见这些变更（例如迭代器实际上为一个副本）。
-     *
-     * @return 允许遍历此对象元素的迭代器对象。
+     * 返回允许在遍历期间修改队列的迭代器。
      */
     override fun iterator(): Iterator<T>
 
     /**
-     * 清除其中的所有元素。
+     * 移除全部元素。
      */
     public fun clear()
+}
+
+/**
+ * 避免调用方通过 [MutableIterator] 修改共享的底层列表的快照迭代器。
+ */
+internal fun <T> List<T>.snapshotIterator(): Iterator<T> {
+    if (isEmpty()) return emptyList<T>().iterator()
+    return object : Iterator<T> {
+        private var index = 0
+
+        override fun hasNext(): Boolean = index < size
+
+        override fun next(): T {
+            if (!hasNext()) throw NoSuchElementException()
+            return get(index++)
+        }
+    }
 }

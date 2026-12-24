@@ -28,9 +28,9 @@ package love.forte.simbot.message
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import love.forte.simbot.annotations.DataClassCompatibilities
 import love.forte.simbot.common.id.ID
 import love.forte.simbot.common.id.IDContainer
-import love.forte.simbot.message.OfflineImage.Companion.toOfflineImage
 import love.forte.simbot.message.Text.Companion.of
 import love.forte.simbot.resource.ByteArrayResource
 import love.forte.simbot.resource.Resource
@@ -83,12 +83,13 @@ public interface PlainText : StandardMessage {
  * @see Text
  * @see of
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.text")
 public class Text private constructor(override val text: String) : PlainText {
     override fun toString(): String = "Text($text)"
     override fun equals(other: Any?): Boolean {
-        if (other === this) return true
         if (other !is Text) return false
         return text == other.text
     }
@@ -162,32 +163,59 @@ public interface MentionMessage : StandardMessage
  * 也可以选择实现更多扩展消息元素类型来做区分。
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.at")
-public data class At @JvmOverloads constructor(
+public class At @JvmOverloads constructor(
     public val target: ID,
     @SerialName("atType") public val type: String = DEFAULT_AT_TYPE,
 
     /**
-     * 这个at在原始数据中或者原始事件中的样子。默认情况下，是字符串 '@[target]'。
-     * 此值通常仅供参考，且不会参与 [equals] 于 [hashCode] 的计算。
+     * 原始消息中的提及文本，默认为 `@目标ID`。
+     * 自 5.0 起，[originContent] 与 [target]、[type] 共同参与相等性比较和哈希计算。
      */
     public val originContent: String = "@$target",
 ) : MentionMessage {
-    override fun equals(other: Any?): Boolean {
-        if (other === this) return true
-        if (other !is At) return false
-        return other.target == target && other.type == type
-    }
+    override fun equals(other: Any?): Boolean =
+        other is At && target == other.target && type == other.type && originContent == other.originContent
 
+    override fun hashCode(): Int = (target.hashCode() * 31 + type.hashCode()) * 31 + originContent.hashCode()
 
-    override fun hashCode(): Int {
-        return 31 * (target.hashCode() + type.hashCode())
-    }
+    override fun toString(): String = "At(target=$target, type=$type, originContent=$originContent)"
 
-    override fun toString(): String {
-        return "At(target=$target, type=$type, originContent=$originContent)"
-    }
+    /**
+     * 解构得到 [target]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("target"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): ID = target
+
+    /**
+     * 解构得到 [type]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("type"), level = DeprecationLevel.ERROR)
+    public operator fun component2(): String = type
+
+    /**
+     * 解构得到 [originContent]。
+     */
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("originContent"),
+        level = DeprecationLevel.ERROR
+    )
+    public operator fun component3(): String = originContent
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(
+        target: ID = this.target,
+        type: String = this.type,
+        originContent: String = this.originContent
+    ): At = At(target, type, originContent)
 
     public companion object {
         public const val DEFAULT_AT_TYPE: String = "user"
@@ -218,6 +246,8 @@ public data class At @JvmOverloads constructor(
  */
 @Serializable
 @SerialName("m.std.atAll")
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 public data object AtAll : MentionMessage
 
 //endregion
@@ -302,8 +332,7 @@ public interface UrlAwareImage : Image, UrlAwareMessage {
  * 离线图片消息由本地构建，不会来自远端服务器或事件内。
  * 离线图片消息无法保证可序列化性，尽可能避免对其进行序列化（包括作为 [Messages] 的元素时）。
  *
- * @see ByteArray.toOfflineImage
- * @see Resource.toOfflineImage
+ * @see OfflineImage.Companion.toOfflineImage
  *
  * @see OfflineByteArrayImage
  * @see OfflineResourceImage
@@ -410,23 +439,45 @@ public expect fun Resource.toOfflineResourceImage(): OfflineResourceImage
  */
 @Serializable
 @SerialName("m.std.img.offline.resource")
-public data class SimpleOfflineResourceImage(
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class SimpleOfflineResourceImage(
     @Serializable(
         ResourceBase64Serializer::class
     ) override val resource: Resource
-) : OfflineResourceImage
+) : OfflineResourceImage {
+    override fun equals(other: Any?): Boolean = other is SimpleOfflineResourceImage && resource == other.resource
 
+    override fun hashCode(): Int = resource.hashCode()
+
+    override fun toString(): String = "SimpleOfflineResourceImage(resource=$resource)"
+
+    /**
+     * 解构得到 [resource]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("resource"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): Resource = resource
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(resource: Resource = this.resource): SimpleOfflineResourceImage =
+        SimpleOfflineResourceImage(resource)
+}
 
 /**
  * 直接针对一个 [ByteArray] 进行包装的 [OfflineImage] 实现。
  */
 @Serializable
 @SerialName("m.std.img.offline.bytes")
-public data class OfflineByteArrayImage(private val data: ByteArray) : OfflineImage {
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
+public class OfflineByteArrayImage(private val data: ByteArray) : OfflineImage {
     override fun data(): ByteArray = data
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) return true
         if (other !is OfflineByteArrayImage) return false
 
         if (!data.contentEquals(other.data)) return false
@@ -437,6 +488,15 @@ public data class OfflineByteArrayImage(private val data: ByteArray) : OfflineIm
     override fun hashCode(): Int {
         return data.contentHashCode()
     }
+
+    override fun toString(): String = "OfflineByteArrayImage(data=${data.contentToString()})"
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(data: ByteArray = this.data): OfflineByteArrayImage = OfflineByteArrayImage(data)
 }
 
 /**
@@ -465,9 +525,30 @@ public interface RemoteImage : Image, IDAwareImage {
 /**
  * 一个仅基于 [ID] 的 [RemoteImage] 基础实现。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.img.remote.id")
-public data class RemoteIDImage(override val id: ID) : RemoteImage
+public class RemoteIDImage(override val id: ID) : RemoteImage {
+    override fun equals(other: Any?): Boolean = other is RemoteIDImage && id == other.id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "RemoteIDImage(id=$id)"
+
+    /**
+     * 解构得到 [id]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): ID = id
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(id: ID = this.id): RemoteIDImage = RemoteIDImage(id)
+}
 
 /**
  * 一个可以感知或查询到图片链接的远程图片消息元素类型。
@@ -505,16 +586,58 @@ public interface EmoticonMessage : StandardMessage
  * 仅需要添加在字符串中即可。
  *
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.emoji")
-public data class Emoji(public val id: ID) : StandardMessage, EmoticonMessage
+public class Emoji(public val id: ID) : StandardMessage, EmoticonMessage {
+    override fun equals(other: Any?): Boolean = other is Emoji && id == other.id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Emoji(id=$id)"
+
+    /**
+     * 解构得到 [id]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): ID = id
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(id: ID = this.id): Emoji = Emoji(id)
+}
 
 /**
  * 一个表情。一般代表平台提供的自带系统表情。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.face")
-public data class Face(public val id: ID) : StandardMessage, EmoticonMessage
+public class Face(public val id: ID) : StandardMessage, EmoticonMessage {
+    override fun equals(other: Any?): Boolean = other is Face && id == other.id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Face(id=$id)"
+
+    /**
+     * 解构得到 [id]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): ID = id
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(id: ID = this.id): Face = Face(id)
+}
 //endregion
 
 //region MessageReference
@@ -542,8 +665,29 @@ public interface MessageReference : StandardMessage {
 /**
  * 一个仅实现 [id] 的 [MessageReference] 简单实现。
  */
+@OptIn(ExperimentalValueClassesApi::class)
+@WillBecomeValue
 @Serializable
 @SerialName("m.std.messageReference.id")
-public data class MessageIdReference(override val id: ID) : MessageReference
+public class MessageIdReference(override val id: ID) : MessageReference {
+    override fun equals(other: Any?): Boolean = other is MessageIdReference && id == other.id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "MessageIdReference(id=$id)"
+
+    /**
+     * 解构得到 [id]。
+     */
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
+    public operator fun component1(): ID = id
+
+    /**
+     * 创建副本。
+     */
+    @Suppress("DeprecatedCallableAddReplaceWith")
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
+    public fun copy(id: ID = this.id): MessageIdReference = MessageIdReference(id)
+}
 
 //endregion

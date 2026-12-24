@@ -386,6 +386,7 @@ public class InteractionCreateEventData internal constructor(
         if (channelId != other.channelId) return false
         if (userOpenid != other.userOpenid) return false
         if (version != other.version) return false
+        if (applicationId != other.applicationId) return false
 
         return true
     }
@@ -403,64 +404,82 @@ public class InteractionCreateEventData internal constructor(
         result = 31 * result + channelId.hashCode()
         result = 31 * result + userOpenid.hashCode()
         result = 31 * result + version
+        result = 31 * result + applicationId.hashCode()
         return result
     }
 
     override fun toString(): String {
         return "InteractionCreateEventData(" +
-            "chatType=$interactionChatType, " +
+            "interactionChatType=$interactionChatType, " +
             "data=$data, " +
             "groupMemberOpenid=$groupMemberOpenid, " +
             "groupOpenid=$groupOpenid, " +
             "id='$id', " +
-            "scene=$interactionScene, " +
+            "interactionScene=$interactionScene, " +
             "timestamp='$timestamp', " +
-            "type=$interactionType, " +
+            "interactionType=$interactionType, " +
             "guildId=$guildId, " +
             "channelId=$channelId, " +
             "userOpenid=$userOpenid, " +
-            "version=$version)"
+            "version=$version, " +
+            "applicationId=$applicationId)"
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("interactionChatType.value"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("interactionChatType.value"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component1(): Int = interactionChatType.value
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("data"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("data"), level = DeprecationLevel.ERROR)
     public operator fun component2(): InteractionCreateData = data
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("groupMemberOpenid"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("groupMemberOpenid"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component3(): String? = groupMemberOpenid
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("groupOpenid"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("groupOpenid"), level = DeprecationLevel.ERROR)
     public operator fun component4(): String? = groupOpenid
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("id"), level = DeprecationLevel.ERROR)
     public operator fun component5(): String = id
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("interactionScene?.value"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("interactionScene?.value"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component6(): String? = interactionScene?.value
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("timestamp"), level = DeprecationLevel.ERROR)
     public operator fun component7(): String = timestamp
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("interactionType.value"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("interactionType.value"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component8(): Int = interactionType.value
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("guildId"), level = DeprecationLevel.ERROR)
     public operator fun component9(): String? = guildId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelId"), level = DeprecationLevel.ERROR)
     public operator fun component10(): String? = channelId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userOpenid"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userOpenid"), level = DeprecationLevel.ERROR)
     public operator fun component11(): String? = userOpenid
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("version"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("version"), level = DeprecationLevel.ERROR)
     public operator fun component12(): Int = version
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         chatType: Int = this.interactionChatType.value,
         data: InteractionCreateData = this.data,
@@ -631,18 +650,22 @@ public class InteractionCreateData internal constructor(
     }
 
     override fun toString(): String {
-        return "InteractionCreateData(type=$interactionType, resolved=$resolved)"
+        return "InteractionCreateData(interactionType=$interactionType, resolved=$resolved)"
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("interactionType.value"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("interactionType.value"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component1(): Int = interactionType.value
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("resolved"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("resolved"), level = DeprecationLevel.ERROR)
     public operator fun component2(): InteractionCreateResolvedData = resolved
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         type: Int = this.interactionType.value,
         resolved: InteractionCreateResolvedData = this.resolved,
@@ -908,23 +931,23 @@ public class InteractionCreateResolvedData internal constructor(
     )
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttonData"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttonData"), level = DeprecationLevel.ERROR)
     public operator fun component1(): String? = buttonData
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttonId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("buttonId"), level = DeprecationLevel.ERROR)
     public operator fun component2(): String? = buttonId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("userId"), level = DeprecationLevel.ERROR)
     public operator fun component3(): String? = userId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("featureId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("featureId"), level = DeprecationLevel.ERROR)
     public operator fun component4(): String? = featureId
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("messageId"), level = DeprecationLevel.ERROR)
     public operator fun component5(): String? = messageId
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         buttonData: String? = this.buttonData,
         buttonId: String? = this.buttonId,

@@ -3287,13 +3287,9 @@ public final class love/forte/simbot/component/onebot/v11/core/message/OneBotMes
 }
 
 public abstract interface class love/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget {
-	public static final field Companion Llove/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Companion;
 	public abstract fun getId ()Llove/forte/simbot/common/id/ID;
-}
-
-public final class love/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Companion {
-	public final fun group (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Group;
-	public final fun privateTarget (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Private;
+	public static fun group (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Group;
+	public static fun privateTarget (Llove/forte/simbot/common/id/ID;)Llove/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Private;
 }
 
 public final class love/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget$Group : love/forte/simbot/component/onebot/v11/core/message/OneBotMessageSendTarget {

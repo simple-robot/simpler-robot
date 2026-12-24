@@ -67,6 +67,8 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import love.forte.simbot.kook.stdlib.Bot as KBot
 
 /**
@@ -148,7 +150,6 @@ internal class KookBotImpl(
     /**
      * 对缓存数据进行刷新时候使用的上下文，用于保证并发线程只有1.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
     private val cacheModifyContext =
         cacheModifyContextDispatcher().limitedParallelism(1) + CoroutineName("KookBotCacheModify")
 
@@ -228,7 +229,7 @@ internal class KookBotImpl(
     override suspend fun start() {
         ensureAlive()
         startLock.withLock {
-            val (guildSyncPeriod, batchDelay) = configuration.syncPeriods.guild
+            val (syncPeriod, batchDelay) = configuration.syncPeriods.guild
             val first = started.compareAndSet(expect = false, value = true)
 
             inCacheModify {
@@ -239,19 +240,19 @@ internal class KookBotImpl(
 
                 sourceBot.start()
 
-                dataSync(batchDelay)
+                dataSync(batchDelay.milliseconds)
             }
 
             syncJob?.cancel()
-            syncJob = guildDataSyncJob(guildSyncPeriod, batchDelay)
+            syncJob = guildDataSyncJob(syncPeriod.milliseconds, batchDelay.milliseconds)
 
             // publish event
             publishStartEvent()
         }
     }
 
-    private fun guildDataSyncJob(syncPeriod: Long, batchDelay: Long): Job {
-        if (syncPeriod > 0) {
+    private fun guildDataSyncJob(syncPeriod: Duration, batchDelay: Duration): Job {
+        if (syncPeriod > Duration.ZERO) {
             return launch {
                 while (isActive && this@KookBotImpl.isActive) {
                     delay(syncPeriod)
@@ -267,13 +268,13 @@ internal class KookBotImpl(
         sourceBot.cancel(reason)
     }
 
-    private suspend fun dataSync(batchDelay: Long) {
+    private suspend fun dataSync(batchDelay: Duration) {
         inCacheModify {
             syncGuilds(batchDelay, this)
         }
     }
 
-    private suspend fun syncGuilds(batchDelay: Long, internalCache: InternalCache) {
+    private suspend fun syncGuilds(batchDelay: Duration, internalCache: InternalCache) {
         syncRequestGuilds(batchDelay)
             .buffer(100)
             .collect { guild ->
@@ -338,7 +339,7 @@ internal class KookBotImpl(
     /**
      * 以 flow 的方式查询guild列表
      */
-    private fun syncRequestGuilds(batchDelay: Long = 0): Flow<Guild> = flow {
+    private fun syncRequestGuilds(batchDelay: Duration): Flow<Guild> = flow {
         var page = KookApi.DEFAULT_START_PAGE
         do {
             if (page > KookApi.DEFAULT_START_PAGE) {
@@ -355,7 +356,7 @@ internal class KookBotImpl(
         } while (guilds.isNotEmpty() && guildListResult.meta.page < guildListResult.meta.pageTotal)
     }
 
-    private fun requestGuildChannels(guildId: String, batchDelay: Long): Flow<ChannelInfo> = flow {
+    private fun requestGuildChannels(guildId: String, batchDelay: Duration): Flow<ChannelInfo> = flow {
         var page = KookApi.DEFAULT_START_PAGE
         do {
             if (page > KookApi.DEFAULT_START_PAGE) {
@@ -372,22 +373,22 @@ internal class KookBotImpl(
         } while (channels.isNotEmpty() && result.meta.page < result.meta.pageTotal)
     }
 
-    private fun requestGuildMembers(guildId: String, batchDelay: Long): Flow<SimpleUser> = flow {
+    private fun requestGuildMembers(guildId: String, batchDelay: Duration): Flow<SimpleUser> = flow {
         var page = KookApi.DEFAULT_START_PAGE
         do {
             if (page > KookApi.DEFAULT_START_PAGE) {
                 delay(batchDelay)
             }
             logger.debug("Sync member data for guild {} ... page {}", guildId, page)
-            val usersResult = GetGuildMemberListApi.create(guildId = guildId, page = page).requestDataBy(sourceBot)
-            val users = usersResult.items
-            logger.debug("{} member data synced for guild {} in page {}", users.size, guildId, page)
-            users.forEach {
+            val request = GetGuildMemberListApi.create(guildId = guildId, page = page)
+            val (items, meta) = request.requestDataBy(sourceBot)
+            logger.debug("{} member data synced for guild {} in page {}", items.size, guildId, page)
+            items.forEach {
                 emit(it)
             }
-            page = usersResult.meta.page + 1
+            page = meta.page + 1
             delay(batchDelay)
-        } while (users.isNotEmpty() && usersResult.meta.page < usersResult.meta.pageTotal)
+        } while (items.isNotEmpty() && meta.page < meta.pageTotal)
 
     }
 
@@ -476,6 +477,8 @@ internal class KookBotImpl(
 
 
 internal class InternalCache {
+    @OptIn(ExperimentalValueClassesApi::class)
+    @WillBecomeValue
     data class MemberCacheId(val guildId: String, val userId: String)
 
     val guilds = concurrentMutableMap<String, KookGuildImpl>()

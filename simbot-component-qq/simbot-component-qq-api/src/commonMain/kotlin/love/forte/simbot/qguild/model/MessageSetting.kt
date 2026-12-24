@@ -73,20 +73,32 @@ public class MessageSetting(
     }
 
     //region data-class 兼容
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("disableCreateDm"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("disableCreateDm"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component1(): String = disableCreateDm
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("disablePushMsg"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("disablePushMsg"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component2(): String = disablePushMsg
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelIds"))
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelIds"), level = DeprecationLevel.ERROR)
     public operator fun component3(): List<String> = channelIds
 
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, ReplaceWith("channelPushMaxNum"))
+    @Deprecated(
+        DataClassCompatibilities.DEPRECATED_MESSAGE,
+        ReplaceWith("channelPushMaxNum"),
+        level = DeprecationLevel.ERROR
+    )
     public operator fun component4(): Int = channelPushMaxNum
 
     @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE)
+    @Deprecated(DataClassCompatibilities.DEPRECATED_MESSAGE, level = DeprecationLevel.ERROR)
     public fun copy(
         disableCreateDm: String = this.disableCreateDm,
         disablePushMsg: String = this.disablePushMsg,

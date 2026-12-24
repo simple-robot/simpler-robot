@@ -24,106 +24,166 @@
 package love.forte.simbot.common.collection
 
 
+/**
+ * 基于延迟缓存和快照的 Web 平台 [ConcurrentQueue] 实现。
+ */
 @ExperimentalSimbotCollectionApi
 internal class ConcurrentQueueImpl<T> : ConcurrentQueue<T> {
-    private val list = ArrayDeque<T>()
+    private var list = ArrayList<T>()
+    private var snapshot: List<T>? = null
 
     override val size: Int
         get() = list.size
 
-    override fun isEmpty(): Boolean =
-        list.isEmpty()
+    override fun isEmpty(): Boolean = list.isEmpty()
 
     override fun add(value: T) {
-        list.addLast(value)
+        list.add(value)
+        snapshot = null
     }
 
     override fun remove(value: T) {
-        list.remove(value)
+        if (list.remove(value)) {
+            snapshot = null
+        }
     }
 
     override fun removeIf(predicate: (T) -> Boolean) {
-        list.removeAll(predicate)
+        list = list.retainedAfterRemoval(predicate) ?: return
+        snapshot = null
     }
 
     override fun clear() {
         list.clear()
+        snapshot = null
     }
 
-    override fun iterator(): Iterator<T> = list.toList().iterator()
+    override fun iterator(): Iterator<T> {
+        val view = snapshot ?: list.toList().also { snapshot = it }
+        return view.snapshotIterator()
+    }
 
     override fun toString(): String = list.toString()
 }
 
-
+/**
+ * 基于优先级分桶和有序快照的 Web 平台 [PriorityConcurrentQueue] 实现。
+ */
 @ExperimentalSimbotCollectionApi
 internal class PriorityConcurrentQueueImpl<T> : PriorityConcurrentQueue<T> {
-    private val lists = mutableMapOf<Int, ArrayDeque<T>>()
+    private val lists = mutableMapOf<Int, ArrayList<T>>()
 
-    override val size: Int
-        get() = lists.values.sumOf { it.size }
+    // 只有优先级增减时才需要重新排序。同一优先级内的变更只使元素快照失效。
+    private var priorities: List<Int>? = null
+    private var snapshot: List<T>? = null
 
-    override fun isEmpty(priority: Int): Boolean =
-        lists[priority]?.isEmpty() ?: true
+    override var size: Int = 0
+        private set
 
-    override fun isEmpty(): Boolean = lists.values.all { it.isEmpty() }
+    override fun isEmpty(priority: Int): Boolean = priority !in lists
+
+    override fun isEmpty(): Boolean = size == 0
 
     override fun add(priority: Int, value: T) {
-        val list = lists.getOrPut(priority) { ArrayDeque() }
+        val list = lists.getOrPut(priority) {
+            priorities = null
+            ArrayList()
+        }
         list.add(value)
+        size++
+        snapshot = null
     }
 
     override fun remove(priority: Int, target: T) {
-        val list = lists[priority] ?: return
-        if (list.removedAndEmpty(target)) {
-            // removed and empty, remove list
-            lists.remove(priority)
-        }
+        removeFirst(priority, target)
+    }
+
+    private fun removeFirst(priority: Int, target: T): Boolean {
+        val list = lists[priority] ?: return false
+        if (!list.remove(target)) return false
+        if (list.isEmpty()) removeBucket(priority)
+        size--
+        snapshot = null
+        return true
     }
 
     override fun removeIf(priority: Int, predicate: (T) -> Boolean) {
         val list = lists[priority] ?: return
-        if (list.removedAllAndEmpty(predicate)) {
-            // removed and empty, remove list
-            lists.remove(priority)
-        }
+        val retained = list.retainedAfterRemoval(predicate) ?: return
+        replaceBucket(priority, retained)
     }
 
     override fun remove(target: T) {
-        with(lists.values.iterator()) {
-            while (hasNext()) {
-                val value = next()
-                if (value.remove(target)) {
-                    if (value.isEmpty()) {
-                        remove()
-                    }
-                    break
-                }
-            }
+        for (priority in sortedPriorities()) {
+            if (removeFirst(priority, target)) return
         }
     }
 
     override fun removeIf(predicate: (T) -> Boolean) {
-        lists.values.removeAll { list -> list.removedAllAndEmpty(predicate) }
+        if (lists.size == 1) return removeIf(lists.keys.first(), predicate)
+
+        // 所有优先级的谓词都执行成功后再替换，避免异常留下部分修改。
+        val changes = mutableMapOf<Int, ArrayList<T>>()
+        for (priority in sortedPriorities()) {
+            val retained = lists.getValue(priority).retainedAfterRemoval(predicate) ?: continue
+            changes[priority] = retained
+        }
+        changes.forEach { [priority, retained] -> replaceBucket(priority, retained) }
+    }
+
+    private fun replaceBucket(priority: Int, retained: ArrayList<T>) {
+        size -= lists.getValue(priority).size - retained.size
+        snapshot = null
+        if (retained.isEmpty()) removeBucket(priority) else lists[priority] = retained
+    }
+
+    private fun removeBucket(priority: Int) {
+        lists.remove(priority)
+        priorities = null
     }
 
     override fun clear() {
         lists.clear()
+        size = 0
+        priorities = null
+        snapshot = null
     }
 
-    private fun <T> MutableList<T>.removedAndEmpty(target: T): Boolean = remove(target) && isEmpty()
-    private fun <T> MutableList<T>.removedAllAndEmpty(predicate: (T) -> Boolean): Boolean =
-        removeAll(predicate) && isEmpty()
+    private fun sortedPriorities(): List<Int> = priorities ?: lists.keys.sorted().also { priorities = it }
+
+    private fun copyElements(): List<T> = when (lists.size) {
+        0 -> emptyList()
+        1 -> lists.values.first().toList()
+        else -> {
+            val result = ArrayList<T>(size)
+            for (priority in sortedPriorities()) {
+                val list = lists.getValue(priority)
+                for (i in list) result.add(i)
+            }
+            result
+        }
+    }
 
     override fun iterator(): Iterator<T> {
-        val sorted = lists.toMap().entries.sortedBy { it.key }
-        return iterator {
-            sorted.forEach { (_, v) ->
-                v.toList().forEach { yield(it) }
-            }
-        }
-        // return lists.toMap().asSequence().sortedBy { it.key }.flatMap { it.value }.iterator()
+        val view = snapshot ?: copyElements().also { snapshot = it }
+        return view.snapshotIterator()
     }
 
     override fun toString(): String = lists.toString()
+}
+
+/**
+ * 首次匹配后才复制保留的元素。无匹配时返回 null，谓词抛出异常时原列表保持不变。
+ */
+private fun <T> ArrayList<T>.retainedAfterRemoval(predicate: (T) -> Boolean): ArrayList<T>? {
+    val first = indexOfFirst(predicate)
+    if (first < 0) return null
+
+    val retained = ArrayList<T>(size - 1)
+    for (i in 0 until first) retained.add(this[i])
+    for (i in first + 1 until size) {
+        val value = this[i]
+        if (!predicate(value)) retained.add(value)
+    }
+    return retained
 }

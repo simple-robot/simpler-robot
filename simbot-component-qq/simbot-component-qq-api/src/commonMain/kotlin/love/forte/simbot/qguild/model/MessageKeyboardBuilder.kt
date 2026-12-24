@@ -413,7 +413,7 @@ public class MessageKeyboardActionPermissionBuilder {
     public fun build(): MessageKeyboard.ActionPermission =
         MessageKeyboard.ActionPermission(
             permissionType = MessageKeyboardActionPermissionType.of(type),
-            specifyUserIds = specifyUserIds.ifEmpty { null },
-            specifyRoleIds = specifyRoleIds.ifEmpty { null }
+            specifyUserIds = specifyUserIds.toList().ifEmpty { null },
+            specifyRoleIds = specifyRoleIds.toList().ifEmpty { null }
         )
 }
